@@ -1,0 +1,310 @@
+<HTMLBlock>{`
+<!-- Paste this whole file into the ReadMe custom page (MDX). Inside the block use only HTML comments, and no backticks or dollar-brace pairs. -->
+
+<!-- Shell and page CSS, same on every page. -->
+<link rel="stylesheet" href="https://here-dni.github.io/ReadMe-Frontend-customization/doc-shell.css" />
+
+<!-- Wrapper: keep the id and classes, they drive the full-width layout and the HDS theme. -->
+<div id="here-doc-mount" class="hgs" data-styles="hds" data-theme="hds-web-product-light-theme">
+  <!-- Hero -->
+  <section class="hgs-hero" aria-labelledby="hgs-hero-title">
+    <div class="hgs-hero__inner">
+      <hds-button class="hgs-hero__back" variant="subtle-quiet" size="small" icon="arrow-left" icon-category="core-ui" data-hgs-href="/">Back to documentation</hds-button>
+
+      <div class="hgs-hero__flags">
+        <hds-flag class="hgs-hero__flag" variant="custom" size="medium">Get started</hds-flag>
+      </div>
+
+      <h1 class="hgs-hero__title" id="hgs-hero-title">Build your first HERE integration</h1>
+
+      <p class="hgs-hero__intro">
+        The body copy should be a short intro and break at 70 characters and
+        be no more than 2 lines.
+      </p>
+
+      <div class="hgs-hero__meta">
+        <span class="hgs-meta-item">
+          <hds-icon name="time" category="core-ui" icon-style="outline" size="24px"></hds-icon>
+          <span class="hgs-meta-item__text">6 minute read</span>
+        </span>
+
+        <span class="hgs-meta-divider" role="separator" aria-hidden="true"></span>
+
+        <span class="hgs-meta-item">
+          <span class="hgs-meta-item__text">
+            Last updated:
+            <time datetime="2026-01-06">Jan 6, 2026</time>
+          </span>
+        </span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Body: content column and side navigation -->
+  <div class="hgs-body">
+    <div class="hgs-grid">
+      <div class="hgs-content">
+        <!-- Introduction -->
+        <section class="hgs-section" id="introduction">
+          <header class="hgs-section__head">
+            <h2 class="hgs-section__title hgs-section__title--lead">Introduction</h2>
+            <p class="hgs-section__kicker">Overview</p>
+          </header>
+
+          <p class="hgs-prose">
+            HERE gives you maps, location data, and developer tools to build
+            location-based experiences. This page is the shortest path from a
+            blank editor to a working feature.
+          </p>
+        </section>
+
+        <!-- Quick start: copy one li.hgs-step to add a step, and give the last one the hgs-step--last class -->
+        <section class="hgs-section" id="quick-start">
+          <header class="hgs-section__head">
+            <h2 class="hgs-section__title">Quick start</h2>
+            <p class="hgs-section__kicker">In three steps</p>
+          </header>
+
+          <ol class="hgs-steps hgs-plain-list">
+            <!-- Step 1 -->
+            <li class="hgs-step">
+              <div class="hgs-step__rail" aria-hidden="true">
+                <span class="hgs-step__badge">
+                  <hds-icon name="key" category="misc" icon-style="outline" size="24px"></hds-icon>
+                </span>
+                <span class="hgs-step__line"></span>
+              </div>
+
+              <div class="hgs-step__body">
+                <div class="hgs-step__text">
+                  <hds-flag variant="subtle" size="medium">Step 1</hds-flag>
+                  <h3 class="hgs-step__title">Create an account and get an API key</h3>
+                  <p class="hgs-prose">
+                    Every HERE request needs an API key. Sign up for a free
+                    developer account, create a project, and generate a key
+                    from the platform dashboard. Free plans include enough
+                    monthly transactions to build and test a real integration.
+                  </p>
+                  <p class="hgs-prose">
+                    Keep your key out of client-side code in production. Use
+                    environment variables or a small proxy so the key never
+                    ships in your bundle.
+                  </p>
+                </div>
+
+                <div class="hgs-step__links">
+                  <hds-accordion expand-mode="many" arrow-position="end">
+                    <hds-accordion-item headline="Create a free developer account">
+                      <div>
+                        <ol class="hgs-step__list">
+                          <li>Go to the <a href="https://platform.here.com">HERE platform</a>.</li>
+                          <li>Select <strong>Sign up</strong>.</li>
+                          <li>Enter your email address and complete the registration steps.</li>
+                          <li>Verify your email address.</li>
+                          <li>Click <strong>Sign in</strong> on the <a href="https://platform.here.com">HERE platform</a> and enter your HERE account credentials.</li>
+                        </ol>
+                      </div>
+                    </hds-accordion-item>
+                  </hds-accordion>
+                  <hds-accordion expand-mode="many" arrow-position="end">
+                    <hds-accordion-item headline="Generate an API key">
+                      <div>
+                        <p class="hgs-prose">
+                          A project contains the HERE services your application can use. An app represents your application and stores the credentials it uses to access those services.
+                        </p>
+                        <p class="hgs-prose">
+                          An API key authenticates your application when it sends requests to HERE APIs.
+                        </p>
+                        <ol class="hgs-step__list">
+                          <li>Select <strong>Projects Manager</strong> from the launcher.</li>
+                          <li>Select <strong>Create new project</strong>, fill in the required fields, and then select <strong>Create</strong>.</li>
+                          <li>In the project, select the <strong>Resources</strong> tab.</li>
+                          <li>Link the HERE service that you want to call. For the request in this guide, link <strong>Geocoding and Search</strong>.</li>
+                          <li>Select <strong>Access Manager</strong> from the launcher.</li>
+                          <li>On the <strong>Apps</strong> tab, select <strong>Create new app</strong>.</li>
+                          <li>Enter the required information, then select <strong>Create app</strong>.</li>
+                          <li>On the <strong>Apps</strong> tab, select the app that you registered.</li>
+                          <li>On the <em>Credentials</em> tab, click <strong>Create API key</strong>.</li>
+                          <li>Copy the API key. You will use it to authenticate the request in the next step.</li>
+                        </ol>
+                      </div>
+                    </hds-accordion-item>
+                  </hds-accordion>
+                </div>
+              </div>
+            </li>
+
+            <!-- Step 2 -->
+            <li class="hgs-step">
+              <div class="hgs-step__rail" aria-hidden="true">
+                <span class="hgs-step__badge">
+                  <hds-icon name="code" category="misc" icon-style="outline" size="24px"></hds-icon>
+                </span>
+                <span class="hgs-step__line"></span>
+              </div>
+
+              <div class="hgs-step__body">
+                <div class="hgs-step__text">
+                  <hds-flag variant="subtle" size="medium">Step 2</hds-flag>
+                  <h3 class="hgs-step__title">Make your first request</h3>
+                  <p class="hgs-prose">
+                    Start with Geocoding &amp; Search. A single GET request
+                    turns an address into coordinates and confirms your key
+                    works end to end. You can run it from your terminal with
+                    curl, paste the URL into a browser, or call it from any
+                    HTTP client.
+                  </p>
+                  <p class="hgs-prose">
+                    Once you see a response, try Routing or Map Rendering to
+                    get a feel for how products connect.
+                  </p>
+                </div>
+
+                <div class="hgs-step__links">
+                  <hds-accordion expand-mode="many" arrow-position="end">
+                    <hds-accordion-item headline="Geocoding &amp; Search quick start">
+                      <div>
+                        <p class="hgs-prose">
+                          This request uses your API key to call the Geocoding and Search service that you linked to your project.
+                        </p>
+                        <div class="hgs-code">
+                          <div class="hgs-code__panel">
+                            <pre class="hgs-code__pre" id="gs-request"><code>curl "https://geocode.search.hereapi.com/v1/geocode?q=Berlin&amp;apiKey=YOUR_API_KEY"</code></pre>
+                            <span class="hgs-code__lang">cURL</span>
+                            <hds-button class="hgs-code__copy" variant="subtle-quiet" size="extra-small" icon-right="copy" icon-right-category="file" data-hgs-copy="gs-request">Copy</hds-button>
+                          </div>
+                        </div>
+                        <p class="hgs-prose">
+                          The request returns a JSON response with location results:
+                        </p>
+                        <div class="hgs-code">
+                          <div class="hgs-code__panel">
+                            <pre class="hgs-code__pre" id="gs-response"><code>{
+  "items": [
+    {
+      "title": "Berlin, Deutschland",
+      "id": "here:cm:namedplace:20187429",
+      "resultType": "locality"
+    }
+  ]
+}</code></pre>
+                            <span class="hgs-code__lang">JSON</span>
+                            <hds-button class="hgs-code__copy" variant="subtle-quiet" size="extra-small" icon-right="copy" icon-right-category="file" data-hgs-copy="gs-response">Copy</hds-button>
+                          </div>
+                        </div>
+                        <p class="hgs-prose">
+                          If the request returns an authentication error, verify that you replaced <code>YOUR_API_KEY</code> with the complete API key and linked Geocoding and Search to your project.
+                        </p>
+                      </div>
+                    </hds-accordion-item>
+                  </hds-accordion>
+                  <hds-button variant="link" size="small" icon-right="chevron-right" icon-right-category="core-ui" data-hgs-href="/get-started/page/calculate-a-route-between-two-locations">Calculate a route</hds-button>
+                  <hds-button variant="link" size="small" icon-right="chevron-right" icon-right-category="core-ui" data-hgs-href="/get-started/page/search-for-a-place-and-show-it-on-a-map">Render your first map</hds-button>
+                </div>
+              </div>
+            </li>
+
+            <!-- Step 3 -->
+            <li class="hgs-step hgs-step--last">
+              <div class="hgs-step__rail" aria-hidden="true">
+                <span class="hgs-step__badge">
+                  <hds-icon name="library" category="poi" icon-style="outline" size="24px"></hds-icon>
+                </span>
+                <span class="hgs-step__line"></span>
+              </div>
+
+              <div class="hgs-step__body">
+                <div class="hgs-step__text">
+                  <hds-flag variant="subtle" size="medium">Step 3</hds-flag>
+                  <h3 class="hgs-step__title">Learn the core concepts</h3>
+                  <p class="hgs-prose">
+                    A short read goes a long way. The basics cover how
+                    authentication works, how coordinates are expressed, how
+                    rate limits apply, and the coverage level for countries around the
+                    world.
+                  </p>
+                </div>
+
+                <div class="hgs-step__links">
+                  <hds-button variant="link" size="small" icon-right="chevron-right" icon-right-category="core-ui" data-hgs-href="/intro-to-mapping-concepts/dev_guide/index.html">Intro to mapping concepts</hds-button>
+                  <hds-button variant="link" size="small" icon-right="chevron-right" icon-right-category="core-ui" data-hgs-href="/usage/dev_guide/index.html">Rate limits and quotas</hds-button>
+                  <hds-button variant="link" size="small" icon-right="chevron-right" icon-right-category="core-ui" data-hgs-href="https://docs.here.com/coverage/docs/here-coverage-information">Coverage information</hds-button>
+                </div>
+              </div>
+            </li>
+          </ol>
+        </section>
+
+        <!-- Where do I go next: copy one li.hgs-crosslink to add a link -->
+        <section class="hgs-section" id="where-next">
+          <header class="hgs-section__head">
+            <h2 class="hgs-section__title">Where do I go next?</h2>
+            <p class="hgs-section__kicker">Related</p>
+          </header>
+
+          <ul class="hgs-crosslinks hgs-plain-list">
+            <li class="hgs-crosslink">
+              <a class="hgs-crosslink__link" href="/geocoding-and-search/dev_guide/index.html">
+                <span class="hgs-crosslink__label">Geocoding &amp; Search API - Get started</span>
+                <span class="hgs-crosslink__icon" aria-hidden="true">
+                  <hds-icon name="arrow-right" category="core-ui" icon-style="outline" size="24px"></hds-icon>
+                </span>
+              </a>
+            </li>
+
+            <li class="hgs-crosslink">
+              <a class="hgs-crosslink__link" href="/geocoding-and-search/dev_guide/topics/endpoint-discover-brief.html">
+                <span class="hgs-crosslink__label">Geocoding &amp; Search API - Discover endpoint</span>
+                <span class="hgs-crosslink__icon" aria-hidden="true">
+                  <hds-icon name="arrow-right" category="core-ui" icon-style="outline" size="24px"></hds-icon>
+                </span>
+              </a>
+            </li>
+
+            <li class="hgs-crosslink">
+              <a class="hgs-crosslink__link" href="/maps-api-for-js/dev_guide/topics/marker-objects.html">
+                <span class="hgs-crosslink__label">Maps API for JavaScript - Add markers</span>
+                <span class="hgs-crosslink__icon" aria-hidden="true">
+                  <hds-icon name="arrow-right" category="core-ui" icon-style="outline" size="24px"></hds-icon>
+                </span>
+              </a>
+            </li>
+
+            <li class="hgs-crosslink">
+              <a class="hgs-crosslink__link" href="/maps-api-for-js/dev_guide/topics/best-practices.html">
+                <span class="hgs-crosslink__label">Maps API for JavaScript - Best practices</span>
+                <span class="hgs-crosslink__icon" aria-hidden="true">
+                  <hds-icon name="arrow-right" category="core-ui" icon-style="outline" size="24px"></hds-icon>
+                </span>
+              </a>
+            </li>
+
+            <li class="hgs-crosslink">
+              <a class="hgs-crosslink__link" href="/identity-and-access-management/dev_guide/topics/plat-using-apikeys.html">
+                <span class="hgs-crosslink__label">HERE platform - Create an API key</span>
+                <span class="hgs-crosslink__icon" aria-hidden="true">
+                  <hds-icon name="arrow-right" category="core-ui" icon-style="outline" size="24px"></hds-icon>
+                </span>
+              </a>
+            </li>
+          </ul>
+        </section>
+      </div>
+
+      <!-- On this page: one sub-list-item per section id above, first one selected -->
+      <aside class="hgs-aside" aria-labelledby="hgs-aside-title">
+        <h2 class="hgs-visually-hidden" id="hgs-aside-title">On this page</h2>
+        <hds-vertical-navigation class="hgs-toc">
+          <hds-vertical-navigation-sub-list>
+            <hds-vertical-navigation-sub-list-item selected><a href="#introduction">Introduction</a></hds-vertical-navigation-sub-list-item>
+            <hds-vertical-navigation-sub-list-item><a href="#quick-start">Quick start</a></hds-vertical-navigation-sub-list-item>
+            <hds-vertical-navigation-sub-list-item><a href="#where-next">Where do I go next?</a></hds-vertical-navigation-sub-list-item>
+          </hds-vertical-navigation-sub-list>
+        </hds-vertical-navigation>
+      </aside>
+    </div>
+  </div>
+</div>
+
+<!-- doc-shell.js comes from ReadMe global JS, because scripts inside page content do not run. -->
+`}</HTMLBlock>

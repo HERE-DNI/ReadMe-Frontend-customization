@@ -15,11 +15,11 @@
         <hds-flag class="hgs-hero__flag" variant="custom" size="medium">Get started</hds-flag>
       </div>
 
-      <h1 class="hgs-hero__title" id="hgs-hero-title">Build your first HERE integration</h1>
+      <h1 class="hgs-hero__title" id="hgs-hero-title">Set up your HERE account</h1>
 
       <p class="hgs-hero__intro">
-        The body copy should be a short intro and break at 70 characters and
-        be no more than 2 lines.
+
+        Get an API key and make your first request.
       </p>
 
       <div class="hgs-hero__meta">
@@ -32,8 +32,9 @@
 
         <span class="hgs-meta-item">
           <span class="hgs-meta-item__text">
+
             Last updated:
-            <time datetime="2026-01-06">Jan 6, 2026</time>
+            <time datetime="2026-01-06">November 30, 2026</time>
           </span>
         </span>
       </div>
@@ -48,13 +49,13 @@
         <section class="hgs-section" id="introduction">
           <header class="hgs-section__head">
             <h2 class="hgs-section__title hgs-section__title--lead">Introduction</h2>
-            <p class="hgs-section__kicker">Overview</p>
           </header>
 
           <p class="hgs-prose">
+
             HERE gives you maps, location data, and developer tools to build
             location-based experiences. This page is the shortest path from a
-            blank editor to a working feature.
+            blank editor to a successful API request.
           </p>
         </section>
 
@@ -62,7 +63,6 @@
         <section class="hgs-section" id="quick-start">
           <header class="hgs-section__head">
             <h2 class="hgs-section__title">Quick start</h2>
-            <p class="hgs-section__kicker">In three steps</p>
           </header>
 
           <ol class="hgs-steps hgs-plain-list">
@@ -80,15 +80,11 @@
                   <hds-flag variant="subtle" size="medium">Step 1</hds-flag>
                   <h3 class="hgs-step__title">Create an account and get an API key</h3>
                   <p class="hgs-prose">
+
                     Every HERE request needs an API key. Sign up for a free
                     developer account, create a project, and generate a key
-                    from the platform dashboard. Free plans include enough
+                    from the HERE platform. Free plans include enough
                     monthly transactions to build and test a real integration.
-                  </p>
-                  <p class="hgs-prose">
-                    Keep your key out of client-side code in production. Use
-                    environment variables or a small proxy so the key never
-                    ships in your bundle.
                   </p>
                 </div>
 
@@ -110,21 +106,20 @@
                     <hds-accordion-item headline="Generate an API key">
                       <div>
                         <p class="hgs-prose">
-                          A project contains the HERE services your application can use. An app represents your application and stores the credentials it uses to access those services.
+
+                          To get an API key you need to create a project and an app. A <em>project</em> contains the HERE services your application can use. An <em>app</em> represents your application and stores the credentials it uses to access those services.
                         </p>
-                        <p class="hgs-prose">
-                          An API key authenticates your application when it sends requests to HERE APIs.
-                        </p>
+                        
                         <ol class="hgs-step__list">
                           <li>Select <strong>Projects Manager</strong> from the launcher.</li>
                           <li>Select <strong>Create new project</strong>, fill in the required fields, and then select <strong>Create</strong>.</li>
                           <li>In the project, select the <strong>Resources</strong> tab.</li>
-                          <li>Link the HERE service that you want to call. For the request in this guide, link <strong>Geocoding and Search</strong>.</li>
+                          <li>Link the HERE service that you want to call. For the request in this example, link <strong>Geocoding and Search</strong>.</li>
                           <li>Select <strong>Access Manager</strong> from the launcher.</li>
                           <li>On the <strong>Apps</strong> tab, select <strong>Create new app</strong>.</li>
                           <li>Enter the required information, then select <strong>Create app</strong>.</li>
-                          <li>On the <strong>Apps</strong> tab, select the app that you registered.</li>
-                          <li>On the <em>Credentials</em> tab, click <strong>Create API key</strong>.</li>
+                          <li>On the <strong>Apps</strong> tab, select the app that you created.</li>
+                          <li>On the <strong>Credentials</strong> tab, click <strong>Create API key</strong>.</li>
                           <li>Copy the API key. You will use it to authenticate the request in the next step.</li>
                         </ol>
                       </div>
@@ -148,6 +143,7 @@
                   <hds-flag variant="subtle" size="medium">Step 2</hds-flag>
                   <h3 class="hgs-step__title">Make your first request</h3>
                   <p class="hgs-prose">
+
                     Start with Geocoding &amp; Search. A single GET request
                     turns an address into coordinates and confirms your key
                     works end to end. You can run it from your terminal with
@@ -155,17 +151,19 @@
                     HTTP client.
                   </p>
                   <p class="hgs-prose">
-                    Once you see a response, try Routing or Map Rendering to
+
+                    Once you see a response, try calculating a route or rendering a map to
                     get a feel for how products connect.
                   </p>
                 </div>
 
                 <div class="hgs-step__links">
                   <hds-accordion expand-mode="many" arrow-position="end">
-                    <hds-accordion-item headline="Geocoding &amp; Search quick start">
+                    <hds-accordion-item headline="Send a geocoding request">
                       <div>
                         <p class="hgs-prose">
-                          This request uses your API key to call the Geocoding and Search service that you linked to your project.
+
+                          This request uses your API key to call the Geocoding and Search service that you linked to your project:
                         </p>
                         <div class="hgs-code">
                           <div class="hgs-code__panel">
@@ -175,6 +173,7 @@
                           </div>
                         </div>
                         <p class="hgs-prose">
+
                           The request returns a JSON response with location results:
                         </p>
                         <div class="hgs-code">
@@ -193,6 +192,7 @@
                           </div>
                         </div>
                         <p class="hgs-prose">
+
                           If the request returns an authentication error, verify that you replaced <code>YOUR_API_KEY</code> with the complete API key and linked Geocoding and Search to your project.
                         </p>
                       </div>
@@ -218,17 +218,17 @@
                   <hds-flag variant="subtle" size="medium">Step 3</hds-flag>
                   <h3 class="hgs-step__title">Learn the core concepts</h3>
                   <p class="hgs-prose">
-                    A short read goes a long way. The basics cover how
+
+                    A short read goes a long way. These topics cover how
                     authentication works, how coordinates are expressed, how
-                    rate limits apply, and the coverage level for countries around the
-                    world.
+                    rate limits apply, and the coverage level for countries around the world.
                   </p>
                 </div>
 
                 <div class="hgs-step__links">
-                  <hds-button variant="link" size="small" icon-right="chevron-right" icon-right-category="core-ui" data-hgs-href="/intro-to-mapping-concepts/dev_guide/index.html">Intro to mapping concepts</hds-button>
-                  <hds-button variant="link" size="small" icon-right="chevron-right" icon-right-category="core-ui" data-hgs-href="/usage/dev_guide/index.html">Rate limits and quotas</hds-button>
-                  <hds-button variant="link" size="small" icon-right="chevron-right" icon-right-category="core-ui" data-hgs-href="https://docs.here.com/coverage/docs/here-coverage-information">Coverage information</hds-button>
+                  <hds-button variant="link" size="small" icon-right="chevron-right" icon-right-category="core-ui" data-hgs-href="/intro-to-mapping-concepts">Intro to mapping concepts</hds-button>
+                  <hds-button variant="link" size="small" icon-right="chevron-right" icon-right-category="core-ui" data-hgs-href="/policies/docs/limits-and-quotas">Rate limits and quotas</hds-button>
+                  <hds-button variant="link" size="small" icon-right="chevron-right" icon-right-category="core-ui" data-hgs-href="/coverage">Coverage information</hds-button>
                 </div>
               </div>
             </li>
@@ -239,12 +239,11 @@
         <section class="hgs-section" id="where-next">
           <header class="hgs-section__head">
             <h2 class="hgs-section__title">Where do I go next?</h2>
-            <p class="hgs-section__kicker">Related</p>
           </header>
 
           <ul class="hgs-crosslinks hgs-plain-list">
             <li class="hgs-crosslink">
-              <a class="hgs-crosslink__link" href="/geocoding-and-search/dev_guide/index.html">
+              <a class="hgs-crosslink__link" href="/geocoding-and-search/docs/get-started-with-here-geocoding-and-search-api-v7">
                 <span class="hgs-crosslink__label">Geocoding &amp; Search API - Get started</span>
                 <span class="hgs-crosslink__icon" aria-hidden="true">
                   <hds-icon name="arrow-right" category="core-ui" icon-style="outline" size="24px"></hds-icon>
@@ -253,7 +252,7 @@
             </li>
 
             <li class="hgs-crosslink">
-              <a class="hgs-crosslink__link" href="/geocoding-and-search/dev_guide/topics/endpoint-discover-brief.html">
+              <a class="hgs-crosslink__link" href="/geocoding-and-search/docs/discover">
                 <span class="hgs-crosslink__label">Geocoding &amp; Search API - Discover endpoint</span>
                 <span class="hgs-crosslink__icon" aria-hidden="true">
                   <hds-icon name="arrow-right" category="core-ui" icon-style="outline" size="24px"></hds-icon>
@@ -262,7 +261,7 @@
             </li>
 
             <li class="hgs-crosslink">
-              <a class="hgs-crosslink__link" href="/maps-api-for-js/dev_guide/topics/marker-objects.html">
+              <a class="hgs-crosslink__link" href="/maps-api-for-js/docs/marker-objects">
                 <span class="hgs-crosslink__label">Maps API for JavaScript - Add markers</span>
                 <span class="hgs-crosslink__icon" aria-hidden="true">
                   <hds-icon name="arrow-right" category="core-ui" icon-style="outline" size="24px"></hds-icon>
@@ -271,7 +270,7 @@
             </li>
 
             <li class="hgs-crosslink">
-              <a class="hgs-crosslink__link" href="/maps-api-for-js/dev_guide/topics/best-practices.html">
+              <a class="hgs-crosslink__link" href="/maps-api-for-js/docs/best-practices">
                 <span class="hgs-crosslink__label">Maps API for JavaScript - Best practices</span>
                 <span class="hgs-crosslink__icon" aria-hidden="true">
                   <hds-icon name="arrow-right" category="core-ui" icon-style="outline" size="24px"></hds-icon>
@@ -280,8 +279,8 @@
             </li>
 
             <li class="hgs-crosslink">
-              <a class="hgs-crosslink__link" href="/identity-and-access-management/dev_guide/topics/plat-using-apikeys.html">
-                <span class="hgs-crosslink__label">HERE platform - Create an API key</span>
+              <a class="hgs-crosslink__link" href="/identity-and-access-management/docs/plat-using-apikeys">
+                <span class="hgs-crosslink__label">HERE platform - More about API keys</span>
                 <span class="hgs-crosslink__icon" aria-hidden="true">
                   <hds-icon name="arrow-right" category="core-ui" icon-style="outline" size="24px"></hds-icon>
                 </span>
