@@ -89,66 +89,51 @@
 &lt;body&gt;
   &lt;form id="route-form"&gt;
     &lt;label for="origin"&gt;Origin&lt;/label&gt;
-    &lt;input id="origin" type="search" value="Paris" required&gt;
-
+    &lt;input id="origin" type="search" value="Paris" required&gt;&#10;
     &lt;label for="destination"&gt;Destination&lt;/label&gt;
-    &lt;input id="destination" type="search" value="Grand Place Brussels" required&gt;
-
+    &lt;input id="destination" type="search" value="Grand Place Brussels" required&gt;&#10;
     &lt;button id="submit" type="submit"&gt;Show route&lt;/button&gt;
-  &lt;/form&gt;
-
+  &lt;/form&gt;&#10;
   &lt;p id="status" role="status" aria-live="polite"&gt;&lt;/p&gt;
-  &lt;div id="map" aria-label="Map showing the calculated route"&gt;&lt;/div&gt;
-
+  &lt;div id="map" aria-label="Map showing the calculated route"&gt;&lt;/div&gt;&#10;
   &lt;script&gt;
     const API_KEY = "YOUR_HERE_API_KEY";
     const status = document.getElementById("status");
-    const submit = document.getElementById("submit");
-
+    const submit = document.getElementById("submit");&#10;
     const platform = new H.service.Platform({ apikey: API_KEY });
     const layers = platform.createDefaultLayers();
     const map = new H.Map(
       document.getElementById("map"),
       layers.vector.normal.map,
       { center: { lat: 48.85717, lng: 2.3414 }, zoom: 6 }
-    );
-
+    );&#10;
     new H.mapevents.Behavior(new H.mapevents.MapEvents(map));
     H.ui.UI.createDefault(map, layers);
-    window.addEventListener("resize", () =&gt; map.getViewPort().resize());
-
-    let routeGroup;
-
+    window.addEventListener("resize", () =&gt; map.getViewPort().resize());&#10;
+    let routeGroup;&#10;
     async function getJson(url, service) {
       const response = await fetch(url, {
         headers: { accept: "application/json" }
-      });
-
+      });&#10;
       if (!response.ok) {
         throw new Error(&#96;&#36;{service} request failed (HTTP &#36;{response.status}).&#96;);
-      }
-
+      }&#10;
       return response.json();
-    }
-
+    }&#10;
     async function geocode(query) {
       // Call the REST endpoint directly to show the request URL and parameters.
       // When using Maps API for JavaScript, you can instead use
       // platform.getSearchService().geocode() to make this request.
       const url = new URL("https://geocode.search.hereapi.com/v1/geocode");
       url.searchParams.set("q", query);
-      url.searchParams.set("apiKey", API_KEY);
-
+      url.searchParams.set("apiKey", API_KEY);&#10;
       const data = await getJson(url, "Geocoding");
-      const position = data.items?.[0]?.position;
-
+      const position = data.items?.[0]?.position;&#10;
       if (!position) {
         throw new Error(&#96;No matching location found for "&#36;{query}".&#96;);
-      }
-
+      }&#10;
       return position;
-    }
-
+    }&#10;
     async function calculateRoute(origin, destination) {
       // Call the REST endpoint directly to show the request URL and parameters.
       // When using Maps API for JavaScript, you can instead use
@@ -158,62 +143,49 @@
       url.searchParams.set("origin", &#96;&#36;{origin.lat},&#36;{origin.lng}&#96;);
       url.searchParams.set("destination", &#96;&#36;{destination.lat},&#36;{destination.lng}&#96;);
       url.searchParams.set("return", "polyline");
-      url.searchParams.set("apiKey", API_KEY);
-
+      url.searchParams.set("apiKey", API_KEY);&#10;
       const data = await getJson(url, "Routing");
-      const section = data.routes?.[0]?.sections?.[0];
-
+      const section = data.routes?.[0]?.sections?.[0];&#10;
       if (!section?.polyline) {
         throw new Error("No route found between these locations.");
-      }
-
+      }&#10;
       return section;
-    }
-
+    }&#10;
     function showRoute(section, origin, destination) {
       const line = H.geo.LineString.fromFlexiblePolyline(section.polyline);
-      const group = new H.map.Group();
-
+      const group = new H.map.Group();&#10;
       group.addObject(new H.map.Polyline(line, {
         style: { lineWidth: 6, strokeColor: "#2563eb" }
       }));
       group.addObjects([
         new H.map.Marker(origin),
         new H.map.Marker(destination)
-      ]);
-
+      ]);&#10;
       map.addObject(group);
       map.getViewModel().setLookAtData({
         bounds: group.getBoundingBox()
       });
       routeGroup = group;
-    }
-
+    }&#10;
     document.getElementById("route-form").addEventListener("submit", async (event) =&gt; {
-      event.preventDefault();
-
+      event.preventDefault();&#10;
       const originText = document.getElementById("origin").value.trim();
-      const destinationText = document.getElementById("destination").value.trim();
-
+      const destinationText = document.getElementById("destination").value.trim();&#10;
       if (!originText || !destinationText) {
         status.textContent = "Enter both an origin and a destination.";
         return;
-      }
-
+      }&#10;
       // Prevent overlapping requests from displaying an earlier search result.
       submit.disabled = true;
-      status.textContent = "Calculating route…";
-
+      status.textContent = "Calculating route…";&#10;
       if (routeGroup) {
         map.removeObject(routeGroup);
         routeGroup = null;
-      }
-
+      }&#10;
       try {
         const origin = await geocode(originText);
         const destination = await geocode(destinationText);
-        const section = await calculateRoute(origin, destination);
-
+        const section = await calculateRoute(origin, destination);&#10;
         showRoute(section, origin, destination);
         status.textContent = &#96;Showing a route from &#36;{originText} to &#36;{destinationText}.&#96;;
       } catch (error) {

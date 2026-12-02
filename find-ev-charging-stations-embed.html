@@ -115,61 +115,47 @@
   &lt;section class="panel" aria-label="EV truck route planner"&gt;
     &lt;form id="route-form"&gt;
       &lt;label for="origin"&gt;Origin&lt;/label&gt;
-      &lt;input id="origin" type="search" value="Berlin" required&gt;
-
+      &lt;input id="origin" type="search" value="Berlin" required&gt;&#10;
       &lt;label for="destination"&gt;Destination&lt;/label&gt;
-      &lt;input id="destination" type="search" value="Hamburg" required&gt;
-
+      &lt;input id="destination" type="search" value="Hamburg" required&gt;&#10;
       &lt;button id="search-button" type="submit"&gt;Search&lt;/button&gt;
     &lt;/form&gt;
-    &lt;p id="status" role="status" aria-live="polite"&gt;
-
+    &lt;p id="status" role="status" aria-live="polite"&gt;&#10;
       Search for an EV truck route.
     &lt;/p&gt;
     &lt;ul id="stops" aria-label="Proposed charging stops"&gt;&lt;/ul&gt;
-  &lt;/section&gt;
-
-  &lt;div id="map" aria-label="Map showing the route and charging stops"&gt;&lt;/div&gt;
-
+  &lt;/section&gt;&#10;
+  &lt;div id="map" aria-label="Map showing the route and charging stops"&gt;&lt;/div&gt;&#10;
   &lt;script&gt;
     const API_KEY = "YOUR_HERE_API_KEY";
     const status = document.getElementById("status");
     const stopsList = document.getElementById("stops");
-    const searchButton = document.getElementById("search-button");
-
+    const searchButton = document.getElementById("search-button");&#10;
     let map;
-    let routeGroup;
-
+    let routeGroup;&#10;
     async function getJson(url, service) {
       const response = await fetch(url, {
         headers: { accept: "application/json" }
-      });
-
+      });&#10;
       if (!response.ok) {
         throw new Error(&#96;&#36;{service} request failed (HTTP &#36;{response.status}).&#96;);
-      }
-
+      }&#10;
       return response.json();
-    }
-
+    }&#10;
     async function geocode(query) {
       // Call the REST endpoint directly to show the request URL and parameters.
       // When using Maps API for JavaScript, you can instead use
       // platform.getSearchService().geocode() to make this request.
       const url = new URL("https://geocode.search.hereapi.com/v1/geocode");
       url.searchParams.set("q", query);
-      url.searchParams.set("apiKey", API_KEY);
-
+      url.searchParams.set("apiKey", API_KEY);&#10;
       const data = await getJson(url, "Geocoding");
-      const position = data.items?.[0]?.position;
-
+      const position = data.items?.[0]?.position;&#10;
       if (!position) {
         throw new Error(&#96;No location found for "&#36;{query}".&#96;);
-      }
-
+      }&#10;
       return position;
-    }
-
+    }&#10;
     async function calculateRoute(origin, destination) {
       // Call the REST endpoint directly to show the request URL and parameters.
       // When using Maps API for JavaScript, you can instead use
@@ -192,68 +178,55 @@
         "ev[chargingCurve]",
         "0,350,100,350,300,300,500,200,600,100"
       );
-      url.searchParams.set("apiKey", API_KEY);
-
+      url.searchParams.set("apiKey", API_KEY);&#10;
       const data = await getJson(url, "Routing");
-      const sections = data.routes?.[0]?.sections;
-
+      const sections = data.routes?.[0]?.sections;&#10;
       if (!sections?.length || sections.some((section) =&gt; !section.polyline)) {
         throw new Error("No drawable route was returned.");
-      }
-
+      }&#10;
       return sections;
-    }
-
+    }&#10;
     function renderRoute(sections, origin, destination) {
       const nextGroup = new H.map.Group();
       const nextStops = document.createDocumentFragment();
-      let stopCount = 0;
-
+      let stopCount = 0;&#10;
       for (const section of sections) {
         const line = H.geo.LineString.fromFlexiblePolyline(section.polyline);
         nextGroup.addObject(new H.map.Polyline(line, {
           style: { lineWidth: 6, strokeColor: "#2563eb" }
-        }));
-
+        }));&#10;
         const station = section.arrival?.place;
-        if (station?.type !== "chargingStation") continue;
-
+        if (station?.type !== "chargingStation") continue;&#10;
         stopCount += 1;
         const name = station.name || "Charging station";
         const power = station.attributes?.power;
         const label = document.createElement("div");
         label.className = "station-label";
-        label.textContent = &#96;&#36;{name}&#36;{power ? &#96; · &#36;{power} kW&#96; : ""}&#96;;
-
+        label.textContent = &#96;&#36;{name}&#36;{power ? &#96; · &#36;{power} kW&#96; : ""}&#96;;&#10;
         nextGroup.addObject(new H.map.DomMarker(station.location, {
           icon: new H.map.DomIcon(label)
-        }));
-
+        }));&#10;
         const item = document.createElement("li");
         item.textContent = station.id
           ? &#96;&#36;{name} — station ID: &#36;{station.id}&#96;
           : &#96;&#36;{name} — no station ID returned&#96;;
         nextStops.appendChild(item);
-      }
-
+      }&#10;
       nextGroup.addObjects([
         new H.map.Marker(origin),
         new H.map.Marker(destination)
-      ]);
-
+      ]);&#10;
       // Keep the previous route visible until the new route is ready.
       map.addObject(nextGroup);
       map.getViewModel().setLookAtData({
         bounds: nextGroup.getBoundingBox()
       });
       if (routeGroup) map.removeObject(routeGroup);
-      routeGroup = nextGroup;
-
+      routeGroup = nextGroup;&#10;
       stopsList.replaceChildren(nextStops);
       status.textContent =
         &#96;Route calculated with &#36;{stopCount} proposed charging stop&#36;{stopCount === 1 ? "" : "s"}.&#96;;
-    }
-
+    }&#10;
     function initMap() {
       const platform = new H.service.Platform({ apikey: API_KEY });
       const layers = platform.createDefaultLayers();
@@ -265,34 +238,27 @@
           zoom: 7,
           pixelRatio: window.devicePixelRatio || 1
         }
-      );
-
+      );&#10;
       new H.mapevents.Behavior(new H.mapevents.MapEvents(map));
       H.ui.UI.createDefault(map, layers);
       window.addEventListener("resize", () =&gt; map.getViewPort().resize());
-    }
-
+    }&#10;
     document.getElementById("route-form").addEventListener(
       "submit",
       async (event) =&gt; {
-        event.preventDefault();
-
+        event.preventDefault();&#10;
         if (API_KEY === "YOUR_HERE_API_KEY") {
           status.textContent = "Replace YOUR_HERE_API_KEY before searching.";
           return;
-        }
-
+        }&#10;
         const originText = document.getElementById("origin").value.trim();
-        const destinationText = document.getElementById("destination").value.trim();
-
+        const destinationText = document.getElementById("destination").value.trim();&#10;
         if (!originText || !destinationText) {
           status.textContent = "Enter both an origin and a destination.";
           return;
-        }
-
+        }&#10;
         searchButton.disabled = true;
-        status.textContent = "Calculating route…";
-
+        status.textContent = "Calculating route…";&#10;
         try {
           const [origin, destination] = await Promise.all([
             geocode(originText),
@@ -308,8 +274,7 @@
           searchButton.disabled = false;
         }
       }
-    );
-
+    );&#10;
     initMap();
   &lt;/script&gt;
 &lt;/body&gt;
@@ -429,12 +394,11 @@
           <div class="hgs-code">
             <div class="hgs-code__panel">
               <pre class="hgs-code__pre" id="ev-station-sample"><code>YOUR_HERE_API_KEY="YOUR_HERE_API_KEY"
-CHARGING_STATION_ID="STATION_ID_FROM_YOUR_ROUTE"
-
-curl --fail-with-body --silent --show-error --get \
-  "https://evcp.hereapi.com/v3/locations/&#36;{CHARGING_STATION_ID}" \
-  --data-urlencode "fields=evses,truckRestrictions" \
-  --data-urlencode "apiKey=&#36;{YOUR_HERE_API_KEY}" \
+CHARGING_STATION_ID="STATION_ID_FROM_YOUR_ROUTE"&#10;
+curl --fail-with-body --silent --show-error --get &#92;
+  "https://evcp.hereapi.com/v3/locations/&#36;{CHARGING_STATION_ID}" &#92;
+  --data-urlencode "fields=evses,truckRestrictions" &#92;
+  --data-urlencode "apiKey=&#36;{YOUR_HERE_API_KEY}" &#92;
   --header "accept: application/json"</code></pre>
               <span class="hgs-code__lang">Bash</span>
               <hds-button class="hgs-code__copy" variant="subtle-quiet" size="extra-small" icon-right="copy" icon-right-category="file" data-hgs-copy="ev-station-sample">Copy</hds-button>

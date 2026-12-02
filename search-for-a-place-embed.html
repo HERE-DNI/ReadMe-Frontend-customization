@@ -88,49 +88,39 @@
     &lt;button type="submit"&gt;Search&lt;/button&gt;
   &lt;/form&gt;
   &lt;p id="status" role="status" aria-live="polite"&gt;&lt;/p&gt;
-  &lt;div id="map" style="height: 500px" aria-label="Map showing the search result"&gt;&lt;/div&gt;
-
+  &lt;div id="map" style="height: 500px" aria-label="Map showing the search result"&gt;&lt;/div&gt;&#10;
   &lt;script&gt;
     const HERE_API_KEY = "YOUR_HERE_API_KEY";
     const status = document.getElementById("status");
     const platform = new H.service.Platform({ apikey: HERE_API_KEY });
-    const layers = platform.createDefaultLayers();
-
+    const layers = platform.createDefaultLayers();&#10;
     let map;
-    let marker;
-
+    let marker;&#10;
     document.getElementById("search-form").addEventListener("submit", async (event) =&gt; {
       event.preventDefault();
-      const query = document.getElementById("search").value.trim();
-
+      const query = document.getElementById("search").value.trim();&#10;
       if (!query) {
         status.textContent = "Enter an address.";
         return;
-      }
-
-      status.textContent = "Searching…";
-
+      }&#10;
+      status.textContent = "Searching…";&#10;
       try {
         // Call the REST endpoint directly to show the request URL and parameters.
         // When using Maps API for JavaScript, you can instead use
         // platform.getSearchService().geocode() to make this request.
         const url = new URL("https://geocode.search.hereapi.com/v1/geocode");
         url.searchParams.set("q", query);
-        url.searchParams.set("apiKey", HERE_API_KEY);
-
+        url.searchParams.set("apiKey", HERE_API_KEY);&#10;
         const response = await fetch(url);
         if (!response.ok) {
           throw new Error(&#96;Geocoding request failed (HTTP &#36;{response.status}).&#96;);
-        }
-
+        }&#10;
         const result = await response.json();
         if (!result.items?.length) {
           status.textContent = "No matching address found.";
           return;
-        }
-
-        const position = result.items[0].position;
-
+        }&#10;
+        const position = result.items[0].position;&#10;
         if (!map) {
           map = new H.Map(
             document.getElementById("map"),
@@ -140,8 +130,7 @@
           marker = new H.map.Marker(position);
           map.addObject(marker);
           new H.mapevents.Behavior(new H.mapevents.MapEvents(map));
-          H.ui.UI.createDefault(map, layers);
-
+          H.ui.UI.createDefault(map, layers);&#10;
           window.addEventListener("resize", () =&gt; {
             map.getViewPort().resize();
           });
@@ -149,8 +138,7 @@
           marker.setGeometry(position);
           map.setCenter(position);
           map.setZoom(15);
-        }
-
+        }&#10;
         status.textContent = &#96;Showing &#36;{result.items[0].title} on the map.&#96;;
       } catch (error) {
         status.textContent = error.message || "Unable to search for the address.";
