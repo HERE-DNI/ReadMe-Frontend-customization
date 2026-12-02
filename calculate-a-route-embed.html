@@ -48,13 +48,52 @@
         <!-- Before you begin -->
         <section class="hgs-section" id="before-you-begin">
           <header class="hgs-section__head">
-            <h2 class="hgs-section__title hgs-section__title--lead">Before you begin</h2>
+            <h2 class="hgs-section__title">Before you begin</h2>
           </header>
 
           <p class="hgs-prose">
 
             Create a HERE API key using <a href="/get-started/page/start-here">Start here</a>, then copy it for the example. You’ll use Geocoding &amp; Search to convert the entered locations to coordinates.
           </p>
+        </section>
+
+        <!-- How it works -->
+        <section class="hgs-section" id="how-it-works">
+          <header class="hgs-section__head">
+            <h2 class="hgs-section__title">How it works</h2>
+          </header>
+
+          <ol class="hgs-flow hgs-plain-list">
+            <li class="hgs-flow__step">
+              <div class="hgs-flow__rail" aria-hidden="true">
+                <span class="hgs-flow__number">1</span>
+                <span class="hgs-flow__line"></span>
+              </div>
+              <div class="hgs-flow__body">
+                <h3 class="hgs-flow__title">Geocode the locations</h3>
+                <p class="hgs-prose">Geocoding &amp; Search converts the origin and destination into coordinates.</p>
+              </div>
+            </li>
+            <li class="hgs-flow__step">
+              <div class="hgs-flow__rail" aria-hidden="true">
+                <span class="hgs-flow__number">2</span>
+                <span class="hgs-flow__line"></span>
+              </div>
+              <div class="hgs-flow__body">
+                <h3 class="hgs-flow__title">Calculate the route</h3>
+                <p class="hgs-prose">The Routing API calculates a car route and returns its geometry as a <em>polyline</em> (an encoded sequence of points).</p>
+              </div>
+            </li>
+            <li class="hgs-flow__step">
+              <div class="hgs-flow__rail" aria-hidden="true">
+                <span class="hgs-flow__number">3</span>
+              </div>
+              <div class="hgs-flow__body">
+                <h3 class="hgs-flow__title">Draw the route on the map</h3>
+                <p class="hgs-prose">Maps API for JavaScript draws the polyline and places markers at the origin and destination.</p>
+              </div>
+            </li>
+          </ol>
         </section>
 
         <!-- Calculate and display a route -->
@@ -64,9 +103,7 @@
           </header>
 
           <ol class="hgs-step__list">
-            <li>Save the following code as <code>index.html</code>.</li>
-          </ol>
-
+            <li>Save the following code as <code>index.html</code>.
           <div class="hgs-code">
             <div class="hgs-code__panel">
               <pre class="hgs-code__pre" id="route-sample"><code>&lt;!doctype html&gt;
@@ -203,8 +240,7 @@
               <hds-button class="hgs-code__copy" variant="subtle-quiet" size="extra-small" icon-right="copy" icon-right-category="file" data-hgs-copy="route-sample">Copy</hds-button>
             </div>
           </div>
-
-          <ol class="hgs-step__list" start="2">
+            </li>
             <li>Replace <code>YOUR_HERE_API_KEY</code> with your API key.</li>
             <li>Open <code>index.html</code> in a browser.</li>
             <li>Enter <code>Paris</code> as the origin and <code>Grand Place Brussels</code> as the destination, then select <strong>Show route</strong>.</li>
@@ -221,19 +257,6 @@
 
             The API key in this browser example is visible to visitors. Before publishing an application based on it, review <a href="https://docs.here.com/identity-and-access-management/docs/plat-using-apikeys">HERE’s API-key guidance</a> and restrict the key’s use.
           </p>
-        </section>
-
-        <!-- How it works -->
-        <section class="hgs-section" id="how-it-works">
-          <header class="hgs-section__head">
-            <h2 class="hgs-section__title">How it works</h2>
-          </header>
-
-          <ol class="hgs-step__list">
-            <li>Geocoding &amp; Search converts the origin and destination into coordinates.</li>
-            <li>The Routing API calculates a car route and returns its geometry as a <em>polyline</em> (an encoded sequence of points).</li>
-            <li>Maps API for JavaScript draws the polyline and places markers at the origin and destination.</li>
-          </ol>
         </section>
 
         <!-- Optional departure time -->
@@ -264,29 +287,55 @@
           </p>
         </section>
 
+        <!-- Building blocks -->
+        <section class="hgs-section" id="building-blocks">
+          <header class="hgs-section__head">
+            <h2 class="hgs-section__title">Building blocks you'll need</h2>
+          </header>
+          <ul class="hgs-cards hgs-cards--3 hgs-plain-list">
+            <li class="hgs-card">
+              <h3 class="hgs-card__title">Geocoding &amp; Search API</h3>
+              <p class="hgs-card__body">REST API that resolves text into geo-coordinates and structured place data. Endpoints include <code>/geocode</code>, <code>/discover</code>, <code>/autosuggest</code>, <code>/browse</code> and <code>/lookup</code>.</p>
+              <div class="hgs-card__action">
+                <hds-button variant="secondary" size="small" icon-right="arrow-right" icon-right-category="core-ui" data-hgs-href="/geocoding-and-search/docs/get-started-with-here-geocoding-and-search-api-v7">Open</hds-button>
+              </div>
+            </li>
+            <li class="hgs-card">
+              <h3 class="hgs-card__title">Routing API</h3>
+              <p class="hgs-card__body">REST API that calculates routes for cars, trucks and other transport modes, including EV routes with charging stops.</p>
+              <div class="hgs-card__action">
+                <hds-button variant="secondary" size="small" icon-right="arrow-right" icon-right-category="core-ui" data-hgs-href="/routing/docs/routing-v8-get-started">Open</hds-button>
+              </div>
+            </li>
+            <li class="hgs-card">
+              <h3 class="hgs-card__title">Maps API for JavaScript</h3>
+              <p class="hgs-card__body">Lightweight client library for embedding interactive maps in a browser. Provides map rendering, markers, info bubbles, UI controls and event handling.</p>
+              <div class="hgs-card__action">
+                <hds-button variant="secondary" size="small" icon-right="arrow-right" icon-right-category="core-ui" data-hgs-href="/maps-api-for-js/docs/">Open</hds-button>
+              </div>
+            </li>
+          </ul>
+        </section>
+
         <!-- Extend the example -->
         <section class="hgs-section" id="extend">
           <header class="hgs-section__head">
             <h2 class="hgs-section__title">Extend the example</h2>
           </header>
-
-          <ul class="hgs-crosslinks hgs-plain-list">
-            <li class="hgs-crosslink">
-              <a class="hgs-crosslink__link" href="/maps-api-for-js/docs/map-objects" target="_blank" rel="noopener noreferrer">
-                <span class="hgs-crosslink__label">Markers &amp; geometry - Customize the start and end markers or style the route line.</span>
-                <span class="hgs-crosslink__icon" aria-hidden="true">
-                  <hds-icon name="arrow-right" category="core-ui" icon-style="outline" size="24px"></hds-icon>
-                </span>
-              </a>
+          <ul class="hgs-cards hgs-cards--2 hgs-plain-list">
+            <li class="hgs-card">
+              <h3 class="hgs-card__title">Markers &amp; geometry</h3>
+              <p class="hgs-card__body">Customize the start and end markers or style the route line.</p>
+              <div class="hgs-card__action">
+                <hds-button variant="secondary" size="small" icon-right="arrow-right" icon-right-category="core-ui" data-hgs-href="/maps-api-for-js/docs/map-objects" data-hgs-target="_blank">Open</hds-button>
+              </div>
             </li>
-
-            <li class="hgs-crosslink">
-              <a class="hgs-crosslink__link" href="/here-sdk/docs/" target="_blank" rel="noopener noreferrer">
-                <span class="hgs-crosslink__label">HERE SDK - Build a route-and-map experience for a native iOS, Android, or Flutter app.</span>
-                <span class="hgs-crosslink__icon" aria-hidden="true">
-                  <hds-icon name="arrow-right" category="core-ui" icon-style="outline" size="24px"></hds-icon>
-                </span>
-              </a>
+            <li class="hgs-card">
+              <h3 class="hgs-card__title">HERE SDK</h3>
+              <p class="hgs-card__body">Build a route-and-map experience for a native iOS, Android, or Flutter app.</p>
+              <div class="hgs-card__action">
+                <hds-button variant="secondary" size="small" icon-right="arrow-right" icon-right-category="core-ui" data-hgs-href="/here-sdk/docs/" data-hgs-target="_blank">Open</hds-button>
+              </div>
             </li>
           </ul>
         </section>
@@ -361,9 +410,10 @@
         <hds-vertical-navigation class="hgs-toc">
           <hds-vertical-navigation-sub-list>
             <hds-vertical-navigation-sub-list-item selected><a href="#before-you-begin">Before you begin</a></hds-vertical-navigation-sub-list-item>
-            <hds-vertical-navigation-sub-list-item><a href="#calculate-and-display">Calculate and display a route</a></hds-vertical-navigation-sub-list-item>
             <hds-vertical-navigation-sub-list-item><a href="#how-it-works">How it works</a></hds-vertical-navigation-sub-list-item>
+            <hds-vertical-navigation-sub-list-item><a href="#calculate-and-display">Calculate and display a route</a></hds-vertical-navigation-sub-list-item>
             <hds-vertical-navigation-sub-list-item><a href="#departure-time">Optional: Account for a departure time</a></hds-vertical-navigation-sub-list-item>
+            <hds-vertical-navigation-sub-list-item><a href="#building-blocks">Building blocks you'll need</a></hds-vertical-navigation-sub-list-item>
             <hds-vertical-navigation-sub-list-item><a href="#extend">Extend the example</a></hds-vertical-navigation-sub-list-item>
             <hds-vertical-navigation-sub-list-item><a href="#learn-more">Learn more</a></hds-vertical-navigation-sub-list-item>
           </hds-vertical-navigation-sub-list>

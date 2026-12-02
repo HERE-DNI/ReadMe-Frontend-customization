@@ -1175,8 +1175,8 @@ function stampMarkdownScopes() {
             ja: "AI エージェントをHEREドキュメントMCPに接続する",
           },
           href: {
-            en: "https://docs.here.com/here-kb/docs/the-here-docs-mcp",
-            ja: "https://docs.here.com/here-kb/docs/the-here-docs-mcp",
+            en: "https://knowledge.here.com/csm_kb?id=public_kb_csm_details&number=KB0028413",
+            ja: "https://knowledge.here.com/csm_kb?id=public_kb_csm_details&number=KB0028413",
           },
           showInJa: true,
         },
