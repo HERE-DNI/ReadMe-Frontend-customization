@@ -138,7 +138,7 @@ body:has(#here-doc-mount) .App header .rm-Container {
 }
 
 /* HDS also pads every list item 7px 0 1px at (0,2,2). */
-:root .hgs .hgs-plain-list > li {
+:root .hgs .hgs-plain-list > li:not(.hgs-card) {
   margin: 0;
   padding: 0;
 }
@@ -793,4 +793,208 @@ body:has(#here-doc-mount) .App header .rm-Container {
 }
 :root .hgs .hgs-table td code {
   white-space: nowrap;
+}
+/* Flow steps, copied from use-case.css. */
+.hgs-flow {
+  margin-top: var(--hds-spacing-2, 8px);
+  display: flex;
+  flex-direction: column;
+  gap: var(--hds-spacing-6, 24px);
+  counter-reset: none;
+}
+.hgs-flow__step {
+  display: flex;
+  align-items: stretch;
+  gap: var(--hds-spacing-4, 16px);
+}
+.hgs-flow__rail {
+  flex: 0 0 33px;
+  width: 33px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--hds-spacing-1, 4px);
+}
+.hgs-flow__number {
+  flex: 0 0 auto;
+  width: 33px;
+  height: 33px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--hds-background-secondary);
+  border: 1px solid var(--hds-foreground-divider);
+  border-radius: var(--hds-border-radius, 4px);
+  color: var(--hds-foreground-primary);
+  font-family: var(--hgs-font-medium);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.hgs-flow__line {
+  flex: 1 1 auto;
+  width: 1px;
+  min-height: 24px;
+  background: var(--hds-foreground-divider);
+}
+.hgs-flow__step:last-child .hgs-flow__line {
+  display: none;
+}
+.hgs-flow__body {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding-top: var(--hds-spacing-1, 4px);
+  display: flex;
+  flex-direction: column;
+  gap: var(--hds-spacing-1, 4px);
+}
+.hgs-flow__title {
+  margin: 0;
+  color: var(--hds-foreground-primary);
+  font-family: var(--hgs-font-medium);
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 24px;
+}
+/* Card grids, copied from use-case.css. */
+.hgs-cards {
+  margin-top: var(--hds-spacing-2, 8px);
+  display: grid;
+  gap: var(--hds-spacing-4, 16px);
+}
+.hgs-cards--2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.hgs-cards--3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.hgs-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--hds-spacing-2, 8px);
+  padding: var(--hds-spacing-4, 16px);
+  background: var(--hds-background-secondary);
+  border: 1px solid var(--hds-foreground-divider);
+  border-radius: 8px;
+}
+.hgs-card__title {
+  margin: 0;
+  color: var(--hds-foreground-primary);
+  font-family: var(--hgs-font-medium);
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 24px;
+}
+.hgs-card__body {
+  margin: 0;
+  color: var(--hds-foreground-secondary);
+  font-family: var(--hgs-font-regular);
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: -0.0286em;
+}
+.hgs-card__action {
+  margin-top: auto;
+  padding-top: var(--hds-spacing-2, 8px);
+  display: flex;
+  align-items: center;
+}
+/* HDS pads every ul li at (0,2,2), which beats the card padding. */
+[data-styles="hds"] .hgs-cards > li.hgs-card {
+  padding: var(--hds-spacing-4, 16px);
+}
+@media (max-width: 1024px) {
+  .hgs-cards--3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 767px) {
+  .hgs-cards--2,
+  .hgs-cards--3 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+/* Steps that hold a code panel keep the panel under the step text. */
+.hgs-step__list > li > .hgs-code {
+  margin-top: var(--hds-spacing-2, 8px);
+  margin-bottom: var(--hds-spacing-2, 8px);
+}
+/* Prism token colours, light theme. */
+:root .hgs .hgs-code__pre .token {
+  background: none;
+  text-shadow: none;
+}
+:root .hgs .hgs-code__pre .token.comment,
+:root .hgs .hgs-code__pre .token.prolog,
+:root .hgs .hgs-code__pre .token.doctype,
+:root .hgs .hgs-code__pre .token.cdata {
+  color: var(--hds-foreground-secondary, #4d5a66);
+}
+:root .hgs .hgs-code__pre .token.punctuation,
+:root .hgs .hgs-code__pre .token.operator {
+  color: #4d5a66;
+}
+:root .hgs .hgs-code__pre .token.tag,
+:root .hgs .hgs-code__pre .token.selector {
+  color: #116329;
+}
+:root .hgs .hgs-code__pre .token.attr-name,
+:root .hgs .hgs-code__pre .token.property {
+  color: #0550ae;
+}
+:root .hgs .hgs-code__pre .token.attr-value,
+:root .hgs .hgs-code__pre .token.string {
+  color: #0a3069;
+}
+:root .hgs .hgs-code__pre .token.keyword,
+:root .hgs .hgs-code__pre .token.boolean,
+:root .hgs .hgs-code__pre .token.important {
+  color: var(--hds-action, #0b6ea0);
+}
+:root .hgs .hgs-code__pre .token.function,
+:root .hgs .hgs-code__pre .token.class-name {
+  color: #6639ba;
+}
+:root .hgs .hgs-code__pre .token.number,
+:root .hgs .hgs-code__pre .token.constant,
+:root .hgs .hgs-code__pre .token.variable {
+  color: #953800;
+}
+/* Prism token colours, dark theme. */
+:root .hgs[data-theme*="dark"] .hgs-code__pre .token.comment,
+:root .hgs[data-theme*="dark"] .hgs-code__pre .token.prolog,
+:root .hgs[data-theme*="dark"] .hgs-code__pre .token.doctype,
+:root .hgs[data-theme*="dark"] .hgs-code__pre .token.cdata {
+  color: var(--hds-foreground-secondary, #a9b3bd);
+}
+:root .hgs[data-theme*="dark"] .hgs-code__pre .token.punctuation,
+:root .hgs[data-theme*="dark"] .hgs-code__pre .token.operator {
+  color: #b4bcc4;
+}
+:root .hgs[data-theme*="dark"] .hgs-code__pre .token.tag,
+:root .hgs[data-theme*="dark"] .hgs-code__pre .token.selector {
+  color: #7ee787;
+}
+:root .hgs[data-theme*="dark"] .hgs-code__pre .token.attr-name,
+:root .hgs[data-theme*="dark"] .hgs-code__pre .token.property {
+  color: #79c0ff;
+}
+:root .hgs[data-theme*="dark"] .hgs-code__pre .token.attr-value,
+:root .hgs[data-theme*="dark"] .hgs-code__pre .token.string {
+  color: #a5d6ff;
+}
+:root .hgs[data-theme*="dark"] .hgs-code__pre .token.keyword,
+:root .hgs[data-theme*="dark"] .hgs-code__pre .token.boolean,
+:root .hgs[data-theme*="dark"] .hgs-code__pre .token.important {
+  color: var(--hds-action, #ff7b72);
+}
+:root .hgs[data-theme*="dark"] .hgs-code__pre .token.function,
+:root .hgs[data-theme*="dark"] .hgs-code__pre .token.class-name {
+  color: #d2a8ff;
+}
+:root .hgs[data-theme*="dark"] .hgs-code__pre .token.number,
+:root .hgs[data-theme*="dark"] .hgs-code__pre .token.constant,
+:root .hgs[data-theme*="dark"] .hgs-code__pre .token.variable {
+  color: #ffa657;
 }

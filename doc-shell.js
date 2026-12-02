@@ -337,6 +337,103 @@
     );
   }
 
+  // Prism files load in dependency order from jsDelivr, pinned and checked with SRI.
+  var PRISM_BASE = "https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-";
+  var PRISM_FILES = [
+    { name: "core", integrity: "sha384-MXybTpajaBV0AkcBaCPT4KIvo0FzoCiWXgcihYsw4FUkEz0Pv3JGV6tk2G8vJtDc" },
+    { name: "markup", integrity: "sha384-HkMr0bZB9kBW4iVtXn6nd35kO/L/dQtkkUBkL9swzTEDMdIe5ExJChVDSnC79aNA" },
+    { name: "clike", integrity: "sha384-7LHwxHIDSHTBleLmgDWZbC/IMJsfYfFVOihKhvsrxYW4j47YQcRwZja4ToFE3bA8" },
+    { name: "javascript", integrity: "sha384-D44bgYYKvaiDh4cOGlj1dbSDpSctn2FSUj118HZGmZEShZcO2v//Q5vvhNy206pp" },
+    { name: "bash", integrity: "sha384-9WmlN8ABpoFSSHvBGGjhvB3E/D8UkNB9HpLJjBQFC2VSQsM1odiQDv4NbEo+7l15" },
+    { name: "json", integrity: "sha384-RhrmFFMb0ZCHImjFMpR/UE3VEtIVTCtNrtKQqXCzqXZNJala02N3UbVhi+qzw3CY" },
+  ];
+  // Visible .hgs-code__lang labels mapped to Prism language names.
+  var PRISM_LABELS = {
+    html: "markup",
+    javascript: "javascript",
+    bash: "bash",
+    curl: "bash",
+    shell: "bash",
+    json: "json",
+  };
+  var prismState = "idle";
+  var prismWaiting = [];
+  function hasPrismCore() {
+    return !!(window.Prism && typeof window.Prism.highlightElement === "function");
+  }
+  function loadPrismFile(file, done) {
+    if (file.name === "core" ? hasPrismCore() : window.Prism && window.Prism.languages && window.Prism.languages[file.name]) {
+      done();
+      return;
+    }
+    if (file.name !== "core" && !hasPrismCore()) {
+      done();
+      return;
+    }
+    if (file.name === "core") {
+      // Manual mode stops Prism from highlighting the whole ReadMe page on load.
+      window.Prism = window.Prism || {};
+      window.Prism.manual = true;
+    }
+    var script = document.createElement("script");
+    script.src = PRISM_BASE + file.name + ".min.js";
+    script.integrity = file.integrity;
+    script.crossOrigin = "anonymous";
+    script.async = false;
+    script.onload = done;
+    script.onerror = done;
+    document.head.appendChild(script);
+  }
+  function ensurePrism(callback) {
+    if (prismState === "ready") {
+      callback();
+      return;
+    }
+    prismWaiting.push(callback);
+    if (prismState === "loading") return;
+    prismState = "loading";
+    var index = 0;
+    function next() {
+      if (index >= PRISM_FILES.length) {
+        prismState = "ready";
+        var queued = prismWaiting;
+        prismWaiting = [];
+        queued.forEach(function (fn) {
+          fn();
+        });
+        return;
+      }
+      loadPrismFile(PRISM_FILES[index++], next);
+    }
+    next();
+  }
+  function codeLanguage(code) {
+    var match = /(?:^|\s)language-(\S+)/.exec(code.className || "");
+    if (match) return match[1];
+    var panel = code.closest(".hgs-code__panel");
+    var label = panel && panel.querySelector(".hgs-code__lang");
+    var key = label ? label.textContent.trim().toLowerCase() : "";
+    return PRISM_LABELS[key] || null;
+  }
+  function highlightBlocks() {
+    if (!root || !hasPrismCore()) return;
+    toArray(root.querySelectorAll(".hgs-code__pre code")).forEach(function (code) {
+      if (code.getAttribute("data-hgs-highlighted")) return;
+      var lang = codeLanguage(code);
+      if (!lang || !window.Prism.languages[lang]) return;
+      if (!/(?:^|\s)language-/.test(code.className)) {
+        code.className = (code.className ? code.className + " " : "") + "language-" + lang;
+      }
+      code.setAttribute("data-hgs-highlighted", "true");
+      window.Prism.highlightElement(code);
+    });
+  }
+  function highlightCode() {
+    var pending = toArray(root.querySelectorAll(".hgs-code__pre code")).some(function (code) {
+      return !code.getAttribute("data-hgs-highlighted");
+    });
+    if (pending) ensurePrism(highlightBlocks);
+  }
   /* -------------------------------------------------------------------------
      5. Media play buttons — placeholder for the real player/demo
      ---------------------------------------------------------------------- */
@@ -418,6 +515,7 @@
     initTheme();
     initLanguageSwitch();
     addLineNumbers();
+    highlightCode();
     syncOnScroll();
   }
 

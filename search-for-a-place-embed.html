@@ -48,13 +48,53 @@
         <!-- Before you begin -->
         <section class="hgs-section" id="before-you-begin">
           <header class="hgs-section__head">
-            <h2 class="hgs-section__title hgs-section__title--lead">Before you begin</h2>
+            <h2 class="hgs-section__title">Before you begin</h2>
           </header>
 
           <ul class="hgs-step__list">
             <li>Create a HERE API key using <a href="/get-started/page/start-here">Start here</a>, then copy it for the example.</li>
             <li>This example uses the <code>/geocode</code> endpoint to find an address. It does not search for general places or points of interest.</li>
           </ul>
+        </section>
+
+        <!-- How it works -->
+        <section class="hgs-section" id="how-it-works">
+          <header class="hgs-section__head">
+            <h2 class="hgs-section__title">How it works</h2>
+          </header>
+
+          <ol class="hgs-flow hgs-plain-list">
+            <li class="hgs-flow__step">
+              <div class="hgs-flow__rail" aria-hidden="true">
+                <span class="hgs-flow__number">1</span>
+                <span class="hgs-flow__line"></span>
+              </div>
+              <div class="hgs-flow__body">
+                <h3 class="hgs-flow__title">Collect the address</h3>
+                <p class="hgs-prose">The form collects the address when you select <strong>Search</strong>.</p>
+              </div>
+            </li>
+            <li class="hgs-flow__step">
+              <div class="hgs-flow__rail" aria-hidden="true">
+                <span class="hgs-flow__number">2</span>
+                <span class="hgs-flow__line"></span>
+              </div>
+              <div class="hgs-flow__body">
+                <h3 class="hgs-flow__title">Geocode the address</h3>
+                <p class="hgs-prose">The browser sends the address to the Geocoding &amp; Search API's <code>/geocode</code> endpoint.</p>
+              </div>
+            </li>
+            <li class="hgs-flow__step">
+              <div class="hgs-flow__rail" aria-hidden="true">
+                <span class="hgs-flow__number">3</span>
+                <span class="hgs-flow__line"></span>
+              </div>
+              <div class="hgs-flow__body">
+                <h3 class="hgs-flow__title">Show the result on the map</h3>
+                <p class="hgs-prose">Maps API for JavaScript displays the returned <code>position</code> on a map. A later search moves the existing marker instead of creating another map.</p>
+              </div>
+            </li>
+          </ol>
         </section>
 
         <!-- Search and show -->
@@ -64,9 +104,7 @@
           </header>
 
           <ol class="hgs-step__list">
-            <li>Save the following code as <code>index.html</code>.</li>
-          </ol>
-
+            <li>Save the following code as <code>index.html</code>.
           <div class="hgs-code">
             <div class="hgs-code__panel">
               <pre class="hgs-code__pre" id="map-sample"><code>&lt;!doctype html&gt;
@@ -152,8 +190,7 @@
               <hds-button class="hgs-code__copy" variant="subtle-quiet" size="extra-small" icon-right="copy" icon-right-category="file" data-hgs-copy="map-sample">Copy</hds-button>
             </div>
           </div>
-
-          <ol class="hgs-step__list" start="2">
+            </li>
             <li>Replace <code>YOUR_HERE_API_KEY</code> with your API key.</li>
             <li>Open <code>index.html</code> in a browser.</li>
             <li>Enter an address, such as <code>Invalidenstraße 116, Berlin</code>, and select <strong>Search</strong>.</li>
@@ -172,17 +209,28 @@
           </p>
         </section>
 
-        <!-- How it works -->
-        <section class="hgs-section" id="how-it-works">
+        <!-- Building blocks -->
+        <section class="hgs-section" id="building-blocks">
           <header class="hgs-section__head">
-            <h2 class="hgs-section__title">How it works</h2>
+            <h2 class="hgs-section__title">Building blocks you'll need</h2>
           </header>
 
-          <ol class="hgs-step__list">
-            <li>The form collects the address when you select <strong>Search</strong>.</li>
-            <li>The browser sends the address to the Geocoding &amp; Search API's <code>/geocode</code> endpoint.</li>
-            <li>Maps API for JavaScript displays the returned <code>position</code> on a map. A later search moves the existing marker instead of creating another map.</li>
-          </ol>
+          <ul class="hgs-cards hgs-cards--2 hgs-plain-list">
+            <li class="hgs-card">
+              <h3 class="hgs-card__title">Geocoding &amp; Search API</h3>
+              <p class="hgs-card__body">REST API that resolves text into geo-coordinates and structured place data. Endpoints include <code>/geocode</code>, <code>/discover</code>, <code>/autosuggest</code>, <code>/browse</code> and <code>/lookup</code>.</p>
+              <div class="hgs-card__action">
+                <hds-button variant="secondary" size="small" icon-right="arrow-right" icon-right-category="core-ui" data-hgs-href="/geocoding-and-search/docs/get-started-with-here-geocoding-and-search-api-v7">Open</hds-button>
+              </div>
+            </li>
+            <li class="hgs-card">
+              <h3 class="hgs-card__title">Maps API for JavaScript</h3>
+              <p class="hgs-card__body">Lightweight client library for embedding interactive maps in a browser. Provides map rendering, markers, info bubbles, UI controls and event handling.</p>
+              <div class="hgs-card__action">
+                <hds-button variant="secondary" size="small" icon-right="arrow-right" icon-right-category="core-ui" data-hgs-href="/maps-api-for-js/docs/">Open</hds-button>
+              </div>
+            </li>
+          </ul>
         </section>
 
         <!-- Extend the example -->
@@ -191,32 +239,27 @@
             <h2 class="hgs-section__title">Extend the example</h2>
           </header>
 
-          <ul class="hgs-crosslinks hgs-plain-list">
-            <li class="hgs-crosslink">
-              <a class="hgs-crosslink__link" href="/maps-api-for-js/docs/map-objects">
-                <span class="hgs-crosslink__label">Markers &amp; geometry - Customize markers and draw shapes to highlight locations or routes.</span>
-                <span class="hgs-crosslink__icon" aria-hidden="true">
-                  <hds-icon name="arrow-right" category="core-ui" icon-style="outline" size="24px"></hds-icon>
-                </span>
-              </a>
+          <ul class="hgs-cards hgs-cards--3 hgs-plain-list">
+            <li class="hgs-card">
+              <h3 class="hgs-card__title">Markers &amp; geometry</h3>
+              <p class="hgs-card__body">Customize markers and draw shapes to highlight locations or routes.</p>
+              <div class="hgs-card__action">
+                <hds-button variant="secondary" size="small" icon-right="arrow-right" icon-right-category="core-ui" data-hgs-href="/maps-api-for-js/docs/map-objects">Open</hds-button>
+              </div>
             </li>
-
-            <li class="hgs-crosslink">
-              <a class="hgs-crosslink__link" href="/style-editor/docs/">
-                <span class="hgs-crosslink__label">Map styling - Change map colors, fonts, and points of interest with HERE Style Editor.</span>
-                <span class="hgs-crosslink__icon" aria-hidden="true">
-                  <hds-icon name="arrow-right" category="core-ui" icon-style="outline" size="24px"></hds-icon>
-                </span>
-              </a>
+            <li class="hgs-card">
+              <h3 class="hgs-card__title">Map styling</h3>
+              <p class="hgs-card__body">Change map colors, fonts, and points of interest with HERE Style Editor.</p>
+              <div class="hgs-card__action">
+                <hds-button variant="secondary" size="small" icon-right="arrow-right" icon-right-category="core-ui" data-hgs-href="/style-editor/docs/">Open</hds-button>
+              </div>
             </li>
-
-            <li class="hgs-crosslink">
-              <a class="hgs-crosslink__link" href="/here-sdk/docs/">
-                <span class="hgs-crosslink__label">HERE SDK - Build a similar experience in a native iOS, Android, or Flutter app.</span>
-                <span class="hgs-crosslink__icon" aria-hidden="true">
-                  <hds-icon name="arrow-right" category="core-ui" icon-style="outline" size="24px"></hds-icon>
-                </span>
-              </a>
+            <li class="hgs-card">
+              <h3 class="hgs-card__title">HERE SDK</h3>
+              <p class="hgs-card__body">Build a similar experience in a native iOS, Android, or Flutter app.</p>
+              <div class="hgs-card__action">
+                <hds-button variant="secondary" size="small" icon-right="arrow-right" icon-right-category="core-ui" data-hgs-href="/here-sdk/docs/">Open</hds-button>
+              </div>
             </li>
           </ul>
         </section>
@@ -282,8 +325,9 @@
         <hds-vertical-navigation class="hgs-toc">
           <hds-vertical-navigation-sub-list>
             <hds-vertical-navigation-sub-list-item selected><a href="#before-you-begin">Before you begin</a></hds-vertical-navigation-sub-list-item>
-            <hds-vertical-navigation-sub-list-item><a href="#search-and-show">Search for an address and show it on a map</a></hds-vertical-navigation-sub-list-item>
             <hds-vertical-navigation-sub-list-item><a href="#how-it-works">How it works</a></hds-vertical-navigation-sub-list-item>
+            <hds-vertical-navigation-sub-list-item><a href="#search-and-show">Search for an address and show it on a map</a></hds-vertical-navigation-sub-list-item>
+            <hds-vertical-navigation-sub-list-item><a href="#building-blocks">Building blocks you'll need</a></hds-vertical-navigation-sub-list-item>
             <hds-vertical-navigation-sub-list-item><a href="#extend">Extend the example</a></hds-vertical-navigation-sub-list-item>
             <hds-vertical-navigation-sub-list-item><a href="#learn-more">Learn more</a></hds-vertical-navigation-sub-list-item>
           </hds-vertical-navigation-sub-list>
