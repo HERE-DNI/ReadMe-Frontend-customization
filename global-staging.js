@@ -1227,8 +1227,8 @@ function stampMarkdownScopes() {
         },
         {
           text: {
-            en: "Product lifecycle policy API",
-            ja: "製品ライフサイクルポリシーAPI",
+            en: "Product lifecycle policy",
+            ja: "製品ライフサイクルポリシー",
           },
           href: {
             en: "/policies/docs/product-lifecycle-policy",
