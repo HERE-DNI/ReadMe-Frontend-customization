@@ -1,0 +1,309 @@
+<HTMLBlock>{`
+<!-- Paste this whole file into the ReadMe custom page (MDX). Inside the block use only HTML comments, and no backticks or dollar-brace pairs. -->
+
+<!-- Shell and page CSS, same on every page. -->
+<link rel="stylesheet" href="https://here-dni.github.io/ReadMe-Frontend-customization/doc-shell.css" />
+
+<!-- Wrapper: keep the id and classes, they drive the full-width layout and the HDS theme. -->
+<div id="here-doc-mount" class="hgs" data-styles="hds" data-theme="hds-web-product-light-theme">
+  <!-- Hero -->
+  <section class="hgs-hero" aria-labelledby="hgs-hero-title">
+    <div class="hgs-hero__inner">
+      <hds-button class="hgs-hero__back" variant="subtle-quiet" size="small" icon="arrow-left" icon-category="core-ui" data-hgs-href="/">Back to documentation</hds-button>
+
+      <div class="hgs-hero__flags">
+        <hds-flag class="hgs-hero__flag" variant="custom" size="medium">Get started</hds-flag>
+      </div>
+
+      <h1 class="hgs-hero__title" id="hgs-hero-title">Search for a place and show it on a map</h1>
+
+      <p class="hgs-hero__intro">
+
+        Search for an address and display it on an interactive map using the Geocoding &amp; Search API and Maps API for JavaScript.
+      </p>
+
+      <div class="hgs-hero__meta">
+        <span class="hgs-meta-item">
+          <hds-icon name="time" category="core-ui" icon-style="outline" size="24px"></hds-icon>
+          <span class="hgs-meta-item__text">5 minute read</span>
+        </span>
+
+        <span class="hgs-meta-divider" role="separator" aria-hidden="true"></span>
+
+        <span class="hgs-meta-item">
+          <span class="hgs-meta-item__text">
+
+            Last updated:
+            <time datetime="2026-12-01">December 1, 2026</time>
+          </span>
+        </span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Body: content column and side navigation -->
+  <div class="hgs-body">
+    <div class="hgs-grid">
+      <div class="hgs-content">
+        <!-- Before you begin -->
+        <section class="hgs-section" id="before-you-begin">
+          <header class="hgs-section__head">
+            <h2 class="hgs-section__title hgs-section__title--lead">Before you begin</h2>
+          </header>
+
+          <ul class="hgs-step__list">
+            <li>Create a HERE API key using <a href="/get-started/page/start-here">Start here</a>, then copy it for the example.</li>
+            <li>This example uses the <code>/geocode</code> endpoint to find an address. It does not search for general places or points of interest.</li>
+          </ul>
+        </section>
+
+        <!-- Search and show -->
+        <section class="hgs-section" id="search-and-show">
+          <header class="hgs-section__head">
+            <h2 class="hgs-section__title">Search for an address and show it on a map</h2>
+          </header>
+
+          <ol class="hgs-step__list">
+            <li>Save the following code as <code>index.html</code>.</li>
+          </ol>
+
+          <div class="hgs-code">
+            <div class="hgs-code__panel">
+              <pre class="hgs-code__pre" id="map-sample"><code>&lt;!doctype html&gt;
+&lt;html lang="en"&gt;
+&lt;head&gt;
+  &lt;meta charset="utf-8"&gt;
+  &lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;
+  &lt;title&gt;Show an address on a HERE map&lt;/title&gt;
+  &lt;link rel="stylesheet" href="https://js.api.here.com/v3/3.2/mapsjs-ui.css"&gt;
+  &lt;script src="https://js.api.here.com/v3/3.2/mapsjs-core.js"&gt;&lt;/script&gt;
+  &lt;script src="https://js.api.here.com/v3/3.2/mapsjs-service.js"&gt;&lt;/script&gt;
+  &lt;script src="https://js.api.here.com/v3/3.2/mapsjs-mapevents.js"&gt;&lt;/script&gt;
+  &lt;script src="https://js.api.here.com/v3/3.2/mapsjs-ui.js"&gt;&lt;/script&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;form id="search-form"&gt;
+    &lt;label for="search"&gt;Address&lt;/label&gt;
+    &lt;input id="search" type="search" placeholder="Invalidenstraße 116, Berlin" required&gt;
+    &lt;button type="submit"&gt;Search&lt;/button&gt;
+  &lt;/form&gt;
+  &lt;p id="status" role="status" aria-live="polite"&gt;&lt;/p&gt;
+  &lt;div id="map" style="height: 500px" aria-label="Map showing the search result"&gt;&lt;/div&gt;
+
+  &lt;script&gt;
+    const HERE_API_KEY = "YOUR_HERE_API_KEY";
+    const status = document.getElementById("status");
+    const platform = new H.service.Platform({ apikey: HERE_API_KEY });
+    const layers = platform.createDefaultLayers();
+
+    let map;
+    let marker;
+
+    document.getElementById("search-form").addEventListener("submit", async (event) =&gt; {
+      event.preventDefault();
+      const query = document.getElementById("search").value.trim();
+
+      if (!query) {
+        status.textContent = "Enter an address.";
+        return;
+      }
+
+      status.textContent = "Searching…";
+
+      try {
+        // Call the REST endpoint directly to show the request URL and parameters.
+        // When using Maps API for JavaScript, you can instead use
+        // platform.getSearchService().geocode() to make this request.
+        const url = new URL("https://geocode.search.hereapi.com/v1/geocode");
+        url.searchParams.set("q", query);
+        url.searchParams.set("apiKey", HERE_API_KEY);
+
+        const response = await fetch(url);
+        if (!response.ok) {
+          throw new Error(&#96;Geocoding request failed (HTTP &#36;{response.status}).&#96;);
+        }
+
+        const result = await response.json();
+        if (!result.items?.length) {
+          status.textContent = "No matching address found.";
+          return;
+        }
+
+        const position = result.items[0].position;
+
+        if (!map) {
+          map = new H.Map(
+            document.getElementById("map"),
+            layers.vector.normal.map,
+            { center: position, zoom: 15 }
+          );
+          marker = new H.map.Marker(position);
+          map.addObject(marker);
+          new H.mapevents.Behavior(new H.mapevents.MapEvents(map));
+          H.ui.UI.createDefault(map, layers);
+
+          window.addEventListener("resize", () =&gt; {
+            map.getViewPort().resize();
+          });
+        } else {
+          marker.setGeometry(position);
+          map.setCenter(position);
+          map.setZoom(15);
+        }
+
+        status.textContent = &#96;Showing &#36;{result.items[0].title} on the map.&#96;;
+      } catch (error) {
+        status.textContent = error.message || "Unable to search for the address.";
+        console.error(error);
+      }
+    });
+  &lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+              <span class="hgs-code__lang">HTML</span>
+              <hds-button class="hgs-code__copy" variant="subtle-quiet" size="extra-small" icon-right="copy" icon-right-category="file" data-hgs-copy="map-sample">Copy</hds-button>
+            </div>
+          </div>
+
+          <ol class="hgs-step__list" start="2">
+            <li>Replace <code>YOUR_HERE_API_KEY</code> with your API key.</li>
+            <li>Open <code>index.html</code> in a browser.</li>
+            <li>Enter an address, such as <code>Invalidenstraße 116, Berlin</code>, and select <strong>Search</strong>.</li>
+          </ol>
+
+          <p class="hgs-prose">
+
+            A successful search places a marker at the matching address and shows its name above the map. Search again to move the marker. The page also reports no matches or request errors.
+          </p>
+
+          <figure class="hgs-figure"><img src="https://files.readme.io/fce04bca41b613fdf7857778d4850d88da0b249c6fd3d6a20ffed7d5d5d12e96-MapRendering.jpeg" alt="A HERE map with a marker at the address returned by Geocoding and Search" loading="lazy" /></figure>
+
+          <p class="hgs-prose">
+
+            The API key in this browser example is visible to visitors. Before publishing an application based on it, review <a href="https://docs.here.com/identity-and-access-management/docs/plat-using-apikeys">HERE's API-key guidance</a> and restrict the key's use.
+          </p>
+        </section>
+
+        <!-- How it works -->
+        <section class="hgs-section" id="how-it-works">
+          <header class="hgs-section__head">
+            <h2 class="hgs-section__title">How it works</h2>
+          </header>
+
+          <ol class="hgs-step__list">
+            <li>The form collects the address when you select <strong>Search</strong>.</li>
+            <li>The browser sends the address to the Geocoding &amp; Search API's <code>/geocode</code> endpoint.</li>
+            <li>Maps API for JavaScript displays the returned <code>position</code> on a map. A later search moves the existing marker instead of creating another map.</li>
+          </ol>
+        </section>
+
+        <!-- Extend the example -->
+        <section class="hgs-section" id="extend">
+          <header class="hgs-section__head">
+            <h2 class="hgs-section__title">Extend the example</h2>
+          </header>
+
+          <ul class="hgs-crosslinks hgs-plain-list">
+            <li class="hgs-crosslink">
+              <a class="hgs-crosslink__link" href="/maps-api-for-js/docs/map-objects">
+                <span class="hgs-crosslink__label">Markers &amp; geometry - Customize markers and draw shapes to highlight locations or routes.</span>
+                <span class="hgs-crosslink__icon" aria-hidden="true">
+                  <hds-icon name="arrow-right" category="core-ui" icon-style="outline" size="24px"></hds-icon>
+                </span>
+              </a>
+            </li>
+
+            <li class="hgs-crosslink">
+              <a class="hgs-crosslink__link" href="/style-editor/docs/">
+                <span class="hgs-crosslink__label">Map styling - Change map colors, fonts, and points of interest with HERE Style Editor.</span>
+                <span class="hgs-crosslink__icon" aria-hidden="true">
+                  <hds-icon name="arrow-right" category="core-ui" icon-style="outline" size="24px"></hds-icon>
+                </span>
+              </a>
+            </li>
+
+            <li class="hgs-crosslink">
+              <a class="hgs-crosslink__link" href="/here-sdk/docs/">
+                <span class="hgs-crosslink__label">HERE SDK - Build a similar experience in a native iOS, Android, or Flutter app.</span>
+                <span class="hgs-crosslink__icon" aria-hidden="true">
+                  <hds-icon name="arrow-right" category="core-ui" icon-style="outline" size="24px"></hds-icon>
+                </span>
+              </a>
+            </li>
+          </ul>
+        </section>
+
+        <!-- Learn more -->
+        <section class="hgs-section" id="learn-more">
+          <header class="hgs-section__head">
+            <h2 class="hgs-section__title">Learn more</h2>
+          </header>
+
+          <ul class="hgs-crosslinks hgs-plain-list">
+            <li class="hgs-crosslink">
+              <a class="hgs-crosslink__link" href="/geocoding-and-search/docs/get-started-with-here-geocoding-and-search-api-v7">
+                <span class="hgs-crosslink__label">Get started with Geocoding &amp; Search</span>
+                <span class="hgs-crosslink__icon" aria-hidden="true">
+                  <hds-icon name="arrow-right" category="core-ui" icon-style="outline" size="24px"></hds-icon>
+                </span>
+              </a>
+            </li>
+
+            <li class="hgs-crosslink">
+              <a class="hgs-crosslink__link" href="/geocoding-and-search/docs/geocode">
+                <span class="hgs-crosslink__label">Geocode an address</span>
+                <span class="hgs-crosslink__icon" aria-hidden="true">
+                  <hds-icon name="arrow-right" category="core-ui" icon-style="outline" size="24px"></hds-icon>
+                </span>
+              </a>
+            </li>
+
+            <li class="hgs-crosslink">
+              <a class="hgs-crosslink__link" href="/maps-api-for-js/docs/marker-objects">
+                <span class="hgs-crosslink__label">Add markers to a map</span>
+                <span class="hgs-crosslink__icon" aria-hidden="true">
+                  <hds-icon name="arrow-right" category="core-ui" icon-style="outline" size="24px"></hds-icon>
+                </span>
+              </a>
+            </li>
+
+            <li class="hgs-crosslink">
+              <a class="hgs-crosslink__link" href="/maps-api-for-js/docs/best-practices">
+                <span class="hgs-crosslink__label">Maps API for JavaScript best practices</span>
+                <span class="hgs-crosslink__icon" aria-hidden="true">
+                  <hds-icon name="arrow-right" category="core-ui" icon-style="outline" size="24px"></hds-icon>
+                </span>
+              </a>
+            </li>
+
+            <li class="hgs-crosslink">
+              <a class="hgs-crosslink__link" href="https://docs.here.com/maps-api-for-js/docs/search-for-location-based-on-address" target="_blank" rel="noopener noreferrer">
+                <span class="hgs-crosslink__label">JavaScript example of looking for an address</span>
+                <span class="hgs-crosslink__icon" aria-hidden="true">
+                  <hds-icon name="arrow-right" category="core-ui" icon-style="outline" size="24px"></hds-icon>
+                </span>
+              </a>
+            </li>
+          </ul>
+        </section>
+      </div>
+
+      <!-- On this page: one sub-list-item per section id above, first one selected -->
+      <aside class="hgs-aside" aria-labelledby="hgs-aside-title">
+        <h2 class="hgs-visually-hidden" id="hgs-aside-title">On this page</h2>
+        <hds-vertical-navigation class="hgs-toc">
+          <hds-vertical-navigation-sub-list>
+            <hds-vertical-navigation-sub-list-item selected><a href="#before-you-begin">Before you begin</a></hds-vertical-navigation-sub-list-item>
+            <hds-vertical-navigation-sub-list-item><a href="#search-and-show">Search for an address and show it on a map</a></hds-vertical-navigation-sub-list-item>
+            <hds-vertical-navigation-sub-list-item><a href="#how-it-works">How it works</a></hds-vertical-navigation-sub-list-item>
+            <hds-vertical-navigation-sub-list-item><a href="#extend">Extend the example</a></hds-vertical-navigation-sub-list-item>
+            <hds-vertical-navigation-sub-list-item><a href="#learn-more">Learn more</a></hds-vertical-navigation-sub-list-item>
+          </hds-vertical-navigation-sub-list>
+        </hds-vertical-navigation>
+      </aside>
+    </div>
+  </div>
+</div>
+
+<!-- doc-shell.js comes from ReadMe global JS, because scripts inside page content do not run. -->
+`}</HTMLBlock>

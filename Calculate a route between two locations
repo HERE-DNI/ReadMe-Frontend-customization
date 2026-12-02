@@ -1,0 +1,220 @@
+Enter an origin and destination, calculate a car route with the Routing API, and display it with Maps API for JavaScript.
+
+## Before you begin
+
+Create a HERE API key using [Start here](/get-started/page/start-here), then copy it for the example. You’ll use Geocoding & Search to convert the entered locations to coordinates.
+
+## Calculate and display a route
+
+1. Save the following code as `index.html`.
+
+```html
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Show a route on a HERE map</title>
+  <link rel="stylesheet" href="https://js.api.here.com/v3/3.2/mapsjs-ui.css">
+  <script src="https://js.api.here.com/v3/3.2/mapsjs-core.js"></script>
+  <script src="https://js.api.here.com/v3/3.2/mapsjs-service.js"></script>
+  <script src="https://js.api.here.com/v3/3.2/mapsjs-mapevents.js"></script>
+  <script src="https://js.api.here.com/v3/3.2/mapsjs-ui.js"></script>
+  <style>
+    #map {
+      height: 500px;
+    }
+  </style>
+</head>
+<body>
+  <form id="route-form">
+    <label for="origin">Origin</label>
+    <input id="origin" type="search" value="Paris" required>
+
+    <label for="destination">Destination</label>
+    <input id="destination" type="search" value="Grand Place Brussels" required>
+
+    <button id="submit" type="submit">Show route</button>
+  </form>
+
+  <p id="status" role="status" aria-live="polite"></p>
+  <div id="map" aria-label="Map showing the calculated route"></div>
+
+  <script>
+    const API_KEY = "YOUR_HERE_API_KEY";
+    const status = document.getElementById("status");
+    const submit = document.getElementById("submit");
+
+    const platform = new H.service.Platform({ apikey: API_KEY });
+    const layers = platform.createDefaultLayers();
+    const map = new H.Map(
+      document.getElementById("map"),
+      layers.vector.normal.map,
+      { center: { lat: 48.85717, lng: 2.3414 }, zoom: 6 }
+    );
+
+    new H.mapevents.Behavior(new H.mapevents.MapEvents(map));
+    H.ui.UI.createDefault(map, layers);
+    window.addEventListener("resize", () => map.getViewPort().resize());
+
+    let routeGroup;
+
+    async function getJson(url, service) {
+      const response = await fetch(url, {
+        headers: { accept: "application/json" }
+      });
+
+      if (!response.ok) {
+        throw new Error(`${service} request failed (HTTP ${response.status}).`);
+      }
+
+      return response.json();
+    }
+
+    async function geocode(query) {
+      // Call the REST endpoint directly to show the request URL and parameters.
+      // When using Maps API for JavaScript, you can instead use
+      // platform.getSearchService().geocode() to make this request.
+      const url = new URL("https://geocode.search.hereapi.com/v1/geocode");
+      url.searchParams.set("q", query);
+      url.searchParams.set("apiKey", API_KEY);
+
+      const data = await getJson(url, "Geocoding");
+      const position = data.items?.[0]?.position;
+
+      if (!position) {
+        throw new Error(`No matching location found for "${query}".`);
+      }
+
+      return position;
+    }
+
+    async function calculateRoute(origin, destination) {
+      // Call the REST endpoint directly to show the request URL and parameters.
+      // When using Maps API for JavaScript, you can instead use
+      // platform.getRoutingService().calculateRoute() to make this request.
+      const url = new URL("https://router.hereapi.com/v8/routes");
+      url.searchParams.set("transportMode", "car");
+      url.searchParams.set("origin", `${origin.lat},${origin.lng}`);
+      url.searchParams.set("destination", `${destination.lat},${destination.lng}`);
+      url.searchParams.set("return", "polyline");
+      url.searchParams.set("apiKey", API_KEY);
+
+      const data = await getJson(url, "Routing");
+      const section = data.routes?.[0]?.sections?.[0];
+
+      if (!section?.polyline) {
+        throw new Error("No route found between these locations.");
+      }
+
+      return section;
+    }
+
+    function showRoute(section, origin, destination) {
+      const line = H.geo.LineString.fromFlexiblePolyline(section.polyline);
+      const group = new H.map.Group();
+
+      group.addObject(new H.map.Polyline(line, {
+        style: { lineWidth: 6, strokeColor: "#2563eb" }
+      }));
+      group.addObjects([
+        new H.map.Marker(origin),
+        new H.map.Marker(destination)
+      ]);
+
+      map.addObject(group);
+      map.getViewModel().setLookAtData({
+        bounds: group.getBoundingBox()
+      });
+      routeGroup = group;
+    }
+
+    document.getElementById("route-form").addEventListener("submit", async (event) => {
+      event.preventDefault();
+
+      const originText = document.getElementById("origin").value.trim();
+      const destinationText = document.getElementById("destination").value.trim();
+
+      if (!originText || !destinationText) {
+        status.textContent = "Enter both an origin and a destination.";
+        return;
+      }
+
+      // Prevent overlapping requests from displaying an earlier search result.
+      submit.disabled = true;
+      status.textContent = "Calculating route…";
+
+      if (routeGroup) {
+        map.removeObject(routeGroup);
+        routeGroup = null;
+      }
+
+      try {
+        const origin = await geocode(originText);
+        const destination = await geocode(destinationText);
+        const section = await calculateRoute(origin, destination);
+
+        showRoute(section, origin, destination);
+        status.textContent = `Showing a route from ${originText} to ${destinationText}.`;
+      } catch (error) {
+        status.textContent = error.message || "Unable to calculate the route.";
+        console.error(error);
+      } finally {
+        submit.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
+
+```
+
+2. Replace `YOUR_HERE_API_KEY` with your API key.
+3. Open `index.html` in a browser.
+4. Enter `Paris` as the origin and `Grand Place Brussels` as the destination, then select **Show route**.
+
+A successful request displays a route line and markers at both locations. If a location cannot be found, no route is available, or an API request fails, the page displays an error above the map.
+
+![A HERE map displaying a route between two locations](https://files.readme.io/f454851bf3aa950eaeaee7bf2481b5af5fbfdaed95d804a3f19ef4efb7f80018-RouteOnMap.jpeg)
+
+The API key in this browser example is visible to visitors. Before publishing an application based on it, review [HERE’s API-key guidance](https://docs.here.com/identity-and-access-management/docs/plat-using-apikeys) and restrict the key’s use.
+
+## How it works
+
+1. Geocoding & Search converts the origin and destination into coordinates.
+2. The Routing API calculates a car route and returns its geometry as a _polyline_ (an encoded sequence of points).
+3. Maps API for JavaScript draws the polyline and places markers at the origin and destination.
+
+## Optional: Account for a departure time
+
+To request a route for a specific departure time, add `departureTime` in `calculateRoute`, before calling `getJson`. For example, this requests departure 15 minutes from now:
+
+```javascript
+url.searchParams.set(
+  "departureTime",
+  new Date(Date.now() + 15 * 60 * 1000).toISOString()
+);
+```
+
+The Routing API can then account for traffic at the requested departure time. The core example omits this parameter to keep your first route request short.
+
+## Extend the example
+
+<Cards>
+  <Card title="Markers & geometry" href="/maps-api-for-js/docs/map-objects" target="_blank">
+    Customize the start and end markers or style the route line.
+  </Card>
+
+  <Card title="HERE SDK" href="/here-sdk/docs/" target="_blank">
+    Build a route-and-map experience for a native iOS, Android, or Flutter app.
+  </Card>
+</Cards>
+
+## Learn more
+
+- [Get started with Routing API](https://docs.here.com/routing/docs/routing-v8-get-started)
+- [Calculate a route](https://docs.here.com/routing/docs/routing-v8-route-summary)
+- [Draw polylines with Maps API for JavaScript](https://docs.here.com/maps-api-for-js/docs/geo-shapes)
+- [Explore transport modes](https://docs.here.com/routing/docs/routing-v8-transport-modes-overview)
+- <Anchor target="_blank" href="https://docs.here.com/maps-api-for-js/docs/search-for-location-based-on-address">JavaScript example of looking for an address</Anchor>
+- <Anchor target="_blank" href="https://docs.here.com/maps-api-for-js/docs/map-with-route-from-a-to-bhttps://">JavaScript example of getting a route from one location to another</Anchor>

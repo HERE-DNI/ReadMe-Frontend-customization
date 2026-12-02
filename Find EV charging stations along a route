@@ -1,0 +1,331 @@
+Plan an EV truck route between Berlin and Hamburg and display proposed charging stops on a HERE map.
+
+## Before you begin
+
+Create a HERE API key using [Start here](/get-started/page/start-here), then copy it for the example.
+
+This example uses Geocoding & Search to find the cities, the Routing API to calculate the route and charging stops, and Maps API for JavaScript to display them. You do not need EV Charge Points API v3 access for the main example.
+
+## Plan and display an EV truck route
+
+1. Save the following code as `index.html`.
+
+```html
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EV truck route planner</title>
+  <link rel="stylesheet" href="https://js.api.here.com/v3/3.2/mapsjs-ui.css">
+  <script src="https://js.api.here.com/v3/3.2/mapsjs-core.js"></script>
+  <script src="https://js.api.here.com/v3/3.2/mapsjs-service.js"></script>
+  <script src="https://js.api.here.com/v3/3.2/mapsjs-mapevents.js"></script>
+  <script src="https://js.api.here.com/v3/3.2/mapsjs-ui.js"></script>
+  <style>
+    html, body { height: 100%; margin: 0; font-family: sans-serif; }
+    #map { height: 100%; }
+    .panel {
+      position: absolute;
+      z-index: 2;
+      top: 16px;
+      left: 16px;
+      width: min(360px, calc(100% - 64px));
+      padding: 16px;
+      background: white;
+      border-radius: 8px;
+      box-shadow: 0 2px 12px #0003;
+    }
+    label { display: block; margin-top: 8px; }
+    input { box-sizing: border-box; width: 100%; padding: 8px; }
+    button { margin-top: 12px; padding: 8px 12px; }
+    #status { margin-bottom: 0; }
+    #stops { padding-left: 20px; overflow-wrap: anywhere; }
+    .station-label {
+      padding: 6px 8px;
+      background: white;
+      border: 2px solid #e67700;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+  <section class="panel" aria-label="EV truck route planner">
+    <form id="route-form">
+      <label for="origin">Origin</label>
+      <input id="origin" type="search" value="Berlin" required>
+
+      <label for="destination">Destination</label>
+      <input id="destination" type="search" value="Hamburg" required>
+
+      <button id="search-button" type="submit">Search</button>
+    </form>
+    <p id="status" role="status" aria-live="polite">
+
+      Search for an EV truck route.
+    </p>
+    <ul id="stops" aria-label="Proposed charging stops"></ul>
+  </section>
+
+  <div id="map" aria-label="Map showing the route and charging stops"></div>
+
+  <script>
+    const API_KEY = "YOUR_HERE_API_KEY";
+    const status = document.getElementById("status");
+    const stopsList = document.getElementById("stops");
+    const searchButton = document.getElementById("search-button");
+
+    let map;
+    let routeGroup;
+
+    async function getJson(url, service) {
+      const response = await fetch(url, {
+        headers: { accept: "application/json" }
+      });
+
+      if (!response.ok) {
+        throw new Error(`${service} request failed (HTTP ${response.status}).`);
+      }
+
+      return response.json();
+    }
+
+    async function geocode(query) {
+      // Call the REST endpoint directly to show the request URL and parameters.
+      // When using Maps API for JavaScript, you can instead use
+      // platform.getSearchService().geocode() to make this request.
+      const url = new URL("https://geocode.search.hereapi.com/v1/geocode");
+      url.searchParams.set("q", query);
+      url.searchParams.set("apiKey", API_KEY);
+
+      const data = await getJson(url, "Geocoding");
+      const position = data.items?.[0]?.position;
+
+      if (!position) {
+        throw new Error(`No location found for "${query}".`);
+      }
+
+      return position;
+    }
+
+    async function calculateRoute(origin, destination) {
+      // Call the REST endpoint directly to show the request URL and parameters.
+      // When using Maps API for JavaScript, you can instead use
+      // platform.getRoutingService().calculateRoute() to make this request.
+      const url = new URL("https://router.hereapi.com/v8/routes");
+      url.searchParams.set("transportMode", "truck");
+      url.searchParams.set("origin", `${origin.lat},${origin.lng}`);
+      url.searchParams.set("destination", `${destination.lat},${destination.lng}`);
+      url.searchParams.set("return", "polyline");
+      url.searchParams.set("ev[connectorTypes]", "iec62196Type2Combo");
+      url.searchParams.set("ev[initialCharge]", "300");
+      url.searchParams.set("ev[maxCharge]", "600");
+      url.searchParams.set(
+        "ev[freeFlowSpeedTable]",
+        "0,1.20,50,1.25,80,1.45,90,1.60,100,1.80,120,2.10"
+      );
+      url.searchParams.set("ev[maxChargeAfterChargingStation]", "500");
+      url.searchParams.set("ev[makeReachable]", "true");
+      url.searchParams.set(
+        "ev[chargingCurve]",
+        "0,350,100,350,300,300,500,200,600,100"
+      );
+      url.searchParams.set("apiKey", API_KEY);
+
+      const data = await getJson(url, "Routing");
+      const sections = data.routes?.[0]?.sections;
+
+      if (!sections?.length || sections.some((section) => !section.polyline)) {
+        throw new Error("No drawable route was returned.");
+      }
+
+      return sections;
+    }
+
+    function renderRoute(sections, origin, destination) {
+      const nextGroup = new H.map.Group();
+      const nextStops = document.createDocumentFragment();
+      let stopCount = 0;
+
+      for (const section of sections) {
+        const line = H.geo.LineString.fromFlexiblePolyline(section.polyline);
+        nextGroup.addObject(new H.map.Polyline(line, {
+          style: { lineWidth: 6, strokeColor: "#2563eb" }
+        }));
+
+        const station = section.arrival?.place;
+        if (station?.type !== "chargingStation") continue;
+
+        stopCount += 1;
+        const name = station.name || "Charging station";
+        const power = station.attributes?.power;
+        const label = document.createElement("div");
+        label.className = "station-label";
+        label.textContent = `${name}${power ? ` · ${power} kW` : ""}`;
+
+        nextGroup.addObject(new H.map.DomMarker(station.location, {
+          icon: new H.map.DomIcon(label)
+        }));
+
+        const item = document.createElement("li");
+        item.textContent = station.id
+          ? `${name} — station ID: ${station.id}`
+          : `${name} — no station ID returned`;
+        nextStops.appendChild(item);
+      }
+
+      nextGroup.addObjects([
+        new H.map.Marker(origin),
+        new H.map.Marker(destination)
+      ]);
+
+      // Keep the previous route visible until the new route is ready.
+      map.addObject(nextGroup);
+      map.getViewModel().setLookAtData({
+        bounds: nextGroup.getBoundingBox()
+      });
+      if (routeGroup) map.removeObject(routeGroup);
+      routeGroup = nextGroup;
+
+      stopsList.replaceChildren(nextStops);
+      status.textContent =
+        `Route calculated with ${stopCount} proposed charging stop${stopCount === 1 ? "" : "s"}.`;
+    }
+
+    function initMap() {
+      const platform = new H.service.Platform({ apikey: API_KEY });
+      const layers = platform.createDefaultLayers();
+      map = new H.Map(
+        document.getElementById("map"),
+        layers.vector.normal.map,
+        {
+          center: { lat: 52.8, lng: 11.8 },
+          zoom: 7,
+          pixelRatio: window.devicePixelRatio || 1
+        }
+      );
+
+      new H.mapevents.Behavior(new H.mapevents.MapEvents(map));
+      H.ui.UI.createDefault(map, layers);
+      window.addEventListener("resize", () => map.getViewPort().resize());
+    }
+
+    document.getElementById("route-form").addEventListener(
+      "submit",
+      async (event) => {
+        event.preventDefault();
+
+        if (API_KEY === "YOUR_HERE_API_KEY") {
+          status.textContent = "Replace YOUR_HERE_API_KEY before searching.";
+          return;
+        }
+
+        const originText = document.getElementById("origin").value.trim();
+        const destinationText = document.getElementById("destination").value.trim();
+
+        if (!originText || !destinationText) {
+          status.textContent = "Enter both an origin and a destination.";
+          return;
+        }
+
+        searchButton.disabled = true;
+        status.textContent = "Calculating route…";
+
+        try {
+          const [origin, destination] = await Promise.all([
+            geocode(originText),
+            geocode(destinationText)
+          ]);
+          const sections = await calculateRoute(origin, destination);
+          renderRoute(sections, origin, destination);
+        } catch (error) {
+          status.textContent =
+            error.message || "Unable to calculate the route.";
+          console.error(error);
+        } finally {
+          searchButton.disabled = false;
+        }
+      }
+    );
+
+    initMap();
+  </script>
+</body>
+</html>
+
+```
+
+2. Replace `YOUR_HERE_API_KEY` with your API key.
+3. Open `index.html` in a browser.
+4. Leave **Berlin** and **Hamburg** in the fields, then select **Search**.
+
+A successful request draws the returned route, places markers at the origin and destination, and lists any proposed charging stops with their station IDs. The number and locations of stops can change; your result might not match the example image. If a new search fails, the previous route remains visible and the page displays an error.
+
+![A HERE map showing a route between Berlin and Hamburg with a proposed charging stop](https://files.readme.io/31ae14055274a217f5ba558589327bbdd22f99838826ad033fb3c951dc3cc757-RoutewChargingStation.jpeg)
+
+The API key in this browser example is visible to visitors. Before publishing an application based on it, review [HERE’s API-key guidance](https://docs.here.com/identity-and-access-management/docs/plat-using-apikeys) and restrict the key’s use.
+
+## How the route request works
+
+1. Geocoding & Search converts Berlin and Hamburg to coordinates.
+2. The Routing API calculates an electric-truck route using the vehicle’s battery, consumption, charging, and connector settings.
+3. Maps API for JavaScript draws every returned route section. When a section ends at a proposed charging station, the example adds a marker and lists its station ID.
+
+The example uses these EV parameters:
+
+| Parameter                           | Value in this example                              | Purpose                                                                  |
+| ----------------------------------- | -------------------------------------------------- | ------------------------------------------------------------------------ |
+| `ev[connectorTypes]`                | `iec62196Type2Combo`                               | Specifies a connector type compatible with the vehicle.                  |
+| `ev[initialCharge]`                 | `300` kWh                                          | Sets the battery charge at departure.                                    |
+| `ev[maxCharge]`                     | `600` kWh                                          | Sets the battery’s maximum charge.                                       |
+| `ev[freeFlowSpeedTable]`            | `0,1.20,50,1.25,80,1.45,90,1.60,100,1.80,120,2.10` | Describes energy consumption at different speeds.                        |
+| `ev[maxChargeAfterChargingStation]` | `500` kWh                                          | Limits the battery charge after a charging stop.                         |
+| `ev[makeReachable]`                 | `true`                                             | Allows the router to add charging stops needed to reach the destination. |
+| `ev[chargingCurve]`                 | `0,350,100,350,300,300,500,200,600,100`            | Describes how charging power changes with battery charge.                |
+
+These values describe the example vehicle; use values appropriate to your vehicle when adapting the request. A proposed stop does not guarantee that a compatible connector is currently available or that the site permits your truck.
+
+## Optional: Check a charging station’s details
+
+Use EV Charge Points API v3 to inspect connectors, charger status, and truck restrictions at a proposed stop. Access to EV Charge Points API v3 requires a separate product entitlement. Advanced datasets, such as EV Charge Point Predictions and truck-specific attributes, require additional entitlements. If you do not have the required access, contact your HERE Account Executive or <Anchor target="_blank" href="https://www.here.com/contact?intref=dev_docum">contact us</Anchor>.
+
+1. Copy a **station ID** from the list displayed by the browser example. If the route proposes no stops, there is no station ID to look up.
+2. Replace both placeholders in the following command.
+3. Run the command in a shell:
+
+```bash
+YOUR_HERE_API_KEY="YOUR_HERE_API_KEY"
+CHARGING_STATION_ID="STATION_ID_FROM_YOUR_ROUTE"
+
+curl --fail-with-body --silent --show-error --get \
+  "https://evcp.hereapi.com/v3/locations/${CHARGING_STATION_ID}" \
+  --data-urlencode "fields=evses,truckRestrictions" \
+  --data-urlencode "apiKey=${YOUR_HERE_API_KEY}" \
+  --header "accept: application/json"
+```
+
+The response contains station details such as `evses[].connectors`, `evses[].status`, and `truckRestrictions`. Check the connector type, current status, and vehicle restrictions before presenting a proposed stop as usable. Status and availability can change.
+
+If a request returns HTTP 401 or 403, check your API key and access to the requested service. Access to the main routing example does not automatically grant access to EV Charge Points API v3.
+
+## Extend the example
+
+<Cards>
+  <Card title="Markers & geometry" href="/maps-api-for-js/docs/map-objects" target="_blank">
+    Customize route markers and draw additional map objects.
+  </Card>
+
+  <Card title="HERE SDK" href="/here-sdk/docs/" target="_blank">
+    Explore mapping and routing options for native apps.
+  </Card>
+</Cards>
+
+## Learn more
+
+- [Get started with Routing API](/routing/docs/routing-v8-get-started)
+- [EV routing with Routing API](/routing/docs/routing-v8-ev-routing)
+- [Draw polylines with Maps API for JavaScript](https://docs.here.com/maps-api-for-js/docs/geo-shapes)
+- [HERE EV Charge Points API v3](/ev-products/docs/introduction-to-here-ev-products-readme)
+- <Anchor target="_blank" href="https://docs.here.com/maps-api-for-js/docs/search-for-location-based-on-address">JavaScript example of looking for an address</Anchor>
+- <Anchor target="_blank" href="https://docs.here.com/maps-api-for-js/docs/map-with-route-from-a-to-bhttps://">JavaScript example of getting a route from one location to another</Anchor>

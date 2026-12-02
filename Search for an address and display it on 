@@ -1,0 +1,147 @@
+Search for an address and display it on an interactive map using the Geocoding & Search API and Maps API for JavaScript.
+
+## Before you begin
+
+- Create a HERE API key using [Start here](/get-started/page/start-here), then copy it for the example.
+- This example uses the `/geocode` endpoint to find an address. It does not search for general places or points of interest.
+
+## Search for an address and show it on a map
+
+1. Save the following code as `index.html`.
+
+```html
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Show an address on a HERE map</title>
+  <link rel="stylesheet" href="https://js.api.here.com/v3/3.2/mapsjs-ui.css">
+  <script src="https://js.api.here.com/v3/3.2/mapsjs-core.js"></script>
+  <script src="https://js.api.here.com/v3/3.2/mapsjs-service.js"></script>
+  <script src="https://js.api.here.com/v3/3.2/mapsjs-mapevents.js"></script>
+  <script src="https://js.api.here.com/v3/3.2/mapsjs-ui.js"></script>
+</head>
+<body>
+  <form id="search-form">
+    <label for="search">Address</label>
+    <input id="search" type="search" placeholder="Invalidenstraße 116, Berlin" required>
+    <button type="submit">Search</button>
+  </form>
+  <p id="status" role="status" aria-live="polite"></p>
+  <div id="map" style="height: 500px" aria-label="Map showing the search result"></div>
+
+  <script>
+    const HERE_API_KEY = "YOUR_HERE_API_KEY";
+    const status = document.getElementById("status");
+    const platform = new H.service.Platform({ apikey: HERE_API_KEY });
+    const layers = platform.createDefaultLayers();
+
+    let map;
+    let marker;
+
+    document.getElementById("search-form").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const query = document.getElementById("search").value.trim();
+
+      if (!query) {
+        status.textContent = "Enter an address.";
+        return;
+      }
+
+      status.textContent = "Searching…";
+
+      try {
+        // Call the REST endpoint directly to show the request URL and parameters.
+        // When using Maps API for JavaScript, you can instead use
+        // platform.getSearchService().geocode() to make this request.
+        const url = new URL("https://geocode.search.hereapi.com/v1/geocode");
+        url.searchParams.set("q", query);
+        url.searchParams.set("apiKey", HERE_API_KEY);
+
+        const response = await fetch(url);
+        if (!response.ok) {
+          throw new Error(`Geocoding request failed (HTTP ${response.status}).`);
+        }
+
+        const result = await response.json();
+        if (!result.items?.length) {
+          status.textContent = "No matching address found.";
+          return;
+        }
+
+        const position = result.items[0].position;
+
+        if (!map) {
+          map = new H.Map(
+            document.getElementById("map"),
+            layers.vector.normal.map,
+            { center: position, zoom: 15 }
+          );
+          marker = new H.map.Marker(position);
+          map.addObject(marker);
+          new H.mapevents.Behavior(new H.mapevents.MapEvents(map));
+          H.ui.UI.createDefault(map, layers);
+
+          window.addEventListener("resize", () => {
+            map.getViewPort().resize();
+          });
+        } else {
+          marker.setGeometry(position);
+          map.setCenter(position);
+          map.setZoom(15);
+        }
+
+        status.textContent = `Showing ${result.items[0].title} on the map.`;
+      } catch (error) {
+        status.textContent = error.message || "Unable to search for the address.";
+        console.error(error);
+      }
+    });
+  </script>
+</body>
+</html>
+
+```
+
+2. Replace `YOUR_HERE_API_KEY` with your API key.
+3. Open `index.html` in a browser.
+4. Enter an address, such as `Invalidenstraße 116, Berlin`, and select **Search**.
+
+A successful search places a marker at the matching address and shows its name above the map. Search again to move the marker. The page also reports no matches or request errors.
+
+![A HERE map with a marker at the address returned by Geocoding and Search](https://files.readme.io/fce04bca41b613fdf7857778d4850d88da0b249c6fd3d6a20ffed7d5d5d12e96-MapRendering.jpeg)
+
+The API key in this browser example is visible to visitors. Before publishing an application based on it, review [HERE's API-key guidance](https://docs.here.com/identity-and-access-management/docs/plat-using-apikeys) and restrict the key's use.
+
+## How it works
+
+1. The form collects the address when you select **Search**.
+2. The browser sends the address to the Geocoding & Search API's `/geocode` endpoint.
+3. Maps API for JavaScript displays the returned `position` on a map. A later search moves the existing marker instead of creating another map.
+
+## Extend the example
+
+<Cards>
+  <Card title="Markers & geometry" href="/maps-api-for-js/docs/map-objects" target="_blank">
+    Customize markers and draw shapes to highlight locations or routes.
+  </Card>
+
+  <Card title="Map styling" href="/style-editor/docs/">
+    Change map colors, fonts, and points of interest with HERE Style Editor.
+  </Card>
+</Cards>
+
+<Cards>
+  <Card title="HERE SDK" href="/here-sdk/docs/" icon="fa-rocket">
+    Build a similar experience in a native iOS, Android, or Flutter app.
+  </Card>
+</Cards>
+
+## Learn more
+
+- [Get started with Geocoding & Search](/geocoding-and-search/docs/get-started-with-here-geocoding-and-search-api-v7)
+- [Geocode an address](/geocoding-and-search/docs/geocode)
+- [Add markers to a map](/maps-api-for-js/docs/marker-objects)
+- [Maps API for JavaScript best practices](/maps-api-for-js/docs/best-practices)
+- <Anchor target="_blank" href="https://docs.here.com/maps-api-for-js/docs/search-for-location-based-on-address">JavaScript example of looking for an address</Anchor>

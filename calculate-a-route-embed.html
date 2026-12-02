@@ -1,0 +1,405 @@
+<HTMLBlock>{`
+<!-- Paste this whole file into the ReadMe custom page (MDX). Inside the block use only HTML comments, and no backticks or dollar-brace pairs. -->
+
+<!-- Shell and page CSS, same on every page. -->
+<link rel="stylesheet" href="https://here-dni.github.io/ReadMe-Frontend-customization/doc-shell.css" />
+
+<!-- Wrapper: keep the id and classes, they drive the full-width layout and the HDS theme. -->
+<div id="here-doc-mount" class="hgs" data-styles="hds" data-theme="hds-web-product-light-theme">
+  <!-- Hero -->
+  <section class="hgs-hero" aria-labelledby="hgs-hero-title">
+    <div class="hgs-hero__inner">
+      <hds-button class="hgs-hero__back" variant="subtle-quiet" size="small" icon="arrow-left" icon-category="core-ui" data-hgs-href="/">Back to documentation</hds-button>
+
+      <div class="hgs-hero__flags">
+        <hds-flag class="hgs-hero__flag" variant="custom" size="medium">Get started</hds-flag>
+      </div>
+
+      <h1 class="hgs-hero__title" id="hgs-hero-title">Calculate a route between two locations</h1>
+
+      <p class="hgs-hero__intro">
+
+        Enter an origin and destination, calculate a car route with the Routing API, and display it with Maps API for JavaScript.
+      </p>
+
+      <div class="hgs-hero__meta">
+        <span class="hgs-meta-item">
+          <hds-icon name="time" category="core-ui" icon-style="outline" size="24px"></hds-icon>
+          <span class="hgs-meta-item__text">6 minute read</span>
+        </span>
+
+        <span class="hgs-meta-divider" role="separator" aria-hidden="true"></span>
+
+        <span class="hgs-meta-item">
+          <span class="hgs-meta-item__text">
+
+            Last updated:
+            <time datetime="2026-12-01">December 1, 2026</time>
+          </span>
+        </span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Body: content column and side navigation -->
+  <div class="hgs-body">
+    <div class="hgs-grid">
+      <div class="hgs-content">
+        <!-- Before you begin -->
+        <section class="hgs-section" id="before-you-begin">
+          <header class="hgs-section__head">
+            <h2 class="hgs-section__title hgs-section__title--lead">Before you begin</h2>
+          </header>
+
+          <p class="hgs-prose">
+
+            Create a HERE API key using <a href="/get-started/page/start-here">Start here</a>, then copy it for the example. You’ll use Geocoding &amp; Search to convert the entered locations to coordinates.
+          </p>
+        </section>
+
+        <!-- Calculate and display a route -->
+        <section class="hgs-section" id="calculate-and-display">
+          <header class="hgs-section__head">
+            <h2 class="hgs-section__title">Calculate and display a route</h2>
+          </header>
+
+          <ol class="hgs-step__list">
+            <li>Save the following code as <code>index.html</code>.</li>
+          </ol>
+
+          <div class="hgs-code">
+            <div class="hgs-code__panel">
+              <pre class="hgs-code__pre" id="route-sample"><code>&lt;!doctype html&gt;
+&lt;html lang="en"&gt;
+&lt;head&gt;
+  &lt;meta charset="utf-8"&gt;
+  &lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;
+  &lt;title&gt;Show a route on a HERE map&lt;/title&gt;
+  &lt;link rel="stylesheet" href="https://js.api.here.com/v3/3.2/mapsjs-ui.css"&gt;
+  &lt;script src="https://js.api.here.com/v3/3.2/mapsjs-core.js"&gt;&lt;/script&gt;
+  &lt;script src="https://js.api.here.com/v3/3.2/mapsjs-service.js"&gt;&lt;/script&gt;
+  &lt;script src="https://js.api.here.com/v3/3.2/mapsjs-mapevents.js"&gt;&lt;/script&gt;
+  &lt;script src="https://js.api.here.com/v3/3.2/mapsjs-ui.js"&gt;&lt;/script&gt;
+  &lt;style&gt;
+    #map {
+      height: 500px;
+    }
+  &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;form id="route-form"&gt;
+    &lt;label for="origin"&gt;Origin&lt;/label&gt;
+    &lt;input id="origin" type="search" value="Paris" required&gt;
+
+    &lt;label for="destination"&gt;Destination&lt;/label&gt;
+    &lt;input id="destination" type="search" value="Grand Place Brussels" required&gt;
+
+    &lt;button id="submit" type="submit"&gt;Show route&lt;/button&gt;
+  &lt;/form&gt;
+
+  &lt;p id="status" role="status" aria-live="polite"&gt;&lt;/p&gt;
+  &lt;div id="map" aria-label="Map showing the calculated route"&gt;&lt;/div&gt;
+
+  &lt;script&gt;
+    const API_KEY = "YOUR_HERE_API_KEY";
+    const status = document.getElementById("status");
+    const submit = document.getElementById("submit");
+
+    const platform = new H.service.Platform({ apikey: API_KEY });
+    const layers = platform.createDefaultLayers();
+    const map = new H.Map(
+      document.getElementById("map"),
+      layers.vector.normal.map,
+      { center: { lat: 48.85717, lng: 2.3414 }, zoom: 6 }
+    );
+
+    new H.mapevents.Behavior(new H.mapevents.MapEvents(map));
+    H.ui.UI.createDefault(map, layers);
+    window.addEventListener("resize", () =&gt; map.getViewPort().resize());
+
+    let routeGroup;
+
+    async function getJson(url, service) {
+      const response = await fetch(url, {
+        headers: { accept: "application/json" }
+      });
+
+      if (!response.ok) {
+        throw new Error(&#96;&#36;{service} request failed (HTTP &#36;{response.status}).&#96;);
+      }
+
+      return response.json();
+    }
+
+    async function geocode(query) {
+      // Call the REST endpoint directly to show the request URL and parameters.
+      // When using Maps API for JavaScript, you can instead use
+      // platform.getSearchService().geocode() to make this request.
+      const url = new URL("https://geocode.search.hereapi.com/v1/geocode");
+      url.searchParams.set("q", query);
+      url.searchParams.set("apiKey", API_KEY);
+
+      const data = await getJson(url, "Geocoding");
+      const position = data.items?.[0]?.position;
+
+      if (!position) {
+        throw new Error(&#96;No matching location found for "&#36;{query}".&#96;);
+      }
+
+      return position;
+    }
+
+    async function calculateRoute(origin, destination) {
+      // Call the REST endpoint directly to show the request URL and parameters.
+      // When using Maps API for JavaScript, you can instead use
+      // platform.getRoutingService().calculateRoute() to make this request.
+      const url = new URL("https://router.hereapi.com/v8/routes");
+      url.searchParams.set("transportMode", "car");
+      url.searchParams.set("origin", &#96;&#36;{origin.lat},&#36;{origin.lng}&#96;);
+      url.searchParams.set("destination", &#96;&#36;{destination.lat},&#36;{destination.lng}&#96;);
+      url.searchParams.set("return", "polyline");
+      url.searchParams.set("apiKey", API_KEY);
+
+      const data = await getJson(url, "Routing");
+      const section = data.routes?.[0]?.sections?.[0];
+
+      if (!section?.polyline) {
+        throw new Error("No route found between these locations.");
+      }
+
+      return section;
+    }
+
+    function showRoute(section, origin, destination) {
+      const line = H.geo.LineString.fromFlexiblePolyline(section.polyline);
+      const group = new H.map.Group();
+
+      group.addObject(new H.map.Polyline(line, {
+        style: { lineWidth: 6, strokeColor: "#2563eb" }
+      }));
+      group.addObjects([
+        new H.map.Marker(origin),
+        new H.map.Marker(destination)
+      ]);
+
+      map.addObject(group);
+      map.getViewModel().setLookAtData({
+        bounds: group.getBoundingBox()
+      });
+      routeGroup = group;
+    }
+
+    document.getElementById("route-form").addEventListener("submit", async (event) =&gt; {
+      event.preventDefault();
+
+      const originText = document.getElementById("origin").value.trim();
+      const destinationText = document.getElementById("destination").value.trim();
+
+      if (!originText || !destinationText) {
+        status.textContent = "Enter both an origin and a destination.";
+        return;
+      }
+
+      // Prevent overlapping requests from displaying an earlier search result.
+      submit.disabled = true;
+      status.textContent = "Calculating route…";
+
+      if (routeGroup) {
+        map.removeObject(routeGroup);
+        routeGroup = null;
+      }
+
+      try {
+        const origin = await geocode(originText);
+        const destination = await geocode(destinationText);
+        const section = await calculateRoute(origin, destination);
+
+        showRoute(section, origin, destination);
+        status.textContent = &#96;Showing a route from &#36;{originText} to &#36;{destinationText}.&#96;;
+      } catch (error) {
+        status.textContent = error.message || "Unable to calculate the route.";
+        console.error(error);
+      } finally {
+        submit.disabled = false;
+      }
+    });
+  &lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</code></pre>
+              <span class="hgs-code__lang">HTML</span>
+              <hds-button class="hgs-code__copy" variant="subtle-quiet" size="extra-small" icon-right="copy" icon-right-category="file" data-hgs-copy="route-sample">Copy</hds-button>
+            </div>
+          </div>
+
+          <ol class="hgs-step__list" start="2">
+            <li>Replace <code>YOUR_HERE_API_KEY</code> with your API key.</li>
+            <li>Open <code>index.html</code> in a browser.</li>
+            <li>Enter <code>Paris</code> as the origin and <code>Grand Place Brussels</code> as the destination, then select <strong>Show route</strong>.</li>
+          </ol>
+
+          <p class="hgs-prose">
+
+            A successful request displays a route line and markers at both locations. If a location cannot be found, no route is available, or an API request fails, the page displays an error above the map.
+          </p>
+
+          <figure class="hgs-figure"><img src="https://files.readme.io/f454851bf3aa950eaeaee7bf2481b5af5fbfdaed95d804a3f19ef4efb7f80018-RouteOnMap.jpeg" alt="A HERE map displaying a route between two locations" loading="lazy" /></figure>
+
+          <p class="hgs-prose">
+
+            The API key in this browser example is visible to visitors. Before publishing an application based on it, review <a href="https://docs.here.com/identity-and-access-management/docs/plat-using-apikeys">HERE’s API-key guidance</a> and restrict the key’s use.
+          </p>
+        </section>
+
+        <!-- How it works -->
+        <section class="hgs-section" id="how-it-works">
+          <header class="hgs-section__head">
+            <h2 class="hgs-section__title">How it works</h2>
+          </header>
+
+          <ol class="hgs-step__list">
+            <li>Geocoding &amp; Search converts the origin and destination into coordinates.</li>
+            <li>The Routing API calculates a car route and returns its geometry as a <em>polyline</em> (an encoded sequence of points).</li>
+            <li>Maps API for JavaScript draws the polyline and places markers at the origin and destination.</li>
+          </ol>
+        </section>
+
+        <!-- Optional departure time -->
+        <section class="hgs-section" id="departure-time">
+          <header class="hgs-section__head">
+            <h2 class="hgs-section__title">Optional: Account for a departure time</h2>
+          </header>
+
+          <p class="hgs-prose">
+
+            To request a route for a specific departure time, add <code>departureTime</code> in <code>calculateRoute</code>, before calling <code>getJson</code>. For example, this requests departure 15 minutes from now:
+          </p>
+
+          <div class="hgs-code">
+            <div class="hgs-code__panel">
+              <pre class="hgs-code__pre" id="departure-sample"><code>url.searchParams.set(
+  "departureTime",
+  new Date(Date.now() + 15 * 60 * 1000).toISOString()
+);</code></pre>
+              <span class="hgs-code__lang">JavaScript</span>
+              <hds-button class="hgs-code__copy" variant="subtle-quiet" size="extra-small" icon-right="copy" icon-right-category="file" data-hgs-copy="departure-sample">Copy</hds-button>
+            </div>
+          </div>
+
+          <p class="hgs-prose">
+
+            The Routing API can then account for traffic at the requested departure time. The core example omits this parameter to keep your first route request short.
+          </p>
+        </section>
+
+        <!-- Extend the example -->
+        <section class="hgs-section" id="extend">
+          <header class="hgs-section__head">
+            <h2 class="hgs-section__title">Extend the example</h2>
+          </header>
+
+          <ul class="hgs-crosslinks hgs-plain-list">
+            <li class="hgs-crosslink">
+              <a class="hgs-crosslink__link" href="/maps-api-for-js/docs/map-objects" target="_blank" rel="noopener noreferrer">
+                <span class="hgs-crosslink__label">Markers &amp; geometry - Customize the start and end markers or style the route line.</span>
+                <span class="hgs-crosslink__icon" aria-hidden="true">
+                  <hds-icon name="arrow-right" category="core-ui" icon-style="outline" size="24px"></hds-icon>
+                </span>
+              </a>
+            </li>
+
+            <li class="hgs-crosslink">
+              <a class="hgs-crosslink__link" href="/here-sdk/docs/" target="_blank" rel="noopener noreferrer">
+                <span class="hgs-crosslink__label">HERE SDK - Build a route-and-map experience for a native iOS, Android, or Flutter app.</span>
+                <span class="hgs-crosslink__icon" aria-hidden="true">
+                  <hds-icon name="arrow-right" category="core-ui" icon-style="outline" size="24px"></hds-icon>
+                </span>
+              </a>
+            </li>
+          </ul>
+        </section>
+
+        <!-- Learn more -->
+        <section class="hgs-section" id="learn-more">
+          <header class="hgs-section__head">
+            <h2 class="hgs-section__title">Learn more</h2>
+          </header>
+
+          <ul class="hgs-crosslinks hgs-plain-list">
+            <li class="hgs-crosslink">
+              <a class="hgs-crosslink__link" href="https://docs.here.com/routing/docs/routing-v8-get-started">
+                <span class="hgs-crosslink__label">Get started with Routing API</span>
+                <span class="hgs-crosslink__icon" aria-hidden="true">
+                  <hds-icon name="arrow-right" category="core-ui" icon-style="outline" size="24px"></hds-icon>
+                </span>
+              </a>
+            </li>
+
+            <li class="hgs-crosslink">
+              <a class="hgs-crosslink__link" href="https://docs.here.com/routing/docs/routing-v8-route-summary">
+                <span class="hgs-crosslink__label">Calculate a route</span>
+                <span class="hgs-crosslink__icon" aria-hidden="true">
+                  <hds-icon name="arrow-right" category="core-ui" icon-style="outline" size="24px"></hds-icon>
+                </span>
+              </a>
+            </li>
+
+            <li class="hgs-crosslink">
+              <a class="hgs-crosslink__link" href="https://docs.here.com/maps-api-for-js/docs/geo-shapes">
+                <span class="hgs-crosslink__label">Draw polylines with Maps API for JavaScript</span>
+                <span class="hgs-crosslink__icon" aria-hidden="true">
+                  <hds-icon name="arrow-right" category="core-ui" icon-style="outline" size="24px"></hds-icon>
+                </span>
+              </a>
+            </li>
+
+            <li class="hgs-crosslink">
+              <a class="hgs-crosslink__link" href="https://docs.here.com/routing/docs/routing-v8-transport-modes-overview">
+                <span class="hgs-crosslink__label">Explore transport modes</span>
+                <span class="hgs-crosslink__icon" aria-hidden="true">
+                  <hds-icon name="arrow-right" category="core-ui" icon-style="outline" size="24px"></hds-icon>
+                </span>
+              </a>
+            </li>
+
+            <li class="hgs-crosslink">
+              <a class="hgs-crosslink__link" href="https://docs.here.com/maps-api-for-js/docs/search-for-location-based-on-address" target="_blank" rel="noopener noreferrer">
+                <span class="hgs-crosslink__label">JavaScript example of looking for an address</span>
+                <span class="hgs-crosslink__icon" aria-hidden="true">
+                  <hds-icon name="arrow-right" category="core-ui" icon-style="outline" size="24px"></hds-icon>
+                </span>
+              </a>
+            </li>
+
+            <li class="hgs-crosslink">
+              <a class="hgs-crosslink__link" href="https://docs.here.com/maps-api-for-js/docs/map-with-route-from-a-to-b" target="_blank" rel="noopener noreferrer">
+                <span class="hgs-crosslink__label">JavaScript example of getting a route from one location to another</span>
+                <span class="hgs-crosslink__icon" aria-hidden="true">
+                  <hds-icon name="arrow-right" category="core-ui" icon-style="outline" size="24px"></hds-icon>
+                </span>
+              </a>
+            </li>
+          </ul>
+        </section>
+      </div>
+
+      <!-- On this page: one sub-list-item per section id above, first one selected -->
+      <aside class="hgs-aside" aria-labelledby="hgs-aside-title">
+        <h2 class="hgs-visually-hidden" id="hgs-aside-title">On this page</h2>
+        <hds-vertical-navigation class="hgs-toc">
+          <hds-vertical-navigation-sub-list>
+            <hds-vertical-navigation-sub-list-item selected><a href="#before-you-begin">Before you begin</a></hds-vertical-navigation-sub-list-item>
+            <hds-vertical-navigation-sub-list-item><a href="#calculate-and-display">Calculate and display a route</a></hds-vertical-navigation-sub-list-item>
+            <hds-vertical-navigation-sub-list-item><a href="#how-it-works">How it works</a></hds-vertical-navigation-sub-list-item>
+            <hds-vertical-navigation-sub-list-item><a href="#departure-time">Optional: Account for a departure time</a></hds-vertical-navigation-sub-list-item>
+            <hds-vertical-navigation-sub-list-item><a href="#extend">Extend the example</a></hds-vertical-navigation-sub-list-item>
+            <hds-vertical-navigation-sub-list-item><a href="#learn-more">Learn more</a></hds-vertical-navigation-sub-list-item>
+          </hds-vertical-navigation-sub-list>
+        </hds-vertical-navigation>
+      </aside>
+    </div>
+  </div>
+</div>
+
+<!-- doc-shell.js comes from ReadMe global JS, because scripts inside page content do not run. -->
+`}</HTMLBlock>

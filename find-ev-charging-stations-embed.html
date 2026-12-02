@@ -1,0 +1,563 @@
+<HTMLBlock>{`
+<!-- Paste this whole file into the ReadMe custom page (MDX). Inside the block use only HTML comments, and no backticks or dollar-brace pairs. -->
+
+<!-- Shell and page CSS, same on every page. -->
+<link rel="stylesheet" href="https://here-dni.github.io/ReadMe-Frontend-customization/doc-shell.css" />
+
+<!-- Wrapper: keep the id and classes, they drive the full-width layout and the HDS theme. -->
+<div id="here-doc-mount" class="hgs" data-styles="hds" data-theme="hds-web-product-light-theme">
+  <!-- Hero -->
+  <section class="hgs-hero" aria-labelledby="hgs-hero-title">
+    <div class="hgs-hero__inner">
+      <hds-button class="hgs-hero__back" variant="subtle-quiet" size="small" icon="arrow-left" icon-category="core-ui" data-hgs-href="/">Back to documentation</hds-button>
+
+      <div class="hgs-hero__flags">
+        <hds-flag class="hgs-hero__flag" variant="custom" size="medium">Get started</hds-flag>
+      </div>
+
+      <h1 class="hgs-hero__title" id="hgs-hero-title">Find EV charging stations along a route</h1>
+
+      <p class="hgs-hero__intro">
+
+        Plan an EV truck route between Berlin and Hamburg and display proposed charging stops on a HERE map.
+      </p>
+
+      <div class="hgs-hero__meta">
+        <span class="hgs-meta-item">
+          <hds-icon name="time" category="core-ui" icon-style="outline" size="24px"></hds-icon>
+          <span class="hgs-meta-item__text">8 minute read</span>
+        </span>
+
+        <span class="hgs-meta-divider" role="separator" aria-hidden="true"></span>
+
+        <span class="hgs-meta-item">
+          <span class="hgs-meta-item__text">
+
+            Last updated:
+            <time datetime="2026-12-01">December 1, 2026</time>
+          </span>
+        </span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Body: content column and side navigation -->
+  <div class="hgs-body">
+    <div class="hgs-grid">
+      <div class="hgs-content">
+        <section class="hgs-section" id="before-you-begin">
+          <header class="hgs-section__head">
+            <h2 class="hgs-section__title hgs-section__title--lead">Before you begin</h2>
+          </header>
+
+          <p class="hgs-prose">
+
+            Create a HERE API key using <a href="/get-started/page/start-here">Start here</a>, then copy it for the example.
+          </p>
+
+          <p class="hgs-prose">
+
+            This example uses Geocoding &amp; Search to find the cities, the Routing API to calculate the route and charging stops, and Maps API for JavaScript to display them. You do not need EV Charge Points API v3 access for the main example.
+          </p>
+        </section>
+
+        <section class="hgs-section" id="plan-and-display">
+          <header class="hgs-section__head">
+            <h2 class="hgs-section__title">Plan and display an EV truck route</h2>
+          </header>
+
+          <ol class="hgs-step__list">
+            <li>Save the following code as <code>index.html</code>.</li>
+          </ol>
+
+          <div class="hgs-code">
+            <div class="hgs-code__panel">
+              <pre class="hgs-code__pre" id="ev-route-sample"><code>&lt;!doctype html&gt;
+&lt;html lang="en"&gt;
+&lt;head&gt;
+  &lt;meta charset="utf-8"&gt;
+  &lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;
+  &lt;title&gt;EV truck route planner&lt;/title&gt;
+  &lt;link rel="stylesheet" href="https://js.api.here.com/v3/3.2/mapsjs-ui.css"&gt;
+  &lt;script src="https://js.api.here.com/v3/3.2/mapsjs-core.js"&gt;&lt;/script&gt;
+  &lt;script src="https://js.api.here.com/v3/3.2/mapsjs-service.js"&gt;&lt;/script&gt;
+  &lt;script src="https://js.api.here.com/v3/3.2/mapsjs-mapevents.js"&gt;&lt;/script&gt;
+  &lt;script src="https://js.api.here.com/v3/3.2/mapsjs-ui.js"&gt;&lt;/script&gt;
+  &lt;style&gt;
+    html, body { height: 100%; margin: 0; font-family: sans-serif; }
+    #map { height: 100%; }
+    .panel {
+      position: absolute;
+      z-index: 2;
+      top: 16px;
+      left: 16px;
+      width: min(360px, calc(100% - 64px));
+      padding: 16px;
+      background: white;
+      border-radius: 8px;
+      box-shadow: 0 2px 12px #0003;
+    }
+    label { display: block; margin-top: 8px; }
+    input { box-sizing: border-box; width: 100%; padding: 8px; }
+    button { margin-top: 12px; padding: 8px 12px; }
+    #status { margin-bottom: 0; }
+    #stops { padding-left: 20px; overflow-wrap: anywhere; }
+    .station-label {
+      padding: 6px 8px;
+      background: white;
+      border: 2px solid #e67700;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+  &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;section class="panel" aria-label="EV truck route planner"&gt;
+    &lt;form id="route-form"&gt;
+      &lt;label for="origin"&gt;Origin&lt;/label&gt;
+      &lt;input id="origin" type="search" value="Berlin" required&gt;
+
+      &lt;label for="destination"&gt;Destination&lt;/label&gt;
+      &lt;input id="destination" type="search" value="Hamburg" required&gt;
+
+      &lt;button id="search-button" type="submit"&gt;Search&lt;/button&gt;
+    &lt;/form&gt;
+    &lt;p id="status" role="status" aria-live="polite"&gt;
+
+      Search for an EV truck route.
+    &lt;/p&gt;
+    &lt;ul id="stops" aria-label="Proposed charging stops"&gt;&lt;/ul&gt;
+  &lt;/section&gt;
+
+  &lt;div id="map" aria-label="Map showing the route and charging stops"&gt;&lt;/div&gt;
+
+  &lt;script&gt;
+    const API_KEY = "YOUR_HERE_API_KEY";
+    const status = document.getElementById("status");
+    const stopsList = document.getElementById("stops");
+    const searchButton = document.getElementById("search-button");
+
+    let map;
+    let routeGroup;
+
+    async function getJson(url, service) {
+      const response = await fetch(url, {
+        headers: { accept: "application/json" }
+      });
+
+      if (!response.ok) {
+        throw new Error(&#96;&#36;{service} request failed (HTTP &#36;{response.status}).&#96;);
+      }
+
+      return response.json();
+    }
+
+    async function geocode(query) {
+      // Call the REST endpoint directly to show the request URL and parameters.
+      // When using Maps API for JavaScript, you can instead use
+      // platform.getSearchService().geocode() to make this request.
+      const url = new URL("https://geocode.search.hereapi.com/v1/geocode");
+      url.searchParams.set("q", query);
+      url.searchParams.set("apiKey", API_KEY);
+
+      const data = await getJson(url, "Geocoding");
+      const position = data.items?.[0]?.position;
+
+      if (!position) {
+        throw new Error(&#96;No location found for "&#36;{query}".&#96;);
+      }
+
+      return position;
+    }
+
+    async function calculateRoute(origin, destination) {
+      // Call the REST endpoint directly to show the request URL and parameters.
+      // When using Maps API for JavaScript, you can instead use
+      // platform.getRoutingService().calculateRoute() to make this request.
+      const url = new URL("https://router.hereapi.com/v8/routes");
+      url.searchParams.set("transportMode", "truck");
+      url.searchParams.set("origin", &#96;&#36;{origin.lat},&#36;{origin.lng}&#96;);
+      url.searchParams.set("destination", &#96;&#36;{destination.lat},&#36;{destination.lng}&#96;);
+      url.searchParams.set("return", "polyline");
+      url.searchParams.set("ev[connectorTypes]", "iec62196Type2Combo");
+      url.searchParams.set("ev[initialCharge]", "300");
+      url.searchParams.set("ev[maxCharge]", "600");
+      url.searchParams.set(
+        "ev[freeFlowSpeedTable]",
+        "0,1.20,50,1.25,80,1.45,90,1.60,100,1.80,120,2.10"
+      );
+      url.searchParams.set("ev[maxChargeAfterChargingStation]", "500");
+      url.searchParams.set("ev[makeReachable]", "true");
+      url.searchParams.set(
+        "ev[chargingCurve]",
+        "0,350,100,350,300,300,500,200,600,100"
+      );
+      url.searchParams.set("apiKey", API_KEY);
+
+      const data = await getJson(url, "Routing");
+      const sections = data.routes?.[0]?.sections;
+
+      if (!sections?.length || sections.some((section) =&gt; !section.polyline)) {
+        throw new Error("No drawable route was returned.");
+      }
+
+      return sections;
+    }
+
+    function renderRoute(sections, origin, destination) {
+      const nextGroup = new H.map.Group();
+      const nextStops = document.createDocumentFragment();
+      let stopCount = 0;
+
+      for (const section of sections) {
+        const line = H.geo.LineString.fromFlexiblePolyline(section.polyline);
+        nextGroup.addObject(new H.map.Polyline(line, {
+          style: { lineWidth: 6, strokeColor: "#2563eb" }
+        }));
+
+        const station = section.arrival?.place;
+        if (station?.type !== "chargingStation") continue;
+
+        stopCount += 1;
+        const name = station.name || "Charging station";
+        const power = station.attributes?.power;
+        const label = document.createElement("div");
+        label.className = "station-label";
+        label.textContent = &#96;&#36;{name}&#36;{power ? &#96; · &#36;{power} kW&#96; : ""}&#96;;
+
+        nextGroup.addObject(new H.map.DomMarker(station.location, {
+          icon: new H.map.DomIcon(label)
+        }));
+
+        const item = document.createElement("li");
+        item.textContent = station.id
+          ? &#96;&#36;{name} — station ID: &#36;{station.id}&#96;
+          : &#96;&#36;{name} — no station ID returned&#96;;
+        nextStops.appendChild(item);
+      }
+
+      nextGroup.addObjects([
+        new H.map.Marker(origin),
+        new H.map.Marker(destination)
+      ]);
+
+      // Keep the previous route visible until the new route is ready.
+      map.addObject(nextGroup);
+      map.getViewModel().setLookAtData({
+        bounds: nextGroup.getBoundingBox()
+      });
+      if (routeGroup) map.removeObject(routeGroup);
+      routeGroup = nextGroup;
+
+      stopsList.replaceChildren(nextStops);
+      status.textContent =
+        &#96;Route calculated with &#36;{stopCount} proposed charging stop&#36;{stopCount === 1 ? "" : "s"}.&#96;;
+    }
+
+    function initMap() {
+      const platform = new H.service.Platform({ apikey: API_KEY });
+      const layers = platform.createDefaultLayers();
+      map = new H.Map(
+        document.getElementById("map"),
+        layers.vector.normal.map,
+        {
+          center: { lat: 52.8, lng: 11.8 },
+          zoom: 7,
+          pixelRatio: window.devicePixelRatio || 1
+        }
+      );
+
+      new H.mapevents.Behavior(new H.mapevents.MapEvents(map));
+      H.ui.UI.createDefault(map, layers);
+      window.addEventListener("resize", () =&gt; map.getViewPort().resize());
+    }
+
+    document.getElementById("route-form").addEventListener(
+      "submit",
+      async (event) =&gt; {
+        event.preventDefault();
+
+        if (API_KEY === "YOUR_HERE_API_KEY") {
+          status.textContent = "Replace YOUR_HERE_API_KEY before searching.";
+          return;
+        }
+
+        const originText = document.getElementById("origin").value.trim();
+        const destinationText = document.getElementById("destination").value.trim();
+
+        if (!originText || !destinationText) {
+          status.textContent = "Enter both an origin and a destination.";
+          return;
+        }
+
+        searchButton.disabled = true;
+        status.textContent = "Calculating route…";
+
+        try {
+          const [origin, destination] = await Promise.all([
+            geocode(originText),
+            geocode(destinationText)
+          ]);
+          const sections = await calculateRoute(origin, destination);
+          renderRoute(sections, origin, destination);
+        } catch (error) {
+          status.textContent =
+            error.message || "Unable to calculate the route.";
+          console.error(error);
+        } finally {
+          searchButton.disabled = false;
+        }
+      }
+    );
+
+    initMap();
+  &lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</code></pre>
+              <span class="hgs-code__lang">HTML</span>
+              <hds-button class="hgs-code__copy" variant="subtle-quiet" size="extra-small" icon-right="copy" icon-right-category="file" data-hgs-copy="ev-route-sample">Copy</hds-button>
+            </div>
+          </div>
+
+          <ol class="hgs-step__list" start="2">
+            <li>Replace <code>YOUR_HERE_API_KEY</code> with your API key.</li>
+            <li>Open <code>index.html</code> in a browser.</li>
+            <li>Leave <strong>Berlin</strong> and <strong>Hamburg</strong> in the fields, then select <strong>Search</strong>.</li>
+          </ol>
+
+          <p class="hgs-prose">
+
+            A successful request draws the returned route, places markers at the origin and destination, and lists any proposed charging stops with their station IDs. The number and locations of stops can change; your result might not match the example image. If a new search fails, the previous route remains visible and the page displays an error.
+          </p>
+
+          <figure class="hgs-figure"><img src="https://files.readme.io/31ae14055274a217f5ba558589327bbdd22f99838826ad033fb3c951dc3cc757-RoutewChargingStation.jpeg" alt="A HERE map showing a route between Berlin and Hamburg with a proposed charging stop" loading="lazy" /></figure>
+
+          <p class="hgs-prose">
+
+            The API key in this browser example is visible to visitors. Before publishing an application based on it, review <a href="https://docs.here.com/identity-and-access-management/docs/plat-using-apikeys">HERE’s API-key guidance</a> and restrict the key’s use.
+          </p>
+        </section>
+
+        <section class="hgs-section" id="how-it-works">
+          <header class="hgs-section__head">
+            <h2 class="hgs-section__title">How the route request works</h2>
+          </header>
+
+          <ol class="hgs-step__list">
+            <li>Geocoding &amp; Search converts Berlin and Hamburg to coordinates.</li>
+            <li>The Routing API calculates an electric-truck route using the vehicle’s battery, consumption, charging, and connector settings.</li>
+            <li>Maps API for JavaScript draws every returned route section. When a section ends at a proposed charging station, the example adds a marker and lists its station ID.</li>
+          </ol>
+
+          <p class="hgs-prose">
+
+            The example uses these EV parameters:
+          </p>
+
+          <div class="hgs-table" role="region" aria-label="EV parameters" tabindex="0">
+            <table class="hgs-table__table">
+              <thead>
+                <tr>
+                  <th scope="col">Parameter</th>
+                  <th scope="col">Value in this example</th>
+                  <th scope="col">Purpose</th>
+                </tr>
+              </thead>
+              <tbody>
+              <tr>
+                <td><code>ev[connectorTypes]</code></td>
+                <td><code>iec62196Type2Combo</code></td>
+                <td>Specifies a connector type compatible with the vehicle.</td>
+              </tr>
+              <tr>
+                <td><code>ev[initialCharge]</code></td>
+                <td><code>300</code> kWh</td>
+                <td>Sets the battery charge at departure.</td>
+              </tr>
+              <tr>
+                <td><code>ev[maxCharge]</code></td>
+                <td><code>600</code> kWh</td>
+                <td>Sets the battery’s maximum charge.</td>
+              </tr>
+              <tr>
+                <td><code>ev[freeFlowSpeedTable]</code></td>
+                <td><code>0,1.20,50,1.25,80,1.45,90,1.60,100,1.80,120,2.10</code></td>
+                <td>Describes energy consumption at different speeds.</td>
+              </tr>
+              <tr>
+                <td><code>ev[maxChargeAfterChargingStation]</code></td>
+                <td><code>500</code> kWh</td>
+                <td>Limits the battery charge after a charging stop.</td>
+              </tr>
+              <tr>
+                <td><code>ev[makeReachable]</code></td>
+                <td><code>true</code></td>
+                <td>Allows the router to add charging stops needed to reach the destination.</td>
+              </tr>
+              <tr>
+                <td><code>ev[chargingCurve]</code></td>
+                <td><code>0,350,100,350,300,300,500,200,600,100</code></td>
+                <td>Describes how charging power changes with battery charge.</td>
+              </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p class="hgs-prose">
+
+            These values describe the example vehicle; use values appropriate to your vehicle when adapting the request. A proposed stop does not guarantee that a compatible connector is currently available or that the site permits your truck.
+          </p>
+        </section>
+
+        <section class="hgs-section" id="check-station">
+          <header class="hgs-section__head">
+            <h2 class="hgs-section__title">Optional: Check a charging station’s details</h2>
+          </header>
+
+          <p class="hgs-prose">
+
+            Use EV Charge Points API v3 to inspect connectors, charger status, and truck restrictions at a proposed stop. Access to EV Charge Points API v3 requires a separate product entitlement. Advanced datasets, such as EV Charge Point Predictions and truck-specific attributes, require additional entitlements. If you do not have the required access, contact your HERE Account Executive or <a href="https://www.here.com/contact?intref=dev_docum" target="_blank" rel="noopener noreferrer">contact us</a>.
+          </p>
+
+          <ol class="hgs-step__list">
+            <li>Copy a <strong>station ID</strong> from the list displayed by the browser example. If the route proposes no stops, there is no station ID to look up.</li>
+            <li>Replace both placeholders in the following command.</li>
+            <li>Run the command in a shell:</li>
+          </ol>
+
+          <div class="hgs-code">
+            <div class="hgs-code__panel">
+              <pre class="hgs-code__pre" id="ev-station-sample"><code>YOUR_HERE_API_KEY="YOUR_HERE_API_KEY"
+CHARGING_STATION_ID="STATION_ID_FROM_YOUR_ROUTE"
+
+curl --fail-with-body --silent --show-error --get \
+  "https://evcp.hereapi.com/v3/locations/&#36;{CHARGING_STATION_ID}" \
+  --data-urlencode "fields=evses,truckRestrictions" \
+  --data-urlencode "apiKey=&#36;{YOUR_HERE_API_KEY}" \
+  --header "accept: application/json"</code></pre>
+              <span class="hgs-code__lang">Bash</span>
+              <hds-button class="hgs-code__copy" variant="subtle-quiet" size="extra-small" icon-right="copy" icon-right-category="file" data-hgs-copy="ev-station-sample">Copy</hds-button>
+            </div>
+          </div>
+
+          <p class="hgs-prose">
+
+            The response contains station details such as <code>evses[].connectors</code>, <code>evses[].status</code>, and <code>truckRestrictions</code>. Check the connector type, current status, and vehicle restrictions before presenting a proposed stop as usable. Status and availability can change.
+          </p>
+
+          <p class="hgs-prose">
+
+            If a request returns HTTP 401 or 403, check your API key and access to the requested service. Access to the main routing example does not automatically grant access to EV Charge Points API v3.
+          </p>
+        </section>
+
+        <section class="hgs-section" id="extend">
+          <header class="hgs-section__head">
+            <h2 class="hgs-section__title">Extend the example</h2>
+          </header>
+
+          <ul class="hgs-crosslinks hgs-plain-list">
+            <li class="hgs-crosslink">
+              <a class="hgs-crosslink__link" href="/maps-api-for-js/docs/map-objects" target="_blank" rel="noopener noreferrer">
+                <span class="hgs-crosslink__label">Markers &amp; geometry - Customize route markers and draw additional map objects.</span>
+                <span class="hgs-crosslink__icon" aria-hidden="true">
+                  <hds-icon name="arrow-right" category="core-ui" icon-style="outline" size="24px"></hds-icon>
+                </span>
+              </a>
+            </li>
+
+            <li class="hgs-crosslink">
+              <a class="hgs-crosslink__link" href="/here-sdk/docs/" target="_blank" rel="noopener noreferrer">
+                <span class="hgs-crosslink__label">HERE SDK - Explore mapping and routing options for native apps.</span>
+                <span class="hgs-crosslink__icon" aria-hidden="true">
+                  <hds-icon name="arrow-right" category="core-ui" icon-style="outline" size="24px"></hds-icon>
+                </span>
+              </a>
+            </li>
+          </ul>
+        </section>
+
+        <section class="hgs-section" id="learn-more">
+          <header class="hgs-section__head">
+            <h2 class="hgs-section__title">Learn more</h2>
+          </header>
+
+          <ul class="hgs-crosslinks hgs-plain-list">
+            <li class="hgs-crosslink">
+              <a class="hgs-crosslink__link" href="https://docs.here.com/routing/docs/routing-v8-get-started">
+                <span class="hgs-crosslink__label">Get started with Routing API</span>
+                <span class="hgs-crosslink__icon" aria-hidden="true">
+                  <hds-icon name="arrow-right" category="core-ui" icon-style="outline" size="24px"></hds-icon>
+                </span>
+              </a>
+            </li>
+
+            <li class="hgs-crosslink">
+              <a class="hgs-crosslink__link" href="https://docs.here.com/routing/docs/routing-v8-ev-routing">
+                <span class="hgs-crosslink__label">EV routing with Routing API</span>
+                <span class="hgs-crosslink__icon" aria-hidden="true">
+                  <hds-icon name="arrow-right" category="core-ui" icon-style="outline" size="24px"></hds-icon>
+                </span>
+              </a>
+            </li>
+
+            <li class="hgs-crosslink">
+              <a class="hgs-crosslink__link" href="https://docs.here.com/maps-api-for-js/docs/geo-shapes">
+                <span class="hgs-crosslink__label">Draw polylines with Maps API for JavaScript</span>
+                <span class="hgs-crosslink__icon" aria-hidden="true">
+                  <hds-icon name="arrow-right" category="core-ui" icon-style="outline" size="24px"></hds-icon>
+                </span>
+              </a>
+            </li>
+
+            <li class="hgs-crosslink">
+              <a class="hgs-crosslink__link" href="https://docs.here.com/ev-products/docs/introduction-to-here-ev-products-readme">
+                <span class="hgs-crosslink__label">HERE EV Charge Points API v3</span>
+                <span class="hgs-crosslink__icon" aria-hidden="true">
+                  <hds-icon name="arrow-right" category="core-ui" icon-style="outline" size="24px"></hds-icon>
+                </span>
+              </a>
+            </li>
+
+            <li class="hgs-crosslink">
+              <a class="hgs-crosslink__link" href="https://docs.here.com/maps-api-for-js/docs/search-for-location-based-on-address" target="_blank" rel="noopener noreferrer">
+                <span class="hgs-crosslink__label">JavaScript example of looking for an address</span>
+                <span class="hgs-crosslink__icon" aria-hidden="true">
+                  <hds-icon name="arrow-right" category="core-ui" icon-style="outline" size="24px"></hds-icon>
+                </span>
+              </a>
+            </li>
+
+            <li class="hgs-crosslink">
+              <a class="hgs-crosslink__link" href="https://docs.here.com/maps-api-for-js/docs/map-with-route-from-a-to-b" target="_blank" rel="noopener noreferrer">
+                <span class="hgs-crosslink__label">JavaScript example of getting a route from one location to another</span>
+                <span class="hgs-crosslink__icon" aria-hidden="true">
+                  <hds-icon name="arrow-right" category="core-ui" icon-style="outline" size="24px"></hds-icon>
+                </span>
+              </a>
+            </li>
+          </ul>
+        </section>
+      </div>
+
+      <!-- On this page: one sub-list-item per section id above, first one selected -->
+      <aside class="hgs-aside" aria-labelledby="hgs-aside-title">
+        <h2 class="hgs-visually-hidden" id="hgs-aside-title">On this page</h2>
+        <hds-vertical-navigation class="hgs-toc">
+          <hds-vertical-navigation-sub-list>
+            <hds-vertical-navigation-sub-list-item selected><a href="#before-you-begin">Before you begin</a></hds-vertical-navigation-sub-list-item>
+            <hds-vertical-navigation-sub-list-item><a href="#plan-and-display">Plan and display an EV truck route</a></hds-vertical-navigation-sub-list-item>
+            <hds-vertical-navigation-sub-list-item><a href="#how-it-works">How the route request works</a></hds-vertical-navigation-sub-list-item>
+            <hds-vertical-navigation-sub-list-item><a href="#check-station">Optional: Check a charging station’s details</a></hds-vertical-navigation-sub-list-item>
+            <hds-vertical-navigation-sub-list-item><a href="#extend">Extend the example</a></hds-vertical-navigation-sub-list-item>
+            <hds-vertical-navigation-sub-list-item><a href="#learn-more">Learn more</a></hds-vertical-navigation-sub-list-item>
+          </hds-vertical-navigation-sub-list>
+        </hds-vertical-navigation>
+      </aside>
+    </div>
+  </div>
+</div>
+
+<!-- doc-shell.js comes from ReadMe global JS, because scripts inside page content do not run. -->
+`}</HTMLBlock>
