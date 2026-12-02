@@ -687,6 +687,7 @@ body:has(#here-doc-mount) .App header .rm-Container {
   text-align: right;
   white-space: pre;
   user-select: none;
+  overflow: hidden;
 }
 :root .hgs .hgs-code__pre {
   flex: 1 1 auto;
@@ -694,8 +695,6 @@ body:has(#here-doc-mount) .App header .rm-Container {
   margin: 0;
   padding: 0 88px 0 0;
   overflow-x: auto;
-  overflow-y: hidden;
-  max-height: none;
   background: transparent;
   border: 0;
   color: var(--hds-foreground-secondary);
@@ -714,7 +713,6 @@ body:has(#here-doc-mount) .App header .rm-Container {
   border: 0;
   border-radius: 0;
   padding: 0;
-  max-height: none;
   white-space: inherit;
 }
 .hgs-code__lang {

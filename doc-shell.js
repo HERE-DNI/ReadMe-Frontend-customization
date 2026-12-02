@@ -293,12 +293,35 @@
     }, 1600);
   }
 
+  // Keep the gutter as tall and as scrolled as the visible code box.
+  function syncGutter(pre, gutter) {
+    if (pre.getAttribute("data-hgs-gutter-bound")) return;
+    pre.setAttribute("data-hgs-gutter-bound", "true");
+    function setHeight() {
+      gutter.style.height = pre.clientHeight + "px";
+      gutter.scrollTop = pre.scrollTop;
+    }
+    setHeight();
+    if (window.ResizeObserver) new ResizeObserver(setHeight).observe(pre);
+    else window.addEventListener("resize", setHeight);
+    pre.addEventListener(
+      "scroll",
+      function () {
+        gutter.scrollTop = pre.scrollTop;
+      },
+      { passive: true }
+    );
+  }
   // Figma code blocks show line numbers; the gutter sits beside the <pre> so copy only picks up the code.
   function addLineNumbers() {
     toArray(root.querySelectorAll(".hgs-code__panel > .hgs-code__pre")).forEach(
       function (pre) {
         var panel = pre.parentNode;
-        if (panel.querySelector(":scope > .hgs-code__gutter")) return;
+        var existing = panel.querySelector(":scope > .hgs-code__gutter");
+        if (existing) {
+          syncGutter(pre, existing);
+          return;
+        }
 
         var count = pre.textContent.replace(/\n$/, "").split("\n").length;
         var numbers = [];
@@ -309,6 +332,7 @@
         gutter.setAttribute("aria-hidden", "true");
         gutter.textContent = numbers.join("\n");
         panel.insertBefore(gutter, pre);
+        syncGutter(pre, gutter);
       }
     );
   }
