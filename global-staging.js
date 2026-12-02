@@ -694,13 +694,12 @@ function stampMarkdownScopes() {
   if (window.HERE_MOST_VIEWED_ORDER) return;
   window.HERE_MOST_VIEWED_ORDER = [
     "maps-api-for-js", "identity-and-access-management", "workspace", "style-editor",
-    "anonymizer", "embedded-editor", "system-status", "scenextract",
+    "embedded-editor", "system-status", "scenextract",
     "geocoding-and-search", "here-sdk", "data-api", "gis-data-suite", "positioning",
     "data-sdk", "fuel-prices", "traffic-analytics", "destination-weather", "tracking",
     "parking", "what3words", "phonetic-training-data",
     "map-rendering", "map-attributes", "intro-to-mapping-concepts", "map-feedback", "indoor-map",
     "map-content", "hd-live-map", "optimized-client-map", "maps-xml", "custom-map-builder",
-    "custom-attributes",
     "routing", "traffic-api", "tour-planning", "transit", "wego-pro",
     "safety-cameras", "real-time-traffic", "behavioral-maneuvers"
   ];
@@ -894,32 +893,8 @@ function stampMarkdownScopes() {
           showInJa: false,
         },
         {
-          text: { en: "Map Object Model", ja: "Map Object Model" },
-          href: {
-            en: "/platform-mom",
-            ja: "/platform-mom",
-          },
-          showInJa: false,
-        },
-        {
-          text: { en: "Automated Driving Zones", ja: "Automated Driving Zones" },
-          href: {
-            en: "/automated-driving-zones/docs",
-            ja: "/automated-driving-zones/docs",
-          },
-          showInJa: false,
-        },
-        {
           text: { en: "NDS.Live", ja: "NDS.Live" },
           href: { en: "/ndslive", ja: "/ndslive" },
-          showInJa: false,
-        },
-        {
-          text: { en: "Custom Attributes", ja: "Custom Attributes" },
-          href: {
-            en: "/custom-attributes/docs",
-            ja: "/custom-attributes/docs",
-          },
           showInJa: false,
         },
       ],
@@ -1012,11 +987,6 @@ function stampMarkdownScopes() {
             ja: "HERE-hosted what3words API",
           },
           href: { en: "/what3words/docs", ja: "/what3words/docs" },
-          showInJa: false,
-        },
-        {
-          text: { en: "Road Alerts", ja: "Road Alerts" },
-          href: { en: "/road-alerts/docs", ja: "/road-alerts/docs" },
           showInJa: false,
         },
       ],
@@ -1124,11 +1094,6 @@ function stampMarkdownScopes() {
         {
           text: { en: "SceneXtract", ja: "SceneXtract" },
           href: { en: "/scenextract/docs", ja: "/scenextract/docs" },
-          showInJa: false,
-        },
-        {
-          text: { en: "Anonymizer", ja: "Anonymizer" },
-          href: { en: "/anonymizer/docs", ja: "/anonymizer/docs" },
           showInJa: false,
         },
         {
