@@ -925,7 +925,7 @@ function stampMarkdownScopes() {
           showInJa: true,
         },
         {
-          text: { en: "Destination Weather", ja: "Destination Weather" },
+          text: { en: "Destination Weather API", ja: "Destination Weather" },
           href: {
             en: "/destination-weather/docs",
             ja: "/destination-weather/docs",
@@ -964,7 +964,7 @@ function stampMarkdownScopes() {
           showInJa: false,
         },
         {
-          text: { en: "Data SDK", ja: "Data SDK" },
+          text: { en: "HERE Data SDK", ja: "HERE Data SDK" },
           href: { en: "/data-sdk/docs", ja: "/data-sdk/docs" },
           showInJa: false,
         },
@@ -1087,7 +1087,7 @@ function stampMarkdownScopes() {
           showInJa: true,
         },
         {
-          text: { en: "Style Editor", ja: "Style Editor" },
+          text: { en: "HERE Style Editor", ja: "HERE Style Editor" },
           href: { en: "/style-editor/docs", ja: "/style-editor/docs" },
           showInJa: false,
         },
@@ -1108,7 +1108,7 @@ function stampMarkdownScopes() {
           showInJa: true,
         },
         {
-          text: { en: "Workspace", ja: "Workspace" },
+          text: { en: "HERE Workspace", ja: "HERE Workspace" },
           href: { en: "/workspace/docs", ja: "/workspace/docs" },
           showInJa: false,
         },
