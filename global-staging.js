@@ -1204,7 +1204,7 @@ function stampMarkdownScopes() {
         {
           text: { en: "Limits and quotas", ja: "制限とクォータ" },
           href: {
-            en: "/coverage/docs",
+            en: "/policies/docs/limits-and-quotas",
             ja: "/coverage/ja/v1.0/docs/",
           },
           showInJa: true,
@@ -1239,7 +1239,7 @@ function stampMarkdownScopes() {
         {
           text: { en: "Essential data processing", ja: "必要不可欠なデータ処理" },
           href: {
-            en: "/policies/docs/essential-data-processing",
+            en: "/policies/docs/location-services-essential-data-processing",
             ja: "/policies/ja/v1.0/docs/essential-data-processing",
           },
           showInJa: true,
@@ -1250,7 +1250,7 @@ function stampMarkdownScopes() {
             ja: "ローカルマップに関する規制承認",
           },
           href: {
-            en: "/policies/docs/local-maps-regulatory-approval",
+            en: "/local-maps-regulatory-approval",
             ja: "/policies/ja/v1.0/docs/local-maps-regulatory-approval",
           },
           showInJa: true,
