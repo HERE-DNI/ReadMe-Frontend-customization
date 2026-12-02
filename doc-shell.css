@@ -260,6 +260,21 @@ body:has(#here-doc-mount) .App header .rm-Container {
   letter-spacing: -0.0286em;
 }
 
+/* Design review: the clock icon matches the text colour and sits centred on its line. */
+.hgs-meta-item hds-icon {
+  color: var(--hds-foreground-secondary);
+  --hds-icon-color: var(--hds-foreground-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  line-height: 1;
+}
+.hgs-meta-item hds-icon .hds-icon {
+  color: inherit;
+  display: block;
+  line-height: 1;
+}
 /* Figma: the "Last updated" date after the divider uses the primary text colour. */
 .hgs-meta-divider + .hgs-meta-item .hgs-meta-item__text {
   color: var(--hds-foreground-primary);
