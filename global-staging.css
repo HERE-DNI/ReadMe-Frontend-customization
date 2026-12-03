@@ -21,6 +21,13 @@
      15. MISC / OVERRIDES
 ====================================================================== */
 
+/* Pin 24px icon font to the HDS version in head-global.html (relative src in HDS CSS drops versionOverride). */
+@font-face {
+  font-family: "hds-iconlibrary-24px";
+  font-display: block;
+  src: url("https://platform.here.com/hds/hds-iconlibrary-24px.woff2?versionOverride=2026.11.3") format("woff2");
+}
+
 img[class*="Header-logo-img"] {
   height: 64px !important;
   width: auto;

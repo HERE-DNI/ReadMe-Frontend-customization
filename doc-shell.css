@@ -849,13 +849,16 @@ body:has(#here-doc-mount) .App header .rm-Container {
   flex-direction: column;
   gap: var(--hds-spacing-1, 4px);
 }
-.hgs-flow__title {
+/* Figma "headline-05": 16 / 24, weight 500 (":root .hgs" beats the HDS h3 rule) */
+:root .hgs .hgs-flow__title {
   margin: 0;
+  padding: 0;
   color: var(--hds-foreground-primary);
   font-family: var(--hgs-font-medium);
   font-size: 16px;
   font-weight: 500;
   line-height: 24px;
+  letter-spacing: normal;
 }
 /* Card grids, copied from use-case.css. */
 .hgs-cards {
@@ -878,13 +881,16 @@ body:has(#here-doc-mount) .App header .rm-Container {
   border: 1px solid var(--hds-foreground-divider);
   border-radius: 8px;
 }
-.hgs-card__title {
+/* Figma "headline-05": 16 / 24, weight 500 (":root .hgs" beats the HDS h3 rule) */
+:root .hgs .hgs-card__title {
   margin: 0;
+  padding: 0;
   color: var(--hds-foreground-primary);
   font-family: var(--hgs-font-medium);
   font-size: 16px;
   font-weight: 500;
   line-height: 24px;
+  letter-spacing: normal;
 }
 .hgs-card__body {
   margin: 0;
@@ -893,6 +899,16 @@ body:has(#here-doc-mount) .App header .rm-Container {
   font-size: 14px;
   line-height: 20px;
   letter-spacing: -0.0286em;
+}
+/* Inline code in card text: 14px like the prose code, on the card's 20px line height (":root .hgs" beats the HDS code rule) */
+:root .hgs .hgs-card__body code {
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--hds-background-object);
+  color: var(--hds-foreground-primary);
+  font-family: var(--hgs-font-mono);
+  font-size: 14px;
+  line-height: inherit;
 }
 .hgs-card__action {
   margin-top: auto;

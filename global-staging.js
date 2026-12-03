@@ -1246,7 +1246,7 @@ function stampMarkdownScopes() {
         },
         {
           text: {
-            en: "Local Maps Regulatory Approval",
+            en: "Local maps regulatory approval",
             ja: "ローカルマップに関する規制承認",
           },
           href: {
