@@ -326,7 +326,7 @@
     .here-wn-head { display: flex; align-items: center; gap: 10px; }
     .here-wn-head svg { width: 20px; height: 20px; flex-shrink: 0; opacity: .85; color: var(--ink); }
     .here-wn-links { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; margin-bottom: 16px; }
-    .here-wn-links a { font-size: 12px; font-weight: 700; color: #1F28E8; text-decoration: none; }
+    .here-wn-links a { font-size: 12px; font-weight: 700; color: var(--link); text-decoration: none; }
     .here-wn-links a:hover { color: var(--link-hover); text-decoration: underline; }
     a.here-wn-seeall {
       font-size: 13px; font-weight: 700; color: var(--link);
@@ -691,7 +691,7 @@
     .here-mcp-banner {
       display: flex;
       align-items: center;
-      justify-content: flex-start;
+      justify-content: space-between;
       gap: 16px;
       padding: 10px 16px;
       background: rgba(255, 255, 255, 0.55);
@@ -703,7 +703,7 @@
       display: flex;
       align-items: center;
       gap: 12px;
-      flex: 0 1 auto;
+      flex: 1;
       min-width: 0;
     }
 
@@ -786,7 +786,7 @@
                 <strong>Working with AI?</strong> Use the HERE documentation MCP to connect your AI coding agents with HERE docs and use trusted product information and up-to-date documentation directly from your IDE.
               </span>
             </div>
-            <a href="https://docs.here.com/here-kb/docs/the-here-docs-mcp" target="_blank" rel="noopener" class="here-mcp-banner__cta">View documentation &#8594;</a>
+            <a href="https://knowledge.here.com/csm_kb?id=public_kb_csm_details&number=KB0028413" target="_blank" rel="noopener" class="here-mcp-banner__cta">View documentation &#8594;</a>
           </aside>
 
           <hds-switcher size="small" data-here-lang-toggle>
@@ -880,7 +880,6 @@
               <a class="hds-button hds-button--variant-secondary hds-button--size-small" href="/here-sdk/docs">HERE SDK</a>
               <a class="hds-button hds-button--variant-secondary hds-button--size-small" href="/maps-api-for-js/docs">HERE Maps API for JavaScript</a>
               <a class="hds-button hds-button--variant-secondary hds-button--size-small" href="/style-editor/docs">HERE Style Editor</a>
-              <a class="hds-button hds-button--variant-secondary hds-button--size-small" href="/anonymizer/docs">HERE Anonymization</a>
             </div>
             <div class="here-card__footer">
               <a class="here-seeall hds-button hds-button--variant-link hds-button--size-small" href="#" data-modal="development-enablers">
@@ -960,6 +959,11 @@
             </div>
             <p>Updates and announcements about the HERE platform.</p>
             <div class="here-wn-links">
+              <a href=https://www.here.com/learn/blog/oct-2026-platform-release-notes rel="noopener">October 2026</a>                            
+              <a href=https://www.here.com/learn/blog/september-2026-platform-release-notes rel="noopener">September 2026</a>              
+              <a href=https://www.here.com/learn/blog/august-2026-platform-release-notes rel="noopener">August 2026</a>         
+              <a href=https://www.here.com/learn/blog/july-2026-platform-release-notes rel="noopener">July 2026</a>
+              <a href=https://www.here.com/learn/blog/june-2026-platform-release-notes rel="noopener">June 2026</a>
               <a href=https://www.here.com/learn/blog/may-2026-platform-release-notes rel="noopener">May 2026</a>
               <a href=https://www.here.com/learn/blog/april-2026-platform-release-notes rel="noopener">April 2026</a>
               <a href=https://www.here.com/learn/blog/march-2026-platform-release-notes rel="noopener">March 2026</a>
@@ -969,7 +973,7 @@
             </div>
             <div class="here-wn-footer">
               <a class="here-wn-seeall" href="https://www.here.com/learn/developer-blog?refinementList%5Bcategory%5D%5B0%5D=Release%20notes" rel="noopener">
-                Go to all releases on the developer blog
+                See all
                 <svg viewBox="0 0 24 24" fill="none"><path d="M14 3h7v7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 14 21 3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
               </a>
             </div>
@@ -1057,7 +1061,7 @@
                 <strong>AIを活用していますか？</strong> HEREドキュメントMCPを利用すると、AIコーディングエージェントからHEREドキュメントに接続し、最新の製品情報や技術ドキュメントをIDEで直接利用できます。
               </span>
             </div>
-            <a href="https://docs.here.com/here-kb/docs/the-here-docs-mcp" target="_blank" rel="noopener" class="here-mcp-banner__cta">ドキュメントを表示（英語） &#8594;</a>
+            <a href="https://knowledge.here.com/csm_kb?id=public_kb_csm_details&number=KB0028413" target="_blank" rel="noopener" class="here-mcp-banner__cta">ドキュメントを表示（英語） &#8594;</a>
           </aside>
 
           <hds-switcher size="small" data-here-lang-toggle>
@@ -1104,7 +1108,6 @@
             <h3 class="here-card__title">地図とデータ</h3>
             <p class="here-card__desc">世界中を走行する多数のマッピング車両から得られる最新の位置情報データを活用し、精度の高い地図やカスタムレイヤーを構築できます。</p>
             <div class="here-card__pills">
-              <a class="hds-button hds-button--variant-secondary hds-button--size-small" href="/traffic-api/ja/v1.0/docs/readme-developer-s-guide">HERE Traffic Vector Tile API</a>
               <a class="hds-button hds-button--variant-secondary hds-button--size-small" href="/indoor-map/ja/v1.0/docs/indoor-map-readme">HERE Indoor Map</a>
             </div>
           </article>
@@ -1114,7 +1117,7 @@
             <p class="here-card__desc">アプリやデバイスに高精度な位置情報を組み込み、測位精度の向上やルート・旅程計画をより簡単にします。</p>
             <div class="here-card__pills">
               <a class="hds-button hds-button--variant-secondary hds-button--size-small" href="/geocoding-and-search/ja/v1.0/docs/introduction-to-here-geocoding-search-api-v7">HERE Geocoding & Search</a>
-              <a class="hds-button hds-button--variant-secondary hds-button--size-small" href="/routing/ja/v1.0/docs/routing-intro">HERE Routing</a>
+              <a class="hds-button hds-button--variant-secondary hds-button--size-small" href="/routing/ja/v1.0/docs/intro-geofencing">HERE Routing</a>
               <a class="hds-button hds-button--variant-secondary hds-button--size-small" href="/tour-planning/ja/v1.0/docs/introduction-tour-planning">HERE Tour Planning API</a>
               <a class="hds-button hds-button--variant-secondary hds-button--size-small" href="/map-rendering/ja/v1.0/docs/introduction-vector-tile-api">HERE Map Rendering</a>
               <a class="hds-button hds-button--variant-secondary hds-button--size-small" href="/tracking/ja/v1.0/docs/readme">HERE Tracking API</a>
@@ -1126,7 +1129,7 @@
             <p class="here-card__desc">開発ツールを使ってカスタムソリューションを構築する。</p>
             <div class="here-card__pills">
               <a class="hds-button hds-button--variant-secondary hds-button--size-small" href="/maps-api-for-js/ja/v1.0/docs/introduction-maps-api-for-javascript">HERE Maps API for JavaScript</a>
-              <a class="hds-button hds-button--variant-secondary hds-button--size-small" href="/here-sdk/ja/v4.25.5-0/docs/readme">HERE SDK</a>
+              <a class="hds-button hds-button--variant-secondary hds-button--size-small" href="/here-sdk/ja/v4.0/docs/android-readme">HERE SDK</a>
             </div>
           </article>
 
@@ -1165,6 +1168,7 @@
             </div>
             <p>HEREプラットフォームに関する更新情報とお知らせ (英語)</p>
            	<div class="here-wn-links">
+              <a href=https://www.here.com/learn/blog/august-2026-platform-release-notes rel="noopener">２０２６年8月</a>
               <a href=https://www.here.com/learn/blog/july-2026-platform-release-notes rel="noopener">２０２６年7月</a>
               <a href=https://www.here.com/learn/blog/june-2026-platform-release-notes rel="noopener">２０２６年6月</a>
               <a href=https://www.here.com/learn/blog/may-2026-platform-release-notes rel="noopener">２０２６年５月</a>
@@ -1172,6 +1176,12 @@
               <a href=https://www.here.com/learn/blog/march-2026-platform-release-notes rel="noopener">２０２６年３月</a>
               <a href=https://www.here.com/learn/blog/february-2026-platform-release-notes rel="noopener">２０２６年２月</a>
               <a href=https://www.here.com/learn/blog/january-2026-platform-release-notes rel="noopener">２０２６年１月</a>
+            </div>
+            <div class="here-wn-footer">
+              <a class="here-wn-seeall" href="https://www.here.com/learn/developer-blog?refinementList%5Bcategory%5D%5B0%5D=Release%20notes" rel="noopener">
+                すべて表示
+                <svg viewBox="0 0 24 24" fill="none"><path d="M14 3h7v7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 14 21 3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+              </a>
             </div>
           </article>
 
@@ -1557,10 +1567,9 @@
             { label: "Introduction to Mapping Concepts",  href: "/introduction-to-mapping-c" },
             { label: "GIS Data Suite",                    href: "/gis-data-suite" },
             { label: "Indoor Map",                        href: "/indoor-map-skpy" },
-            { label: "Map Content",                       href: "/map-content" },
-            { label: "Mapmaking",                         href: "/mapmaking" },
+            { label: "HERE Map Content",                  href: "/map-content" },
+            { label: "Custom Map Builder",                href: "/custom-map-builder" },
             { label: "Data API",                          href: "/data-api-fmrg" },
-            { label: "Platform MOM",                      href: "/platform-mom" },
             { label: "Optimized Client Map",              href: "/optimized-client-map" },
             { label: "HD Live Map",                       href: "/hd-live-map" },
             { label: "Map Feedback API",                  href: "/map-feedback-api" },
@@ -1590,7 +1599,6 @@
             { label: "HERE Location Reasoning",   href: "/location-reasoning" },
             { label: "HERE SDK",                  href: "/here-sdk" },
             { label: "Maps API for JavaScript",   href: "/maps-api-for-js" },
-            { label: "Anonymizer",                href: "/anonymizer" },
             { label: "HERE Style Editor",         href: "/here-style-editor" },
             { label: "SceneXtract",               href: "/scenextract" }
           ]

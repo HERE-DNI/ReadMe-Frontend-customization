@@ -1142,12 +1142,12 @@ function stampMarkdownScopes() {
       items: [
         {
           text: { en: "Set up your HERE account", ja: "HEREアカウントを設定する" },
-          href: { en: "/getting-started/docs", ja: "/getting-started/docs" },
+          href: { en: "/get-started/update/page/start-here", ja: "/get-started/update/page/start-here" },
           showInJa: true,
         },
         {
           text: { en: "Start with EV products", ja: "EV製品から始める" },
-          href: { en: "/ev-products/docs", ja: "/ev-products/docs" },
+          href: { en: "/get-started/update/page/find-ev-charging-stations-along-a-route", ja: "/get-started/update/page/find-ev-charging-stations-along-a-route" },
           showInJa: true,
         },
         {
@@ -1156,8 +1156,8 @@ function stampMarkdownScopes() {
             ja: "場所を検索して地図に表示する",
           },
           href: {
-            en: "/geocoding-and-search/docs",
-            ja: "/geocoding-and-search/docs",
+            en: "/get-started/update/page/search-for-a-place-and-show-it-on-a-map",
+            ja: "/get-started/update/page/search-for-a-place-and-show-it-on-a-map",
           },
           showInJa: true,
         },
@@ -1166,7 +1166,7 @@ function stampMarkdownScopes() {
             en: "Create a route between two locations",
             ja: "2つの地点間のルートを作成する",
           },
-          href: { en: "/routing-api/docs", ja: "/routing-api/docs" },
+          href: { en: "/get-started/update/page/calculate-a-route-between-two-locations", ja: "/get-started/update/page/calculate-a-route-between-two-locations" },
           showInJa: true,
         },
         {
