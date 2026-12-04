@@ -920,7 +920,7 @@ function stampMarkdownScopes() {
           text: { en: "HERE SDK", ja: "HERE SDK" },
           href: {
             en: "/here-sdk/docs",
-            ja: "/here-sdk/ja/v4.25.5-0/docs/readme",
+            ja: "/here-sdk/ja/v4.0/docs/android-readme",
           },
           showInJa: true,
         },
@@ -1023,7 +1023,7 @@ function stampMarkdownScopes() {
           text: { en: "Routing APIs", ja: "Routing APIs" },
           href: {
             en: "/routing",
-            ja: "/routing",
+            ja: "/routing/ja/docs/routing-v8-intro",
           },
           showInJa: true,
         },
@@ -1221,7 +1221,7 @@ function stampMarkdownScopes() {
           text: { en: "Incident management", ja: "インシデント管理" },
           href: {
             en: "/policies/docs/incident-management-introduction",
-            ja: "/policies/ja/v1.0/docs/incident-management-introduction",
+            ja: "/policies/docs/incident-management-introduction",
           },
           showInJa: true,
         },
@@ -1240,7 +1240,7 @@ function stampMarkdownScopes() {
           text: { en: "Essential data processing", ja: "必要不可欠なデータ処理" },
           href: {
             en: "/policies/docs/location-services-essential-data-processing",
-            ja: "/policies/ja/v1.0/docs/essential-data-processing",
+            ja: "/policies/docs/location-services-essential-data-processing",
           },
           showInJa: true,
         },
@@ -1251,7 +1251,7 @@ function stampMarkdownScopes() {
           },
           href: {
             en: "/local-maps-regulatory-approval",
-            ja: "/policies/ja/v1.0/docs/local-maps-regulatory-approval",
+            ja: "/local-maps-regulatory-approval/docs/introduction-local-maps",
           },
           showInJa: true,
         },
