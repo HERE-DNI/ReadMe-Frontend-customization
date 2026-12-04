@@ -32,6 +32,8 @@
   var root = null;
   var entries = [];
   var activeId = null;
+  var settling = true; // true until the first user scroll or click after a scan
+  var resizeObserver = null;
 
   /* -------------------------------------------------------------------------
      Helpers
@@ -88,19 +90,27 @@
      ---------------------------------------------------------------------- */
 
   function setActive(id) {
-    if (!id || id === activeId) return;
+    if (!id) return;
     activeId = id;
 
     entries.forEach(function (entry) {
       var isActive = entry.id === id;
-      // hds-vertical-navigation-sub-list-item exposes a boolean `selected`.
-      if (isActive) {
-        entry.item.setAttribute("selected", "");
-      } else {
-        entry.item.removeAttribute("selected");
+      // The item selects itself on click, so set the property and the attribute and always reconcile.
+      if (entry.item.selected !== isActive) {
+        entry.item.selected = isActive;
+      }
+      if (entry.item.hasAttribute("selected") !== isActive) {
+        if (isActive) {
+          entry.item.setAttribute("selected", "");
+        } else {
+          entry.item.removeAttribute("selected");
+        }
       }
       if (entry.link) {
-        entry.link.setAttribute("aria-current", isActive ? "true" : "false");
+        var ariaValue = isActive ? "true" : "false";
+        if (entry.link.getAttribute("aria-current") !== ariaValue) {
+          entry.link.setAttribute("aria-current", ariaValue);
+        }
       }
     });
   }
@@ -113,7 +123,8 @@
   function syncOnScroll() {
     if (!entries.length) return;
 
-    var probe = window.scrollY + NAVBAR_OFFSET + 8;
+    var scrollY = window.scrollY;
+    var probe = scrollY + NAVBAR_OFFSET + 8;
     var current = entries[0];
 
     for (var i = 0; i < entries.length; i += 1) {
@@ -122,12 +133,21 @@
       }
     }
 
-    // At the very bottom of the page, highlight the final section outright.
+    // Only a scrollable page that the user has scrolled can be "at the bottom".
+    var docHeight = document.documentElement.scrollHeight;
     var atBottom =
-      window.innerHeight + window.scrollY >=
-      document.documentElement.scrollHeight - 2;
+      scrollY > 0 &&
+      docHeight > window.innerHeight + 50 &&
+      window.innerHeight + scrollY >= docHeight - 2;
     if (atBottom) {
       current = entries[entries.length - 1];
+    } else if (settling && scrollY <= 0) {
+      // Unscrolled load: honour a #hash that matches a section, else start at the first one.
+      var hashId = window.location.hash.slice(1);
+      current = entries[0];
+      for (var j = 0; j < entries.length; j += 1) {
+        if (hashId && entries[j].id === hashId) current = entries[j];
+      }
     }
 
     setActive(current.id);
@@ -135,6 +155,7 @@
 
   var scrollScheduled = false;
   function onScroll() {
+    if (window.scrollY > 0) settling = false;
     if (scrollScheduled) return;
     scrollScheduled = true;
     window.requestAnimationFrame(function () {
@@ -143,6 +164,26 @@
     });
   }
 
+  // Re-sync after layout settles (load, HDS upgrade, root resize), once per frame.
+  var resyncScheduled = false;
+  function scheduleResync() {
+    if (resyncScheduled) return;
+    resyncScheduled = true;
+    window.requestAnimationFrame(function () {
+      resyncScheduled = false;
+      syncOnScroll();
+    });
+  }
+  // The HDS item selects itself on click and fires subListItemSelect, so mirror that into the single selection.
+  function onSubListItemSelect(event) {
+    for (var i = 0; i < entries.length; i += 1) {
+      if (entries[i].item === event.target) {
+        settling = false;
+        setActive(entries[i].id);
+        return;
+      }
+    }
+  }
   // Smooth scroll for in-page anchors that point at a section of the shell.
   function onAnchorClick(event) {
     if (!root) return;
@@ -162,6 +203,7 @@
       behavior: prefersReducedMotion() ? "auto" : "smooth",
     });
 
+    settling = false;
     setActive(id);
 
     // Keep the URL shareable without triggering a second native jump.
@@ -512,6 +554,8 @@
     if (!root) return;
 
     entries = getTocEntries();
+    settling = true;
+    observeRoot();
     initTheme();
     initLanguageSwitch();
     addLineNumbers();
@@ -519,6 +563,16 @@
     syncOnScroll();
   }
 
+  function observeRoot() {
+    if (!window.ResizeObserver || !root) return;
+    try {
+      if (!resizeObserver) resizeObserver = new ResizeObserver(scheduleResync);
+      resizeObserver.disconnect();
+      resizeObserver.observe(root);
+    } catch (err) {
+      /* Without ResizeObserver the load and scroll hooks still apply. */
+    }
+  }
   var scanScheduled = false;
   function scheduleScan() {
     if (scanScheduled) return;
@@ -534,8 +588,17 @@
   // Listeners are attached once and delegated, so they keep working across SPA routes.
   window.addEventListener("scroll", onScroll, { passive: true });
   window.addEventListener("resize", onScroll, { passive: true });
+  window.addEventListener("load", scheduleResync);
+  // Capture phase, because hds-vertical-navigation stops subListItemSelect before it reaches the document.
+  document.addEventListener("subListItemSelect", onSubListItemSelect, true);
+  // Capture phase, because the HDS item stops click propagation before it reaches the document.
+  document.addEventListener("click", onAnchorClick, true);
+  if (window.customElements && window.customElements.whenDefined) {
+    window.customElements
+      .whenDefined("hds-vertical-navigation-sub-list-item")
+      .then(scheduleResync);
+  }
   document.addEventListener("click", function (event) {
-    onAnchorClick(event);
     onLinkButtonClick(event);
     onThemeToggleClick(event);
     onCopyClick(event);
