@@ -498,9 +498,6 @@ body:has(#here-doc-mount) .App header .rm-Container {
     gap: 48px;
   }
 
-  .hgs-crosslink__link {
-    align-items: flex-start;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -656,6 +653,13 @@ body:has(#here-doc-mount) .App header .rm-Container {
   display: block;
   width: 100%;
   height: auto;
+}
+/* Caption bar from global JS sits inside the figure; drop its fill, border and bottom gap. */
+:root .hgs .here-img-caption-bar {
+  background: none;
+  border: 0;
+  border-radius: 0;
+  margin-bottom: 0;
 }
 
 /* Code samples inside quick start accordions, same rules as use-case.css. */
