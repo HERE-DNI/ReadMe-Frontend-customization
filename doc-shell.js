@@ -34,6 +34,7 @@
   var activeId = null;
   var settling = true; // true until the first user scroll or click after a scan
   var resizeObserver = null;
+  var scroller = null; // inner scroll container, or null when the window scrolls
 
   /* -------------------------------------------------------------------------
      Helpers
@@ -56,8 +57,44 @@
     return el && root.contains(el) ? el : null;
   }
 
+  // ReadMe scrolls an inner container with a hashed class, so find it by computed overflow.
+  function findScroller(el) {
+    var node = el ? el.parentElement : null;
+    while (node && node !== document.body && node !== document.documentElement) {
+      var overflowY = window.getComputedStyle(node).overflowY;
+      if (overflowY === "auto" || overflowY === "scroll" || overflowY === "overlay") {
+        return node;
+      }
+      node = node.parentElement;
+    }
+    return null;
+  }
+
+  function scrollTopOf() {
+    return scroller ? scroller.scrollTop : window.scrollY;
+  }
+
+  function viewportHeight() {
+    return scroller ? scroller.clientHeight : window.innerHeight;
+  }
+
+  function scrollHeightOf() {
+    return scroller ? scroller.scrollHeight : document.documentElement.scrollHeight;
+  }
+
+  function viewportTop() {
+    return scroller ? scroller.getBoundingClientRect().top : 0;
+  }
+
+  // Space to keep clear at the top of the viewport; a scroller may start below the sticky navbar.
+  function topOffset() {
+    if (!scroller) return NAVBAR_OFFSET;
+    return Math.max(0, NAVBAR_OFFSET - viewportTop()) + 24;
+  }
+
+  // Offset of the element within the scroll content.
   function pageTop(el) {
-    return el.getBoundingClientRect().top + window.scrollY;
+    return el.getBoundingClientRect().top - viewportTop() + scrollTopOf();
   }
 
   /**
@@ -123,8 +160,8 @@
   function syncOnScroll() {
     if (!entries.length) return;
 
-    var scrollY = window.scrollY;
-    var probe = scrollY + NAVBAR_OFFSET + 8;
+    var scrollY = scrollTopOf();
+    var probe = scrollY + topOffset() + 8;
     var current = entries[0];
 
     for (var i = 0; i < entries.length; i += 1) {
@@ -134,11 +171,11 @@
     }
 
     // Only a scrollable page that the user has scrolled can be "at the bottom".
-    var docHeight = document.documentElement.scrollHeight;
+    var docHeight = scrollHeightOf();
     var atBottom =
       scrollY > 0 &&
-      docHeight > window.innerHeight + 50 &&
-      window.innerHeight + scrollY >= docHeight - 2;
+      docHeight > viewportHeight() + 50 &&
+      viewportHeight() + scrollY >= docHeight - 2;
     if (atBottom) {
       current = entries[entries.length - 1];
     } else if (settling && scrollY <= 0) {
@@ -155,7 +192,7 @@
 
   var scrollScheduled = false;
   function onScroll() {
-    if (window.scrollY > 0) settling = false;
+    if (scrollTopOf() > 0) settling = false;
     if (scrollScheduled) return;
     scrollScheduled = true;
     window.requestAnimationFrame(function () {
@@ -198,10 +235,12 @@
 
     event.preventDefault();
 
-    window.scrollTo({
-      top: pageTop(target) - NAVBAR_OFFSET,
+    var scrollOptions = {
+      top: pageTop(target) - topOffset(),
       behavior: prefersReducedMotion() ? "auto" : "smooth",
-    });
+    };
+    if (scroller) scroller.scrollTo(scrollOptions);
+    else window.scrollTo(scrollOptions);
 
     settling = false;
     setActive(id);
@@ -544,8 +583,25 @@
     return !entries.length || entries[0].section.isConnected;
   }
 
+  // ReadMe can swap the scroll container between routes, so rebind the listener and observer on every scan.
+  function bindScroller(el) {
+    if (el !== scroller) {
+      if (scroller) scroller.removeEventListener("scroll", onScroll);
+      scroller = el;
+      if (scroller) scroller.addEventListener("scroll", onScroll, { passive: true });
+    }
+    if (resizeObserver && scroller) {
+      try {
+        resizeObserver.observe(scroller);
+      } catch (err) {
+        /* Observing is best effort. */
+      }
+    }
+  }
+
   function scan() {
     var next = document.querySelector(ROOT_SELECTOR);
+    bindScroller(findScroller(next));
     if (isCurrent(next)) return;
 
     root = next;
@@ -569,6 +625,7 @@
       if (!resizeObserver) resizeObserver = new ResizeObserver(scheduleResync);
       resizeObserver.disconnect();
       resizeObserver.observe(root);
+      if (scroller) resizeObserver.observe(scroller);
     } catch (err) {
       /* Without ResizeObserver the load and scroll hooks still apply. */
     }
