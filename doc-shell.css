@@ -30,6 +30,26 @@
      --hds-gray-700              #56899c   hero back-link text
    ========================================================================== */
 
+/* Pin HDS icon fonts to the version in head-global.html; HDS CSS loads them by relative URL, which drops versionOverride and serves the latest font. */
+@font-face {
+  font-family: 'hds-iconlibrary-8px';
+  font-display: block;
+  src: url("https://platform.here.com/hds/hds-iconlibrary-8px.woff2?versionOverride=2026.11.3") format("woff2"),
+    url("https://platform.here.com/hds/hds-iconlibrary-8px.woff?versionOverride=2026.11.3") format("woff");
+}
+@font-face {
+  font-family: 'hds-iconlibrary-16px';
+  font-display: block;
+  src: url("https://platform.here.com/hds/hds-iconlibrary-16px.woff2?versionOverride=2026.11.3") format("woff2"),
+    url("https://platform.here.com/hds/hds-iconlibrary-16px.woff?versionOverride=2026.11.3") format("woff");
+}
+@font-face {
+  font-family: 'hds-iconlibrary-24px';
+  font-display: block;
+  src: url("https://platform.here.com/hds/hds-iconlibrary-24px.woff2?versionOverride=2026.11.3") format("woff2"),
+    url("https://platform.here.com/hds/hds-iconlibrary-24px.woff?versionOverride=2026.11.3") format("woff");
+}
+
 .hgs {
   /* HDS ships FiraGO as discrete families rather than weight variants. */
   --hgs-font-regular: "FiraGO-Regular", "Fira GO", "FiraGO", system-ui,
