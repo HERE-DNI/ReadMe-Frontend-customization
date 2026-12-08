@@ -21,8 +21,9 @@
 //   8. Ask AI — Flyout Reskin         ~line 2212   Full visual reskin of Ask AI flyout panel
 //   9. Ask AI — Active Chat Header Title ~line 2728  Renames "Assistant" header in active chat
 //  10. Ask AI — Active Chat Header Chip  ~line 2808  Injects chip icon in active chat header
-//  11. OpenAPI Download Label          near end-of-file  Adds "Download" text to ReadMe's native spec button
-//  12. Contact us Button (site-wide)  end-of-file  Adds Contact us pill next to Ask AI on every page
+//  11. Swagger / OAS Download Button  ~line 3579   Adds "Download Spec" button on Reference pages
+//  12. Contact us Button (site-wide)  near end    Adds Contact us pill next to Ask AI on every page
+//  13. Doc Sub Page Shell             end-of-file  Loads doc-shell.js on pages containing #here-doc-mount
 //
 // ─────────────────────────────────────────────────────────────────────────────
 // 1. SHARED SPA NAV BUS
@@ -689,6 +690,22 @@ function stampMarkdownScopes() {
 
 // Hide ReadMe's native dropdown immediately to prevent flash before injection.
 (function () {
+  // Single source of truth for "Most viewed" order; used by the mega menu and the GLP resources sort.
+  if (window.HERE_MOST_VIEWED_ORDER) return;
+  window.HERE_MOST_VIEWED_ORDER = [
+    "maps-api-for-js", "identity-and-access-management", "workspace", "style-editor",
+    "embedded-editor", "system-status", "scenextract",
+    "geocoding-and-search", "here-sdk", "data-api", "gis-data-suite", "positioning",
+    "data-sdk", "fuel-prices", "traffic-analytics", "destination-weather", "tracking",
+    "parking", "what3words", "phonetic-training-data",
+    "map-rendering", "map-attributes", "intro-to-mapping-concepts", "map-feedback", "indoor-map",
+    "map-content", "hd-live-map", "optimized-client-map", "maps-xml", "custom-map-builder",
+    "routing", "traffic-api", "tour-planning", "transit", "wego-pro",
+    "safety-cameras", "real-time-traffic", "behavioral-maneuvers"
+  ];
+})();
+
+(function () {
   var STYLE_ID = "here-mm-boot-hide";
   if (document.getElementById(STYLE_ID)) return;
 
@@ -704,6 +721,10 @@ function stampMarkdownScopes() {
 })();
 
 (function () {
+  // NOTE: distinct tag from production global.js's "__here_megamenu_v2" so
+  // that loading both scripts together (e.g. via ?staging-js=true while
+  // global.js also runs unconditionally) doesn't cause one to silently
+  // no-op due to the other's guard already being set.
   var TAG = "__here_megamenu_v2";
   if (window[TAG]) return;
   window[TAG] = true;
@@ -730,6 +751,9 @@ function stampMarkdownScopes() {
   }
 
   function getCurrentLocale() {
+    // GLP test page toggles language in place, so its override wins over the URL.
+    var glp = document.querySelector(".here-glp[data-here-lang-override]");
+    if (glp) return glp.getAttribute("data-here-lang-override") === "ja" ? "ja" : DEFAULT_LOCALE;
     return detectLocaleFromPath(window.location.pathname);
   }
 
@@ -751,6 +775,24 @@ function stampMarkdownScopes() {
     return true;
   }
 
+  function slugOfItem(item) {
+    var href = resolveLocalizedValue(item.href, DEFAULT_LOCALE);
+    return href.split("/")[1] || "";
+  }
+
+  function sortItemsByMostViewed(items) {
+    var order = window.HERE_MOST_VIEWED_ORDER || [];
+    function rankOf(item) {
+      var i = order.indexOf(slugOfItem(item));
+      return i === -1 ? Number.MAX_SAFE_INTEGER : i;
+    }
+    // Stable: unranked items keep their authored order after ranked ones, same as the GLP sort.
+    return items
+      .map(function (item, idx) { return { item: item, idx: idx, rank: rankOf(item) }; })
+      .sort(function (a, b) { return a.rank - b.rank || a.idx - b.idx; })
+      .map(function (o) { return o.item; });
+  }
+
   function getVisibleColumnsForLocale(locale) {
     var visibleColumns = [];
 
@@ -758,6 +800,8 @@ function stampMarkdownScopes() {
       var visibleItems = col.items.filter(function (item) {
         return shouldShowItemInLocale(item, locale);
       });
+
+      if (col.sortByMostViewed) visibleItems = sortItemsByMostViewed(visibleItems);
 
       if (visibleItems.length) {
         visibleColumns.push({
@@ -772,272 +816,198 @@ function stampMarkdownScopes() {
 
   // ── Menu data ────────────────────────────────────────────────────────────
 
+  // Structure below mirrors Figma "Menu [Desktop]" (node 2329:85647):
+  // 7 columns — Maps, Location data, Navigation, Development tools,
+  // Start here, What's new for developers, Policies. Hrefs reuse the
+  // already-verified paths used elsewhere on the GLP page (Explore
+  // technical resources cards, use-case CTAs, Policies section) rather
+  // than the previous ad-hoc grouping/labels.
   var COLUMNS = [
     {
-      label: { en: "Dynamic map content", ja: "ダイナミックマップ" },
+      label: { en: "Maps", ja: "マップ" },
+      sortByMostViewed: true,
       items: [
         {
-          text: { en: "HERE Destination Weather", ja: "HERE Destination Weather" },
+          text: { en: "Map Rendering", ja: "Map Rendering" },
           href: {
-            en: "/here-destination-weather",
-            ja: "/here-destination-weather/ja/v1.0/docs/here-destination-weather",
+            en: "/map-rendering/docs",
+            ja: "/map-rendering/ja/v1.0/docs/introduction-vector-tile-api",
           },
-          showInJa: false,
+          showInJa: true,
         },
         {
-          text: { en: "Map Attributes API", ja: "HERE Map Attributes" },
+          text: { en: "Map Attributes API", ja: "Map Attributes API" },
           href: {
-            en: "/map-attributes-api",
+            en: "/map-attributes/docs",
             ja: "/map-attributes/ja/v1.0/docs/intro-map-attributes",
           },
           showInJa: true,
         },
         {
-          text: { en: "HERE Traffic API", ja: "HERE Traffic API" },
-          href: {
-            en: "/here-traffic-api",
-            ja: "/traffic-api/ja/v1.0/docs/introduction-to-here-traffic-api-v7",
-          },
-          showInJa: true,
-        },
-        {
-          text: { en: "HERE Real-Time Traffic", ja: "HERE Real-Time Traffic" },
-          href: {
-            en: "/here-real-time-traffic",
-            ja: "/here-real-time-traffic/ja/v1.0/docs/here-real-time-traffic",
-          },
+          text: { en: "HD Live Map", ja: "HD Live Map" },
+          href: { en: "/hd-live-map/docs", ja: "/hd-live-map/docs" },
           showInJa: false,
         },
         {
-          text: {
-            en: "HERE Traffic Analytics Speed Data",
-            ja: "HERE Traffic Analytics Speed Data",
-          },
-          href: {
-            en: "/here-traffic-analytics",
-            ja: "/here-traffic-analytics/ja/v1.0/docs/here-traffic-analytics",
-          },
-          showInJa: false,
-        },
-        {
-          text: { en: "HERE EV products", ja: "HERE EV products" },
-          href: {
-            en: "/here-ev-products",
-            ja: "/here-ev-products/ja/v1.0/docs/here-ev-products",
-          },
-          showInJa: false,
-        },
-        {
-          text: { en: "HERE Fuel Prices", ja: "HERE Fuel Prices" },
-          href: {
-            en: "/here-fuel-prices",
-            ja: "/here-fuel-prices/ja/v1.0/docs/here-fuel-prices",
-          },
-          showInJa: false,
-        },
-        {
-          text: { en: "HERE Parking", ja: "HERE Parking" },
-          href: {
-            en: "/here-parking",
-            ja: "/here-parking/ja/v1.0/docs/here-parking",
-          },
-          showInJa: false,
-        },
-        {
-          text: { en: "HERE Safety Cameras", ja: "HERE Safety Cameras" },
-          href: {
-            en: "/here-safety-cameras",
-            ja: "/here-safety-cameras/ja/v1.0/docs/here-safety-cameras",
-          },
-          showInJa: false,
-        },
-      ],
-    },
-    {
-      label: { en: "Map data", ja: "地図とデータ" },
-      items: [
-        {
-          text: {
-            en: "Introduction to Mapping Concepts",
-            ja: "HERE Traffic Vector Tile API",
-          },
-          href: {
-            en: "/introduction-to-mapping-c",
-            ja: "/traffic-api/ja/v1.0/docs/readme-developer-s-guide",
-          },
-          showInJa: true,
-        },
-        {
-          text: { en: "GIS Data Suite", ja: "GIS Data Suite" },
-          href: {
-            en: "/gis-data-suite",
-            ja: "/gis-data-suite/ja/v1.0/docs/gis-data-suite",
-          },
-          showInJa: false,
-        },
-        {
-          text: { en: "Indoor Map", ja: "HERE Indoor Map" },
-          href: {
-            en: "/indoor-map-skpy",
-            ja: "/indoor-map/ja/v1.0/docs/indoor-map-readme",
-          },
-          showInJa: true,
-        },
-        {
-          text: { en: "Map Content", ja: "Map Content" },
-          href: {
-            en: "/map-content",
-            ja: "/map-content/ja/v1.0/docs/map-content",
-          },
-          showInJa: false,
-        },
-        {
-          text: { en: "Mapmaking", ja: "Mapmaking" },
-          href: { en: "/mapmaking", ja: "/mapmaking/ja/v1.0/docs/mapmaking" },
-          showInJa: false,
-        },
-        {
-          text: { en: "Data API", ja: "Data API" },
-          href: {
-            en: "/data-api-fmrg",
-            ja: "/data-api-fmrg/ja/v1.0/docs/data-api",
-          },
-          showInJa: false,
-        },
-        {
-          text: { en: "Platform MOM", ja: "Platform MOM" },
-          href: {
-            en: "/platform-mom",
-            ja: "/platform-mom/ja/v1.0/docs/platform-mom",
-          },
+          text: { en: "HERE Map Content", ja: "HERE Map Content" },
+          href: { en: "/map-content/docs", ja: "/map-content/docs" },
           showInJa: false,
         },
         {
           text: { en: "Optimized Client Map", ja: "Optimized Client Map" },
           href: {
-            en: "/optimized-client-map",
-            ja: "/optimized-client-map/ja/v1.0/docs/optimized-client-map",
-          },
-          showInJa: false,
-        },
-        {
-          text: { en: "HD Live Map", ja: "HD Live Map" },
-          href: {
-            en: "/hd-live-map",
-            ja: "/hd-live-map/ja/v1.0/docs/hd-live-map",
-          },
-          showInJa: false,
-        },
-        {
-          text: { en: "Map Feedback API", ja: "Map Feedback API" },
-          href: {
-            en: "/map-feedback-api",
-            ja: "/map-feedback-api/ja/v1.0/docs/map-feedback-api",
+            en: "/optimized-client-map/docs",
+            ja: "/optimized-client-map/docs",
           },
           showInJa: false,
         },
         {
           text: { en: "Maps XML", ja: "Maps XML" },
-          href: { en: "/maps-xml", ja: "/maps-xml/ja/v1.0/docs/maps-xml" },
+          href: { en: "/maps-xml/docs", ja: "/maps-xml/docs" },
           showInJa: false,
         },
         {
-          text: { en: "Embedded Editor", ja: "Embedded Editor" },
+          text: { en: "Indoor Maps", ja: "Indoor Maps" },
           href: {
-            en: "/embedded-editor",
-            ja: "/embedded-editor/ja/v1.0/docs/embedded-editor",
+            en: "/indoor-map/docs",
+            ja: "/indoor-map/ja/v1.0/docs/indoor-map-readme",
           },
+          showInJa: true,
+        },
+        {
+          text: { en: "Map Feedback API", ja: "Map Feedback API" },
+          href: { en: "/map-feedback/docs", ja: "/map-feedback/docs" },
           showInJa: false,
         },
         {
-          text: { en: "Phonetic Training Data", ja: "Phonetic Training Data" },
-          href: {
-            en: "/phonetic-training-data",
-            ja: "/phonetic-training-data/ja/v1.0/docs/phonetic-training-data",
+          text: {
+            en: "Introduction to Mapping Concepts",
+            ja: "マッピングの基本概念",
           },
+          href: { en: "/intro-to-mapping-concepts", ja: "/intro-to-mapping-concepts" },
+          showInJa: false,
+        },
+        {
+          text: { en: "Custom Map Builder", ja: "Custom Map Builder" },
+          href: { en: "/custom-map-builder", ja: "/custom-map-builder" },
+          showInJa: false,
+        },
+        {
+          text: { en: "NDS.Live", ja: "NDS.Live" },
+          href: { en: "/ndslive", ja: "/ndslive" },
           showInJa: false,
         },
       ],
     },
     {
-      label: { en: "Location services", ja: "ロケーションサービス" },
+      label: { en: "Location data", ja: "位置データ" },
+      sortByMostViewed: true,
       items: [
         {
-          text: { en: "HERE Geocoding & Search", ja: "HERE Geocoding & Search" },
+          text: { en: "Geocoding & Search", ja: "Geocoding & Search" },
           href: {
-            en: "/geocoding-search",
+            en: "/geocoding-and-search/docs",
             ja: "/geocoding-and-search/ja/v1.0/docs/introduction-to-here-geocoding-search-api-v7",
           },
           showInJa: true,
         },
         {
-          text: { en: "HERE Routing", ja: "HERE Routing" },
+          text: { en: "HERE GIS Data Suite", ja: "HERE GIS Data Suite" },
+          href: { en: "/gis-data-suite/docs", ja: "/gis-data-suite/docs" },
+          showInJa: false,
+        },
+        {
+          text: { en: "HERE SDK", ja: "HERE SDK" },
           href: {
-            en: "/here-routing",
-            ja: "/routing/ja/v1.0/docs",
+            en: "/here-sdk/docs",
+            ja: "/here-sdk/ja/v4.0/docs/android-readme",
           },
           showInJa: true,
         },
         {
-          text: { en: "HERE Map Rendering", ja: "HERE Map Rendering" },
+          text: { en: "Destination Weather API", ja: "Destination Weather" },
           href: {
-            en: "/here-map-rendering",
-            ja: "/map-rendering/ja/v1.0/docs",
+            en: "/destination-weather/docs",
+            ja: "/destination-weather/docs",
+          },
+          showInJa: false,
+        },
+        {
+          text: { en: "Tracking API", ja: "Tracking API" },
+          href: {
+            en: "/tracking/docs",
+            ja: "/tracking/ja/v1.0/docs/readme",
           },
           showInJa: true,
         },
         {
-          text: { en: "HERE Positioning", ja: "HERE Positioning" },
+          text: { en: "Traffic Analytics", ja: "Traffic Analytics" },
           href: {
-            en: "/positioning",
-            ja: "/positioning/ja/v1.0/docs",
+            en: "/traffic-analytics/docs",
+            ja: "/traffic-analytics/docs",
           },
           showInJa: false,
         },
-        
-        // Erik-requested additional JP items
         {
-          text: { en: "HERE Geofencing API", ja: "HERE Geofencing API" },
+          text: { en: "Positioning", ja: "Positioning" },
+          href: { en: "/positioning/docs", ja: "/positioning/docs" },
+          showInJa: false,
+        },
+        {
+          text: { en: "Parking", ja: "Parking" },
+          href: { en: "/parking/docs", ja: "/parking/docs" },
+          showInJa: false,
+        },
+        {
+          text: { en: "Fuel Prices API", ja: "Fuel Prices API" },
+          href: { en: "/fuel-prices/docs", ja: "/fuel-prices/docs" },
+          showInJa: false,
+        },
+        {
+          text: { en: "HERE Data SDK", ja: "HERE Data SDK" },
+          href: { en: "/data-sdk/docs", ja: "/data-sdk/docs" },
+          showInJa: false,
+        },
+        {
+          text: { en: "Phonetic Training Data", ja: "Phonetic Training Data" },
           href: {
-            en: "/here-routing",
-            ja: "/routing/ja/v1.0/docs/intro-geofencing",
+            en: "/phonetic-training-data/docs",
+            ja: "/phonetic-training-data/docs",
           },
           showInJa: false,
-          showInEn: false,
         },
         {
-          text: { en: "HERE Matrix Routing API", ja: "HERE Matrix Routing API" },
+          text: { en: "Data API", ja: "Data API" },
+          href: { en: "/data-api/docs", ja: "/data-api/docs" },
+          showInJa: false,
+        },
+        {
+          text: {
+            en: "HERE-hosted what3words API",
+            ja: "HERE-hosted what3words API",
+          },
+          href: { en: "/what3words/docs", ja: "/what3words/docs" },
+          showInJa: false,
+        },
+      ],
+    },
+    {
+      label: { en: "Navigation", ja: "Navigation" },
+      sortByMostViewed: true,
+      items: [
+        {
+          text: { en: "EV Charge Points API", ja: "EV Charge Points API" },
           href: {
-            en: "/here-routing",
-            ja: "/routing/ja/v1.0/docs/intro-matrix-routing",
+            en: "/ev-products",
+            ja: "/ev-products",
           },
           showInJa: false,
-          showInEn: false,
         },
         {
-          text: { en: "HERE Tracking API", ja: "HERE Tracking API" },
+          text: { en: "Tour Planning API", ja: "Tour Planning API" },
           href: {
-            en: "/tracking-api",
-            ja: "/tracking/ja/v1.0/docs/",
-          },
-          showInJa: true,
-          showInEn: false,
-        },
-        {
-          text: { en: "HERE Waypoints Sequence", ja: "HERE Waypoints Sequence" },
-          href: {
-            en: "/here-routing",
-            ja: "/routing/ja/v1.0/docs/intro-waypoints-sequence",
-          },
-          showInJa: false,
-          showInEn: false,
-        },
-
-        {
-          text: { en: "HERE Tour Planning", ja: "HERE Tour Planning" },
-          href: {
-            en: "/here-tour-planning",
-            ja: "/here-tour-planning/ja/v1.0/docs",
+            en: "/tour-planning/docs",
+            ja: "/tour-planning/ja/v1.0/docs/introduction-tour-planning",
           },
           showInJa: true,
         },
@@ -1045,179 +1015,256 @@ function stampMarkdownScopes() {
           text: { en: "HERE WeGo Pro", ja: "HERE WeGo Pro" },
           href: {
             en: "/wego-pro",
-            ja: "/here-wego/ja/v1.0/docs/here-wego",
+            ja: "/wego-pro",
           },
           showInJa: false,
         },
         {
-          text: { en: "HERE Transit", ja: "HERE Transit" },
+          text: { en: "Routing APIs", ja: "Routing APIs" },
           href: {
-            en: "/here-transit",
-            ja: "/here-transit/ja/v1.0/docs/here-transit",
+            en: "/routing",
+            ja: "/routing/ja/docs/routing-v8-intro",
+          },
+          showInJa: true,
+        },
+        {
+          text: { en: "Traffic API", ja: "Traffic API" },
+          href: {
+            en: "/traffic-api/docs",
+            ja: "/traffic-api/ja/v1.0/docs/introduction-to-here-traffic-api-v7",
+          },
+          showInJa: true,
+        },
+        {
+          text: { en: "Real-Time Traffic", ja: "Real-Time Traffic" },
+          href: {
+            en: "/real-time-traffic/docs",
+            ja: "/real-time-traffic/docs",
           },
           showInJa: false,
         },
         {
-          text: { en: "Tracking API", ja: "Tracking API" },
+          text: { en: "Transit APIs", ja: "Transit APIs" },
+          href: { en: "/transit/docs", ja: "/transit/docs" },
+          showInJa: false,
+        },
+        {
+          text: { en: "Safety Cameras API", ja: "Safety Cameras API" },
+          href: { en: "/safety-cameras/docs", ja: "/safety-cameras/docs" },
+          showInJa: false,
+        },
+        {
+          text: { en: "Behavioral Maneuvers", ja: "Behavioral Maneuvers" },
           href: {
-            en: "/tracking-api",
-            ja: "/tracking-api/ja/v1.0/docs/readme",
+            en: "/behavioral-maneuvers/docs",
+            ja: "/behavioral-maneuvers/docs",
           },
           showInJa: false,
         },
         {
-          text: { en: "what3words", ja: "what3words" },
+          text: { en: "Last Meter Guidance", ja: "Last Meter Guidance" },
           href: {
-            en: "/what3words-diqg",
-            ja: "/what3words-diqg/ja/v1.0/docs/what3words",
-          },
-          showInJa: false,
-        },
-        {
-          text: { en: "Coverage", ja: "Coverage" },
-          href: {
-            en: "/coverage-kpky",
-            ja: "/coverage-kpky/ja/v1.0/docs/coverage",
+            en: "/last-meter-guidance/docs",
+            ja: "/last-meter-guidance/docs",
           },
           showInJa: false,
         },
       ],
     },
     {
-      label: { en: "Development enablers", ja: "開発支援" },
+      label: { en: "Development tools", ja: "開発ツール" },
+      sortByMostViewed: true,
       items: [
-        {
-          text: { en: "HERE Location Reasoning", ja: "HERE Location Reasoning" },
-          href: { en: "/location-reasoning", ja: "/location-reasoning" },
-          showInJa: false,
-        },
-        {
-          text: { en: "HERE SDK", ja: "HERE SDK" },
-          href: { en: "/here-sdk", ja: "/here-sdk/ja/v1.0/docs" },
-          showInJa: true,
-        },
         {
           text: {
             en: "Maps API for JavaScript",
             ja: "Maps API for JavaScript",
           },
           href: {
-            en: "/maps-api-for-js",
-            ja: "/maps-api-for-js/ja/v1.0/docs",
+            en: "/maps-api-for-js/docs",
+            ja: "/maps-api-for-js/ja/v1.0/docs/introduction-maps-api-for-javascript",
           },
           showInJa: true,
         },
         {
-          text: { en: "Anonymizer", ja: "Anonymizer" },
-          href: {
-            en: "/anonymizer",
-            ja: "/anonymizer/ja/v1.0/docs/anonymizer",
-          },
-          showInJa: false,
-        },
-        {
           text: { en: "HERE Style Editor", ja: "HERE Style Editor" },
-          href: {
-            en: "/here-style-editor",
-            ja: "/here-style-editor/ja/v1.0/docs/here-style-editor",
-          },
+          href: { en: "/style-editor/docs", ja: "/style-editor/docs" },
           showInJa: false,
         },
         {
           text: { en: "SceneXtract", ja: "SceneXtract" },
-          href: {
-            en: "/scenextract",
-            ja: "/scenextract/ja/v1.0/docs/scenextract",
-          },
+          href: { en: "/scenextract/docs", ja: "/scenextract/docs" },
           showInJa: false,
         },
-      ],
-    },
-    {
-      label: { en: "Platform tools", ja: "プラットフォーム管理" },
-      items: [
         {
           text: {
-            en: "Identity and access management",
-            ja: "アイデンティティとアクセス管理",
+            en: "Identity & Access Management",
+            ja: "ID およびアクセス管理",
           },
           href: {
-            en: "/identity-and-access-management",
+            en: "/identity-and-access-management/docs",
             ja: "/identity-and-access-management/ja/v1.0/docs/readme",
           },
           showInJa: true,
         },
         {
-          text: { en: "Cost management", ja: "コスト管理" },
+          text: { en: "HERE Workspace", ja: "HERE Workspace" },
+          href: { en: "/workspace/docs", ja: "/workspace/docs" },
+          showInJa: false,
+        },
+        {
+          text: { en: "Platform Status API", ja: "Platform Status API" },
+          href: { en: "/system-status/docs", ja: "/system-status/docs" },
+          showInJa: false,
+        },
+        {
+          text: { en: "Embedded Editor", ja: "Embedded Editor" },
+          href: { en: "/embedded-editor/docs", ja: "/embedded-editor/docs" },
+          showInJa: false,
+        },
+        {
+          text: { en: "Cost Management", ja: "コスト管理" },
           href: {
-            en: "/usage-api",
+            en: "/usage/docs",
             ja: "/usage/ja/v1.0/docs/cost-management-dev-guide-readme",
           },
           showInJa: true,
         },
         {
-          text: { en: "Data SDK", ja: "Data SDK" },
-          href: {
-            en: "/data-sdk",
-            ja: "/data-sdk/ja/v1.0/docs/data-sdk",
-          },
-          showInJa: false,
-        },
-        {
-          text: { en: "Workspace", ja: "Workspace" },
-          href: {
-            en: "/workspace-lvmk",
-            ja: "/workspace-lvmk/ja/v1.0/docs/workspace",
-          },
+          text: { en: "HERE Location Reasoning", ja: "HERE Location Reasoning" },
+          href: { en: "/location-reasoning", ja: "/location-reasoning" },
           showInJa: false,
         },
       ],
     },
     {
-      label: { en: "Policies", ja: "プラットフォーム ポリシー" },
+      label: { en: "Start here", ja: "はじめに" },
       items: [
         {
-          text: { en: "Policies", ja: "製品ライフサイクルポリシー" },
+          text: { en: "Set up your HERE account", ja: "HEREアカウントを設定する" },
+          href: { en: "/get-started/update/page/start-here", ja: "/get-started/update/page/start-here" },
+          showInJa: true,
+        },
+        {
+          text: { en: "Start with EV products", ja: "EV製品から始める" },
+          href: { en: "/get-started/update/page/find-ev-charging-stations-along-a-route", ja: "/get-started/update/page/find-ev-charging-stations-along-a-route" },
+          showInJa: true,
+        },
+        {
+          text: {
+            en: "Search for a place and show it on a map",
+            ja: "場所を検索して地図に表示する",
+          },
           href: {
-            en: "/policies",
+            en: "/get-started/update/page/search-for-a-place-and-show-it-on-a-map",
+            ja: "/get-started/update/page/search-for-a-place-and-show-it-on-a-map",
+          },
+          showInJa: true,
+        },
+        {
+          text: {
+            en: "Create a route between two locations",
+            ja: "2つの地点間のルートを作成する",
+          },
+          href: { en: "/get-started/update/page/calculate-a-route-between-two-locations", ja: "/get-started/update/page/calculate-a-route-between-two-locations" },
+          showInJa: true,
+        },
+        {
+          text: {
+            en: "Connect your AI agent with HERE documentation MCP",
+            ja: "AI エージェントをHEREドキュメントMCPに接続する",
+          },
+          href: {
+            en: "https://knowledge.here.com/csm_kb?id=public_kb_csm_details&number=KB0028413",
+            ja: "https://knowledge.here.com/csm_kb?id=public_kb_csm_details&number=KB0028413",
+          },
+          showInJa: true,
+        },
+      ],
+    },
+    {
+      label: { en: "What's new for developers", ja: "開発者向けの新機能" },
+      items: [
+        {
+          text: {
+            en: "Go to all releases on the developer blog",
+            ja: "開発者ブログのすべてのリリースを見る",
+          },
+          href: {
+            en: "https://www.here.com/learn/developer-blog?refinementList%5Bcategory%5D%5B0%5D=Release%20notes",
+            ja: "https://www.here.com/learn/developer-blog?refinementList%5Bcategory%5D%5B0%5D=Release%20notes",
+          },
+          showInJa: true,
+        },
+      ],
+    },
+    {
+      label: { en: "Policies", ja: "ポリシー" },
+      items: [
+        {
+          text: { en: "Limits and quotas", ja: "制限とクォータ" },
+          href: {
+            en: "/policies/docs/limits-and-quotas",
+            ja: "/coverage/ja/v1.0/docs/",
+          },
+          showInJa: true,
+        },
+        {
+          text: { en: "Service level agreement", ja: "サービスレベル契約" },
+          href: {
+            en: "/policies/docs/here-service-level-agreement",
+            ja: "/policies/ja/v1.0/docs/here-service-level-agreement",
+          },
+          showInJa: true,
+        },
+        {
+          text: { en: "Incident management", ja: "インシデント管理" },
+          href: {
+            en: "/policies/docs/incident-management-introduction",
+            ja: "/policies/docs/incident-management-introduction",
+          },
+          showInJa: true,
+        },
+        {
+          text: {
+            en: "Product lifecycle policy",
+            ja: "製品ライフサイクルポリシー",
+          },
+          href: {
+            en: "/policies/docs/product-lifecycle-policy",
             ja: "/policies/ja/v1.0/docs/product-lifecycle-policy",
+          },
+          showInJa: true,
+        },
+        {
+          text: { en: "Essential data processing", ja: "必要不可欠なデータ処理" },
+          href: {
+            en: "/policies/docs/location-services-essential-data-processing",
+            ja: "/policies/docs/location-services-essential-data-processing",
           },
           showInJa: true,
         },
         {
           text: {
             en: "Local maps regulatory approval",
-            ja: "サービスレベル契約",
+            ja: "ローカルマップに関する規制承認",
           },
           href: {
             en: "/local-maps-regulatory-approval",
-            ja: "/policies/ja/v1.0/docs/here-service-level-agreement",
+            ja: "/local-maps-regulatory-approval/docs/introduction-local-maps",
           },
           showInJa: true,
-        },
-        {
-          text: { en: "System Status API", ja: "System Status API" },
-          href: {
-            en: "/system-status-api",
-            ja: "/system-status-api/ja/v1.0/docs/system-status-api",
-          },
-          showInJa: false,
         },
       ],
     },
   ];
 
-  // ── Trigger label (shows current project name) ───────────────────────────
+  // ── Trigger label ──────────────────────────────────────────────────────
+  // Static label everywhere — per Figma, the mega-menu trigger reads
+  // "Explore" site-wide (previously showed the current project's name,
+  // read from the og:site_name meta tag; that lookup is no longer needed).
 
-  function getProjectNameFromMeta(doc) {
-    try {
-      var m = doc.querySelector('meta[property="og:site_name"]');
-      if (!m) return "";
-      return (m.getAttribute("content") || "").replace(/\s+/g, " ").trim();
-    } catch (e) {
-      return "";
-    }
-  }
+  var TRIGGER_LABEL = { en: "Explore", ja: "コンテンツを探す" };
 
   function setTriggerLabel(text) {
     if (!_btn) return;
@@ -1228,11 +1275,13 @@ function stampMarkdownScopes() {
   }
 
   function updateTriggerFromMeta(doc) {
-    var name = getProjectNameFromMeta(doc);
-    if (name) setTriggerLabel(name);
+    setTriggerLabel(resolveLocalizedValue(TRIGGER_LABEL, getCurrentLocale()));
   }
 
   // Watch for ReadMe SPA meta updates to keep the trigger label in sync.
+  // (Kept for locale changes on SPA nav — label text itself is now static,
+  // not derived from project meta, but the observer still re-applies it if
+  // ReadMe's header re-renders and wipes our text.)
   function startMetaObserver(doc) {
     if (_metaObsStarted) return;
     _metaObsStarted = true;
@@ -1241,15 +1290,10 @@ function stampMarkdownScopes() {
       var head = doc.head || doc.documentElement;
       if (!head) return;
 
-      var last = getProjectNameFromMeta(doc);
-      if (last) setTriggerLabel(last);
+      setTriggerLabel(resolveLocalizedValue(TRIGGER_LABEL, getCurrentLocale()));
 
       new MutationObserver(function () {
-        var next = getProjectNameFromMeta(doc);
-        if (next && next !== last) {
-          last = next;
-          setTriggerLabel(next);
-        }
+        setTriggerLabel(resolveLocalizedValue(TRIGGER_LABEL, getCurrentLocale()));
       }).observe(head, {
         childList: true,
         subtree: true,
@@ -1282,7 +1326,7 @@ function stampMarkdownScopes() {
       "[data-color-mode='dark'] button.here-mm-trigger .here-mm-chevron { border-right-color:#e0edf0 !important; border-bottom-color:#e0edf0 !important; }",
       "@media (prefers-color-scheme:dark) { [data-color-mode='system'] button.here-mm-trigger .here-mm-chevron { border-right-color:#e0edf0 !important; border-bottom-color:#e0edf0 !important; } }",
       "button.here-mm-trigger.here-mm-open .here-mm-chevron { transform:rotate(-135deg) !important; top:2px !important; }",
-      "div#here-mm-panel { display:none !important; position:fixed !important; min-width:0 !important; max-width:90vw !important; overflow-x:auto !important; background:#ffffff !important; border-width:0 1px 1px 1px !important; border-style:solid !important; border-color:rgba(0,129,177,0.25) !important; border-radius:0 0 4px 4px !important; padding:8px 16px 16px !important; z-index:99999 !important; box-shadow:0 4px 12px rgba(0,0,0,0.08) !important; }",
+      "div#here-mm-panel { display:none !important; position:fixed !important; min-width:0 !important; max-width:95vw !important; max-height:80vh !important; overflow-x:auto !important; overflow-y:auto !important; background:#ffffff !important; border-width:0 1px 1px 1px !important; border-style:solid !important; border-color:rgba(0,129,177,0.25) !important; border-radius:0 0 4px 4px !important; padding:8px 16px 16px !important; z-index:99999 !important; box-shadow:0 4px 12px rgba(0,0,0,0.08) !important; }",
       "[data-color-mode='dark'] div#here-mm-panel { background:#1a2b30 !important; border-color:rgba(0,129,177,0.35) !important; box-shadow:0 4px 12px rgba(0,0,0,0.32) !important; }",
       "@media (prefers-color-scheme:dark) { [data-color-mode='system'] div#here-mm-panel { background:#1a2b30 !important; border-color:rgba(0,129,177,0.35) !important; box-shadow:0 4px 12px rgba(0,0,0,0.32) !important; } }",
       "div#here-mm-panel.here-mm-open { display:flex !important; }",
@@ -1328,7 +1372,9 @@ function stampMarkdownScopes() {
     btn.setAttribute("aria-expanded", "false");
     btn.setAttribute("type", "button");
     btn.innerHTML =
-      '<span class="here-mm-label">Introduction to Mapping Concepts</span><span class="here-mm-chevron" aria-hidden="true"></span>';
+      '<span class="here-mm-label">' +
+      resolveLocalizedValue(TRIGGER_LABEL, locale) +
+      '</span><span class="here-mm-chevron" aria-hidden="true"></span>';
     wrap.appendChild(btn);
 
     var panel = doc.createElement("div");
@@ -1388,17 +1434,26 @@ function stampMarkdownScopes() {
     );
     var r = (nav || btn).getBoundingClientRect();
     var vpW = window.innerWidth;
-    var maxW = Math.min(panel.scrollWidth || 900, vpW * 0.9);
+    var vpH = window.innerHeight;
+    var maxW = Math.min(panel.scrollWidth || 900, vpW * 0.95);
     var left = Math.min(
       btn.getBoundingClientRect().left,
       vpW - maxW - vpW * 0.05
     );
     left = Math.max(left, vpW * 0.05);
 
+    // Height adapts to however much vertical space is actually left below
+    // the trigger, so adding more columns/items later (or opening on a
+    // short viewport) never causes the panel to run off-screen — it will
+    // scroll internally (overflow-y: auto, set in injectStyles) instead.
+    var availableH = vpH - r.bottom - vpH * 0.05;
+    var maxH = Math.max(Math.min(availableH, vpH * 0.8), 200);
+
     panel.style.top = r.bottom + "px";
     panel.style.left = Math.round(left) + "px";
     panel.style.right = "auto";
     panel.style.maxWidth = Math.round(maxW) + "px";
+    panel.style.maxHeight = Math.round(maxH) + "px";
   }
 
   // ── Open / close ─────────────────────────────────────────────────────────
@@ -1572,8 +1627,79 @@ function stampMarkdownScopes() {
   window.__here_nav_bus_v1.onNav(function () {
     tryInject();
   });
+
+  document.addEventListener("here:langchange", function () {
+    closeMenu();
+    tryInject();
+  });
 })();
 
+// 3b. HEADER "DOCUMENTATION" WORDMARK — removed: the injected wordmark duplicated the "Documentation" already shown in the HERE logo image; the native project picker is hidden separately in CSS.
+
+// 3c. HEADER LOGO (JA) — swaps the "Documentation" logo image for a "ドキュメント" variant when the page is Japanese.
+(function () {
+  var TAG = "__here_header_logo_ja_v1";
+  if (window[TAG]) return;
+  window[TAG] = true;
+
+  var ASSET_BASE = "https://here-dni.github.io/ReadMe-Frontend-customization/assets/images/";
+  var JA_LIGHT = ASSET_BASE + "header-logo-ja-light.svg";
+  var JA_DARK = ASSET_BASE + "header-logo-ja-dark.svg";
+  var EN_ATTR = "data-here-logo-en";
+
+  function currentLang() {
+    // GLP test page toggles language in place, so its override wins over the URL.
+    var glp = document.querySelector(".here-glp[data-here-lang-override]");
+    if (glp) return glp.getAttribute("data-here-lang-override") === "ja" ? "ja" : "en";
+    return /\/ja(\/|$|\?)/.test(window.location.pathname || "") ? "ja" : "en";
+  }
+
+  function apply() {
+    var ja = currentLang() === "ja";
+    document.querySelectorAll('img[class*="Header-logo-img"]').forEach(function (img) {
+      var src = img.getAttribute("src") || "";
+      // Any src that is not our JA asset is ReadMe's own logo; remember it so EN can be restored.
+      if (src && src !== JA_LIGHT && src !== JA_DARK) img.setAttribute(EN_ATTR, src);
+      var en = img.getAttribute(EN_ATTR);
+      if (!en) return;
+      var dark = /Header-logo-img_dark/.test(img.className) || /dark/i.test(en);
+      var target = ja ? (dark ? JA_DARK : JA_LIGHT) : en;
+      if (src !== target) img.setAttribute("src", target);
+      var alt = ja ? "HERE Technologiesのドキュメント| HEREドキュメント" : "HERE Technologies Documentation | HERE Docs";
+      if (img.getAttribute("alt") !== alt) img.setAttribute("alt", alt);
+    });
+  }
+
+  var scheduled = false;
+  function schedule() {
+    if (scheduled) return;
+    scheduled = true;
+    requestAnimationFrame(function () {
+      scheduled = false;
+      apply();
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", apply);
+  } else {
+    apply();
+  }
+
+  try {
+    new MutationObserver(schedule).observe(document.body || document.documentElement, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ["src"],
+    });
+  } catch (e) {}
+
+  if (window.__here_nav_bus_v1 && window.__here_nav_bus_v1.onNav) {
+    window.__here_nav_bus_v1.onNav(schedule);
+  }
+  document.addEventListener("here:langchange", apply);
+})();
 
 // ─────────────────────────────────────────────────────────────────────────────
 // 4. IMAGE ALT → CAPTION BAR v2
@@ -1840,7 +1966,7 @@ function stampMarkdownScopes() {
     "</svg>";
 
   var LABEL_EN = "Select language";
-  var LABEL_JA = "言語を選択";
+  var LABEL_JA = "言語を選択する";
 
   function getPath() {
     return window.location.pathname || "";
@@ -2234,8 +2360,34 @@ function stampMarkdownScopes() {
     '<path d="M14 9H13V7H14C14.2652 7 14.5196 6.89464 14.7071 6.70711C14.8946 6.51957 15 6.26522 15 6C15 5.73478 14.8946 5.48043 14.7071 5.29289C14.5196 5.10536 14.2652 5 14 5H13V3H11V2C11 1.73478 10.8946 1.48043 10.7071 1.29289C10.5196 1.10536 10.2652 1 10 1C9.73478 1 9.48043 1.10536 9.29289 1.29289C9.10536 1.48043 9 1.73478 9 2V3H7V2C7 1.73478 6.89464 1.48043 6.70711 1.29289C6.51957 1.10536 6.26522 1 6 1C5.73478 1 5.48043 1.10536 5.29289 1.29289C5.10536 1.48043 5 1.73478 5 2V3H3V5H2C1.73478 5 1.48043 5.10536 1.29289 5.29289C1.10536 5.48043 1 5.73478 1 6C1 6.26522 1.10536 6.51957 1.29289 6.70711C1.48043 6.89464 1.73478 7 2 7H3V9H2C1.73478 9 1.48043 9.10536 1.29289 9.29289C1.10536 9.48043 1 9.73478 1 10C1 10.2652 1.10536 10.5196 1.29289 10.7071C1.48043 10.8946 1.73478 11 2 11H3V13H5V14C5 14.2652 5.10536 14.5196 5.29289 14.7071C5.48043 14.8946 5.73478 15 6 15C6.26522 15 6.51957 14.8946 6.70711 14.7071C6.89464 14.5196 7 14.2652 7 14V13H9V14C9 14.2652 9.10536 14.5196 9.29289 14.7071C9.48043 14.8946 10.2652 15 10 15C10.2652 15 10.5196 14.8946 10.7071 14.7071C10.8946 14.5196 11 14.2652 11 14V13H13V11H14C14.2652 11 14.5196 10.8946 14.7071 10.7071C14.8946 10.5196 15 10.2652 15 10C15 9.73478 14.8946 9.48043 14.7071 9.29289C14.5196 9.10536 14.2652 9 14 9ZM11 11H5V5H11V11ZM9 9H7V7H9V9Z" fill="#1EF3E4"/>' +
     "</svg>";
 
+  var LABELS = { en: "Ask AI", ja: "AIに聞く" };
+
+  function currentLang() {
+    // GLP test page toggles language in place, so its override wins over the URL.
+    var glp = document.querySelector(".here-glp[data-here-lang-override]");
+    if (glp) return glp.getAttribute("data-here-lang-override") === "ja" ? "ja" : "en";
+    return /\/ja(\/|$|\?)/.test(window.location.pathname || "") ? "ja" : "en";
+  }
+
+  function labelNode(button) {
+    var walker = document.createTreeWalker(button, NodeFilter.SHOW_TEXT);
+    for (var n = walker.nextNode(); n; n = walker.nextNode()) {
+      var text = n.nodeValue.trim();
+      if (text.toLowerCase() === LABELS.en.toLowerCase() || text === LABELS.ja) return n;
+    }
+    return null;
+  }
+
+  function syncLabel(button) {
+    var node = labelNode(button);
+    if (!node) return;
+    var label = LABELS[currentLang()] || LABELS.en;
+    if (node.nodeValue.trim() !== label) node.nodeValue = label;
+  }
+
   function injectIcon() {
     document.querySelectorAll(".rm-AskAi-button").forEach(function (button) {
+      syncLabel(button);
       if (button.querySelector(".custom-ask-ai-icon")) return;
 
       var oldSvg = button.querySelector("svg");
@@ -2249,6 +2401,8 @@ function stampMarkdownScopes() {
     childList: true,
     subtree: true,
   });
+
+  document.addEventListener("here:langchange", injectIcon);
 
   injectIcon();
 })();
@@ -2312,7 +2466,7 @@ function stampMarkdownScopes() {
 
   function stampRoots() {
     var lang = detectLocale();
-    qsa(".rm-AskAi-empty, .rm-AskAi-empty").forEach(
+    qsa(".rm-AskAi-empty, .EmptyChatOptions2sW9u7BPOSdJ").forEach(
       function (root) {
         root.setAttribute(ROOT_ATTR, "1");
         root.setAttribute("data-lang", lang);
@@ -2332,11 +2486,11 @@ function stampMarkdownScopes() {
         font-family: ${T.font} !important;
       }
 
+      [${ROOT_ATTR}] .ChatInput1gosVX-YB6Kq,
       [${ROOT_ATTR}] .rm-AskAi-input,
-      [${ROOT_ATTR}] .rm-AskAi-input,
-      [${ROOT_ATTR}] [class*="EmptyChatOptions-inputWrapper"],
-      [${ROOT_ATTR}] [class*="ChatInput-container"],
-      [${ROOT_ATTR}] [class*="ChatInput-container_empty"] {
+      [${ROOT_ATTR}] .EmptyChatOptions-inputWrapper1QdyF__AmKN8,
+      [${ROOT_ATTR}] .ChatInput-container3MZOOAd9XbeT,
+      [${ROOT_ATTR}] .ChatInput-container_empty2m20fqYvipb2 {
         background: transparent !important;
         border: none !important;
         border-radius: 0 !important;
@@ -2345,7 +2499,7 @@ function stampMarkdownScopes() {
         padding: 0 !important;
       }
 
-      [${ROOT_ATTR}] [class*="EmptyChatOptions-container"] {
+      [${ROOT_ATTR}] .EmptyChatOptions-container1GBN5AsaTkak {
         display: flex !important;
         flex-direction: column !important;
         align-items: center !important;
@@ -2376,7 +2530,7 @@ function stampMarkdownScopes() {
         flex-shrink: 0 !important;
       }
 
-      [${ROOT_ATTR}] [class*="EmptyChatOptions-logo"] {
+      [${ROOT_ATTR}] .EmptyChatOptions-logo5bYNILYohem_ {
         display: flex !important;
         align-items: center !important;
         justify-content: center !important;
@@ -2393,18 +2547,18 @@ function stampMarkdownScopes() {
         overflow: hidden !important;
       }
 
-      [${ROOT_ATTR}] [class*="EmptyChatOptions-logo"] > *:not(.here-askai-chip-icon) {
+      [${ROOT_ATTR}] .EmptyChatOptions-logo5bYNILYohem_ > *:not(.here-askai-chip-icon) {
         display: none !important;
       }
 
-      [${ROOT_ATTR}] [class*="EmptyChatOptions-logo"] .here-askai-chip-icon {
+      [${ROOT_ATTR}] .EmptyChatOptions-logo5bYNILYohem_ .here-askai-chip-icon {
         width: 16px !important;
         height: 16px !important;
         display: block !important;
         flex-shrink: 0 !important;
       }
 
-      [${ROOT_ATTR}] [class*="EmptyChatOptions-header"] {
+      [${ROOT_ATTR}] .EmptyChatOptions-header2zyKlLHvmD9r {
         display: flex !important;
         flex-direction: column !important;
         align-items: center !important;
@@ -2414,14 +2568,14 @@ function stampMarkdownScopes() {
         border: none !important;
       }
 
-      [${ROOT_ATTR}] [class*="EmptyChatOptions-title"] {
+      [${ROOT_ATTR}] .EmptyChatOptions-titleL8D4DWQvtl5H {
         font-size: 0 !important;
         margin: 0 0 8px 0 !important;
         border: none !important;
         background: transparent !important;
       }
 
-      [${ROOT_ATTR}] [class*="EmptyChatOptions-title"]::before {
+      [${ROOT_ATTR}] .EmptyChatOptions-titleL8D4DWQvtl5H::before {
         content: 'Get answers with AI' !important;
         font-size: 24px !important;
         font-weight: 700 !important;
@@ -2432,11 +2586,11 @@ function stampMarkdownScopes() {
         text-align: center !important;
       }
 
-      [${ROOT_ATTR}][data-lang="ja"] [class*="EmptyChatOptions-title"]::before {
+      [${ROOT_ATTR}][data-lang="ja"] .EmptyChatOptions-titleL8D4DWQvtl5H::before {
         content: 'AIで答えを得る' !important;
       }
 
-      [${ROOT_ATTR}] [class*="EmptyChatOptions-subtitle"] {
+      [${ROOT_ATTR}] .EmptyChatOptions-subtitle280IfSzee1D7 {
         font-size: 0 !important;
         margin: 0 0 20px 0 !important;
         max-width: 348px !important;
@@ -2444,7 +2598,7 @@ function stampMarkdownScopes() {
         background: transparent !important;
       }
 
-      [${ROOT_ATTR}] [class*="EmptyChatOptions-subtitle"]::before {
+      [${ROOT_ATTR}] .EmptyChatOptions-subtitle280IfSzee1D7::before {
         content: 'Use AI to guide your solutions and explore HERE APIs, SDKs and documentation.' !important;
         font-size: 16px !important;
         line-height: 24px !important;
@@ -2455,20 +2609,20 @@ function stampMarkdownScopes() {
         text-align: center !important;
       }
 
-      [${ROOT_ATTR}][data-lang="ja"] [class*="EmptyChatOptions-subtitle"]::before {
-        content: 'AIを使ってHERE API、SDK、ドキュメントのソリューションを見つけましょう。' !important;
+      [${ROOT_ATTR}][data-lang="ja"] .EmptyChatOptions-subtitle280IfSzee1D7::before {
+        content: 'AIを活用して、HEREのAPI、SDK、ドキュメントを探索しながらソリューションを構築しましょう。' !important;
       }
 
-      [${ROOT_ATTR}] [class*="EmptyChatOptions-inputWrapper"] {
+      [${ROOT_ATTR}] .EmptyChatOptions-inputWrapper1QdyF__AmKN8 {
         width: 100% !important;
         max-width: 416px !important;
       }
 
-      [${ROOT_ATTR}] .rm-AskAi-input {
+      [${ROOT_ATTR}] .ChatInput1gosVX-YB6Kq {
         width: 100% !important;
       }
 
-      [${ROOT_ATTR}] [class*="ChatInput-form"] {
+      [${ROOT_ATTR}] .ChatInput-formNLLC1VXSTzia {
         display: flex !important;
         flex-direction: row !important;
         align-items: flex-start !important;
@@ -2479,7 +2633,7 @@ function stampMarkdownScopes() {
         padding: 0 !important;
       }
 
-      [${ROOT_ATTR}] [class*="ChatInput-container"] {
+      [${ROOT_ATTR}] .ChatInput-container3MZOOAd9XbeT {
         display: flex !important;
         flex-direction: column !important;
         align-items: flex-start !important;
@@ -2488,7 +2642,7 @@ function stampMarkdownScopes() {
         min-width: 0 !important;
       }
 
-      [${ROOT_ATTR}] [class*="ChatInput-textarea"] {
+      [${ROOT_ATTR}] .ChatInput-textarea1adL3GkCQoYR {
         font-family: ${T.font} !important;
         font-size: 14px !important;
         line-height: 20px !important;
@@ -2508,21 +2662,21 @@ function stampMarkdownScopes() {
         box-shadow: none !important;
       }
 
-      [${ROOT_ATTR}] [class*="ChatInput-textarea"]:focus {
+      [${ROOT_ATTR}] .ChatInput-textarea1adL3GkCQoYR:focus {
         border-color: ${T.darkTeal} !important;
         box-shadow: 0 0 0 2px rgba(9,39,50,0.1) !important;
       }
 
-      [${ROOT_ATTR}] [class*="ChatInput-textarea"]::placeholder {
+      [${ROOT_ATTR}] .ChatInput-textarea1adL3GkCQoYR::placeholder {
         color: ${T.borderTeal} !important;
         opacity: 0.75 !important;
       }
 
-      [${ROOT_ATTR}] [class*="ChatInput-textarea"]::-webkit-resizer {
+      [${ROOT_ATTR}] .ChatInput-textarea1adL3GkCQoYR::-webkit-resizer {
         display: none !important;
       }
 
-      [${ROOT_ATTR}] [class*="ChatInput-container"]::after {
+      [${ROOT_ATTR}] .ChatInput-container3MZOOAd9XbeT::after {
         content: 'Answers are AI generated and may not be complete. Be sure to check for accuracy.' !important;
         display: block !important;
         font-family: ${T.font} !important;
@@ -2533,20 +2687,14 @@ function stampMarkdownScopes() {
         width: 100% !important;
       }
 
-      [${ROOT_ATTR}][data-lang="ja"] [class*="ChatInput-container"]::after {
-        content: '回答はAIによって生成されたものであり、完全でない場合があります。正確性をご確認ください。' !important;
+      [${ROOT_ATTR}][data-lang="ja"] .ChatInput-container3MZOOAd9XbeT::after {
+        content: '回答は AI によって生成されています。内容が不完全な場合があります。正確性を必ず確認してください。' !important;
       }
 
-      /* Ask AI V2 renders ReadMe's default disclaimer right under the
-         input; HERE's own disclaimer (above) replaces it here. */
-      [${ROOT_ATTR}] [class*="EmptyChatOptions-disclaimer"] {
-        display: none !important;
-      }
-
-      [${ROOT_ATTR}] [class*="ChatInput-button"],
-      [${ROOT_ATTR}] [class*="ChatInput-button"].Button,
-      [${ROOT_ATTR}] [class*="ChatInput-button"].Button_secondary,
-      [${ROOT_ATTR}] [class*="ChatInput-button"].Button_secondary_outline {
+      [${ROOT_ATTR}] .ChatInput-button2URvzH34ra-j,
+      [${ROOT_ATTR}] .ChatInput-button2URvzH34ra-j.Button,
+      [${ROOT_ATTR}] .ChatInput-button2URvzH34ra-j.Button_secondary,
+      [${ROOT_ATTR}] .ChatInput-button2URvzH34ra-j.Button_secondary_outline {
         display: flex !important;
         align-items: center !important;
         justify-content: center !important;
@@ -2567,21 +2715,21 @@ function stampMarkdownScopes() {
         transition: background 0.18s ease !important;
       }
 
-      [${ROOT_ATTR}] [class*="ChatInput-button"]:hover:not(:disabled) {
+      [${ROOT_ATTR}] .ChatInput-button2URvzH34ra-j:hover:not(:disabled) {
         background: ${T.borderTeal} !important;
       }
 
-      [${ROOT_ATTR}] [class*="ChatInput-button"]:disabled {
+      [${ROOT_ATTR}] .ChatInput-button2URvzH34ra-j:disabled {
         opacity: 0.55 !important;
         cursor: default !important;
       }
 
-      [${ROOT_ATTR}] [class*="ChatInput-button"] .IconWrapper,
-      [${ROOT_ATTR}] [class*="ChatInput-button"] svg:not(.here-askai-send-icon) {
+      [${ROOT_ATTR}] .ChatInput-button2URvzH34ra-j .IconWrapper,
+      [${ROOT_ATTR}] .ChatInput-button2URvzH34ra-j svg:not(.here-askai-send-icon) {
         display: none !important;
       }
 
-      [${ROOT_ATTR}] [class*="ChatInput-button"] .here-askai-send-icon {
+      [${ROOT_ATTR}] .ChatInput-button2URvzH34ra-j .here-askai-send-icon {
         display: block !important;
         width: 16px !important;
         height: 16px !important;
@@ -2589,112 +2737,112 @@ function stampMarkdownScopes() {
 
       /* Dark mode */
       [data-color-mode="dark"] [${ROOT_ATTR}] .here-askai-chip-circle,
-      [data-color-mode="dark"] [${ROOT_ATTR}] [class*="EmptyChatOptions-logo"] {
+      [data-color-mode="dark"] [${ROOT_ATTR}] .EmptyChatOptions-logo5bYNILYohem_ {
         background: #ffffff !important;
         border-color: rgba(255,255,255,0.18) !important;
       }
 
       [data-color-mode="dark"] [${ROOT_ATTR}] .here-askai-chip-circle .here-askai-chip-icon path,
-      [data-color-mode="dark"] [${ROOT_ATTR}] [class*="EmptyChatOptions-logo"] .here-askai-chip-icon path {
+      [data-color-mode="dark"] [${ROOT_ATTR}] .EmptyChatOptions-logo5bYNILYohem_ .here-askai-chip-icon path {
         fill: #092732 !important;
       }
 
-      [data-color-mode="dark"] [${ROOT_ATTR}] [class*="EmptyChatOptions-title"]::before {
+      [data-color-mode="dark"] [${ROOT_ATTR}] .EmptyChatOptions-titleL8D4DWQvtl5H::before {
         color: rgba(232,237,240,0.92) !important;
       }
 
-      [data-color-mode="dark"] [${ROOT_ATTR}] [class*="EmptyChatOptions-subtitle"]::before {
+      [data-color-mode="dark"] [${ROOT_ATTR}] .EmptyChatOptions-subtitle280IfSzee1D7::before {
         color: rgba(232,237,240,0.72) !important;
       }
 
-      [data-color-mode="dark"] [${ROOT_ATTR}] [class*="ChatInput-textarea"] {
+      [data-color-mode="dark"] [${ROOT_ATTR}] .ChatInput-textarea1adL3GkCQoYR {
         color: rgba(232,237,240,0.92) !important;
         background: rgba(255,255,255,0.06) !important;
         border-color: rgba(255,255,255,0.18) !important;
       }
 
-      [data-color-mode="dark"] [${ROOT_ATTR}] [class*="ChatInput-textarea"]::placeholder {
+      [data-color-mode="dark"] [${ROOT_ATTR}] .ChatInput-textarea1adL3GkCQoYR::placeholder {
         color: rgba(232,237,240,0.55) !important;
         opacity: 1 !important;
       }
 
-      [data-color-mode="dark"] [${ROOT_ATTR}] [class*="ChatInput-textarea"]:focus {
+      [data-color-mode="dark"] [${ROOT_ATTR}] .ChatInput-textarea1adL3GkCQoYR:focus {
         border-color: rgba(72,218,208,0.9) !important;
         box-shadow: 0 0 0 2px rgba(72,218,208,0.14) !important;
       }
 
-      [data-color-mode="dark"] [${ROOT_ATTR}] [class*="ChatInput-container"]::after {
+      [data-color-mode="dark"] [${ROOT_ATTR}] .ChatInput-container3MZOOAd9XbeT::after {
         color: rgba(232,237,240,0.58) !important;
       }
 
-      [data-color-mode="dark"] [${ROOT_ATTR}] [class*="ChatInput-button"],
-      [data-color-mode="dark"] [${ROOT_ATTR}] [class*="ChatInput-button"].Button,
-      [data-color-mode="dark"] [${ROOT_ATTR}] [class*="ChatInput-button"].Button_secondary,
-      [data-color-mode="dark"] [${ROOT_ATTR}] [class*="ChatInput-button"].Button_secondary_outline {
+      [data-color-mode="dark"] [${ROOT_ATTR}] .ChatInput-button2URvzH34ra-j,
+      [data-color-mode="dark"] [${ROOT_ATTR}] .ChatInput-button2URvzH34ra-j.Button,
+      [data-color-mode="dark"] [${ROOT_ATTR}] .ChatInput-button2URvzH34ra-j.Button_secondary,
+      [data-color-mode="dark"] [${ROOT_ATTR}] .ChatInput-button2URvzH34ra-j.Button_secondary_outline {
         background: #10323b !important;
       }
 
-      [data-color-mode="dark"] [${ROOT_ATTR}] [class*="ChatInput-button"]:hover:not(:disabled) {
+      [data-color-mode="dark"] [${ROOT_ATTR}] .ChatInput-button2URvzH34ra-j:hover:not(:disabled) {
         background: #17414b !important;
       }
 
-      [data-color-mode="dark"] [${ROOT_ATTR}] [class*="ChatInput-button"]:disabled {
+      [data-color-mode="dark"] [${ROOT_ATTR}] .ChatInput-button2URvzH34ra-j:disabled {
         opacity: 0.45 !important;
       }
 
       /* System / auto dark mode */
       @media (prefers-color-scheme: dark) {
         [data-color-mode="system"] [${ROOT_ATTR}] .here-askai-chip-circle,
-        [data-color-mode="system"] [${ROOT_ATTR}] [class*="EmptyChatOptions-logo"] {
+        [data-color-mode="system"] [${ROOT_ATTR}] .EmptyChatOptions-logo5bYNILYohem_ {
           background: #ffffff !important;
           border-color: rgba(255,255,255,0.18) !important;
         }
 
         [data-color-mode="system"] [${ROOT_ATTR}] .here-askai-chip-circle .here-askai-chip-icon path,
-        [data-color-mode="system"] [${ROOT_ATTR}] [class*="EmptyChatOptions-logo"] .here-askai-chip-icon path {
+        [data-color-mode="system"] [${ROOT_ATTR}] .EmptyChatOptions-logo5bYNILYohem_ .here-askai-chip-icon path {
           fill: #092732 !important;
         }
 
-        [data-color-mode="system"] [${ROOT_ATTR}] [class*="EmptyChatOptions-title"]::before {
+        [data-color-mode="system"] [${ROOT_ATTR}] .EmptyChatOptions-titleL8D4DWQvtl5H::before {
           color: rgba(232,237,240,0.92) !important;
         }
 
-        [data-color-mode="system"] [${ROOT_ATTR}] [class*="EmptyChatOptions-subtitle"]::before {
+        [data-color-mode="system"] [${ROOT_ATTR}] .EmptyChatOptions-subtitle280IfSzee1D7::before {
           color: rgba(232,237,240,0.72) !important;
         }
 
-        [data-color-mode="system"] [${ROOT_ATTR}] [class*="ChatInput-textarea"] {
+        [data-color-mode="system"] [${ROOT_ATTR}] .ChatInput-textarea1adL3GkCQoYR {
           color: rgba(232,237,240,0.92) !important;
           background: rgba(255,255,255,0.06) !important;
           border-color: rgba(255,255,255,0.18) !important;
         }
 
-        [data-color-mode="system"] [${ROOT_ATTR}] [class*="ChatInput-textarea"]::placeholder {
+        [data-color-mode="system"] [${ROOT_ATTR}] .ChatInput-textarea1adL3GkCQoYR::placeholder {
           color: rgba(232,237,240,0.55) !important;
           opacity: 1 !important;
         }
 
-        [data-color-mode="system"] [${ROOT_ATTR}] [class*="ChatInput-textarea"]:focus {
+        [data-color-mode="system"] [${ROOT_ATTR}] .ChatInput-textarea1adL3GkCQoYR:focus {
           border-color: rgba(72,218,208,0.9) !important;
           box-shadow: 0 0 0 2px rgba(72,218,208,0.14) !important;
         }
 
-        [data-color-mode="system"] [${ROOT_ATTR}] [class*="ChatInput-container"]::after {
+        [data-color-mode="system"] [${ROOT_ATTR}] .ChatInput-container3MZOOAd9XbeT::after {
           color: rgba(232,237,240,0.58) !important;
         }
 
-        [data-color-mode="system"] [${ROOT_ATTR}] [class*="ChatInput-button"],
-        [data-color-mode="system"] [${ROOT_ATTR}] [class*="ChatInput-button"].Button,
-        [data-color-mode="system"] [${ROOT_ATTR}] [class*="ChatInput-button"].Button_secondary,
-        [data-color-mode="system"] [${ROOT_ATTR}] [class*="ChatInput-button"].Button_secondary_outline {
+        [data-color-mode="system"] [${ROOT_ATTR}] .ChatInput-button2URvzH34ra-j,
+        [data-color-mode="system"] [${ROOT_ATTR}] .ChatInput-button2URvzH34ra-j.Button,
+        [data-color-mode="system"] [${ROOT_ATTR}] .ChatInput-button2URvzH34ra-j.Button_secondary,
+        [data-color-mode="system"] [${ROOT_ATTR}] .ChatInput-button2URvzH34ra-j.Button_secondary_outline {
           background: #10323b !important;
         }
 
-        [data-color-mode="system"] [${ROOT_ATTR}] [class*="ChatInput-button"]:hover:not(:disabled) {
+        [data-color-mode="system"] [${ROOT_ATTR}] .ChatInput-button2URvzH34ra-j:hover:not(:disabled) {
           background: #17414b !important;
         }
 
-        [data-color-mode="system"] [${ROOT_ATTR}] [class*="ChatInput-button"]:disabled {
+        [data-color-mode="system"] [${ROOT_ATTR}] .ChatInput-button2URvzH34ra-j:disabled {
           opacity: 0.45 !important;
         }
       }
@@ -2707,10 +2855,10 @@ function stampMarkdownScopes() {
   }
 
   function moveSendButton(root) {
-    qsa("[class*='ChatInput-form']", root).forEach(function (form) {
+    qsa(".ChatInput-formNLLC1VXSTzia", root).forEach(function (form) {
       if (form.getAttribute(DONE_ATTR) === "1") return;
 
-      var btn = form.querySelector("[class*='ChatInput-button']");
+      var btn = form.querySelector(".ChatInput-button2URvzH34ra-j");
       if (btn && btn.parentElement !== form) {
         form.appendChild(btn);
       }
@@ -2721,7 +2869,7 @@ function stampMarkdownScopes() {
 
   function replaceLogo(root) {
     qsa(
-      "[class*='EmptyChatOptions-logo']:not([" + REPLACED_ATTR + "])",
+      ".EmptyChatOptions-logo5bYNILYohem_:not([" + REPLACED_ATTR + "])",
       root,
     ).forEach(function (logo) {
       if (!closestAskAiRoot(logo)) return;
@@ -2736,7 +2884,7 @@ function stampMarkdownScopes() {
   }
 
   function injectSendIcon(root) {
-    qsa("[class*='ChatInput-button']", root).forEach(function (btn) {
+    qsa(".ChatInput-button2URvzH34ra-j", root).forEach(function (btn) {
       if (!closestAskAiRoot(btn)) return;
       if (btn.querySelector(".here-askai-send-icon")) return;
       btn.insertAdjacentHTML("beforeend", SEND_SVG);
@@ -2800,7 +2948,7 @@ function stampMarkdownScopes() {
   function setActiveHeaderTitle(root) {
     if (!root) return;
 
-    var title = root.querySelector("[class*='ChatHeader-headerTitle']");
+    var title = root.querySelector(".ChatInterface-headerTitleqnGqTmt9EuvI");
     if (!title) return;
 
     var expected = HEADER_TITLES[detectLocale()] || HEADER_TITLES.en;
@@ -2814,10 +2962,10 @@ function stampMarkdownScopes() {
       // Only run on the active/non-empty state:
       // it has the real header AND a messages area.
       var activeHeader = chat.querySelector(
-        "[class*='ChatHeader-header']:not([class*='ChatHeader-headerButton']):not([class*='ChatHeader-headerTitle']):not([class*='ChatHeader-headerIcon']):not([class*='ChatHeader-headerEmpty'])",
+        ".ChatInterface-headerunFkVAVMK-l-",
       );
       var messagesArea = chat.querySelector(
-        "[class*='ChatInterface-messagesArea']",
+        ".ChatInterface-messagesAreaTsAFuFmLXi0L",
       );
 
       if (!activeHeader || !messagesArea) return;
@@ -2903,8 +3051,8 @@ function stampMarkdownScopes() {
   function processActiveHeader(header) {
     if (!header) return;
 
-    var title = header.querySelector("[class*='ChatHeader-headerTitle']");
-    var sparkle = header.querySelector("[class*='ChatHeader-headerIcon']");
+    var title = header.querySelector(".ChatInterface-headerTitleqnGqTmt9EuvI");
+    var sparkle = header.querySelector(".ChatInterface-headerIcon1jHhVaQobI0F");
 
     if (!title || !sparkle) return;
 
@@ -2923,10 +3071,10 @@ function stampMarkdownScopes() {
   function processAll() {
     document.querySelectorAll(".rm-AskAi-chat").forEach(function (chat) {
       var activeHeader = chat.querySelector(
-        "[class*='ChatHeader-header']:not([class*='ChatHeader-headerButton']):not([class*='ChatHeader-headerTitle']):not([class*='ChatHeader-headerIcon']):not([class*='ChatHeader-headerEmpty'])",
+        ".ChatInterface-headerunFkVAVMK-l-",
       );
       var messagesArea = chat.querySelector(
-        "[class*='ChatInterface-messagesArea']",
+        ".ChatInterface-messagesAreaTsAFuFmLXi0L",
       );
 
       if (!activeHeader || !messagesArea) return;
@@ -3612,65 +3760,590 @@ function stampMarkdownScopes() {
 })();
 
 // ─────────────────────────────────────────────────────────────────────────────
-// 11. OPENAPI DOWNLOAD LABEL
-//     Enhances ReadMe's native OpenAPI download button by adding a visible
-//     "Download" label next to the existing download icon. Native href,
-//     download behavior, and accessibility attributes remain untouched.
+// 11. SWAGGER / OAS DOWNLOAD BUTTON
+//     Adds a "Download API spec" button below the page title on Reference
+//     pages. Resolves the spec URL via data-raycast-oas or /openapi index
+//     fallback. Uses a forced Blob download to ensure the file saves locally.
 // ─────────────────────────────────────────────────────────────────────────────
+// ---------------- Custom Download Spec File Button ----------------
 (function () {
-  var TAG = "__here_openapi_download_label_v1";
-  if (window[TAG]) return;
-  window[TAG] = true;
+  /* ===== CONFIG ===== */
+  const DEBUG = /\boasdebug=1\b/i.test(location.search);
+  const FALLBACK_DELAY_MS = 5000;
+  const log = (...a) => DEBUG && console.log('[oas-link]', ...a);
 
+  /* ===== GUARD ===== */
+  if (window.__OAS_DL_INIT__) return;
+  window.__OAS_DL_INIT__ = true;
+
+  /* ===== STATE ===== */
+  const CACHE = new Map();
+  let currentAbort = null;
+  let runTimer     = null;
+  let lastCtxKey   = null;
+  let loadSeq      = 0;
+  let activeCtxKey = null;
+  let activeLoadId = null;
+  const fbTimers   = new Map();
+
+  /* ===== STYLES ===== */
   function ensureStyles() {
-    if (document.getElementById("here-openapi-download-label-styles")) return;
+    if (document.getElementById('oas-link-style')) return;
 
-    var s = document.createElement("style");
-    s.id = "here-openapi-download-label-styles";
-    s.textContent = [
-      "a.rm-OpenAPIDownload {",
-      "  display: inline-flex !important;",
-      "  align-items: center !important;",
-      "  gap: 6px !important;",
-      "  padding: 6px 10px !important;",
-      "  border-radius: 6px !important;",
-      "  font-size: 13px !important;",
-      "  font-weight: 500 !important;",
-      "  white-space: nowrap !important;",
-      "}",
-      "a.rm-OpenAPIDownload .here-oas-download-label {",
-      "  display: inline-block;",
-      "}"
-    ].join("\n");
+    const s = document.createElement('style');
+    s.id = 'oas-link-style';
+    s.textContent = `
+      #oas-slot {
+        margin-top: 10px;
+      }
 
-    (document.head || document.documentElement).appendChild(s);
+      @keyframes oasSpin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      .oas-inline {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 13px;
+        color: #4b5563;
+      }
+
+      .oas-spin {
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        border: 2px solid #cbd5e1;
+        border-top-color: #3f7cfe;
+        animation: oasSpin 0.8s linear infinite;
+      }
+
+      .oas-link-btn {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 6px !important;
+
+        margin: 5px auto !important;
+
+        background: #3f7cfeff !important;
+        color: #ffffff !important;
+
+        text-decoration: none !important;
+        border: 1px solid rgba(255, 255, 255, 0.08) !important;
+        cursor: pointer !important;
+
+        padding: 7px 13px !important;
+        font-size: 13px !important;
+        line-height: 1.2 !important;
+        font-weight: 600 !important;
+
+        border-radius: 999px !important;
+        box-shadow: 0 2px 8px rgba(17, 24, 39, 0.14) !important;
+
+        transition:
+          background-color 160ms ease,
+          box-shadow 160ms ease,
+          transform 160ms ease !important;
+      }
+
+      .oas-link-btn:hover {
+        background: #1f2937 !important;
+        box-shadow: 0 4px 12px rgba(17, 24, 39, 0.18) !important;
+        transform: translateY(-1px) !important;
+      }
+
+      .oas-link-btn:active {
+        transform: translateY(0) !important;
+        box-shadow: 0 2px 6px rgba(17, 24, 39, 0.14) !important;
+      }
+
+      .oas-link-btn:focus-visible {
+        outline: 2px solid rgba(0, 55, 255, 0.35) !important;
+        outline-offset: 2px !important;
+      }
+
+      .oas-link-btn[aria-busy="true"] {
+        opacity: 0.8 !important;
+        pointer-events: none !important;
+      }
+
+      #content-head.oas-loading [data-error-message="true"] {
+        display: none !important;
+      }
+    `;
+
+    document.head.appendChild(s);
   }
 
-  function enhanceOpenApiDownload() {
+  /* ===== DOM HELPERS ===== */
+  const getHead = () => document.querySelector('#content-head');
+  const getH1 = () => document.querySelector('#content-head h1');
+
+  const getHeaderRoot = () =>
+    document.querySelector('header[data-raycast-oas]') ||
+    getHead()?.closest('header') ||
+    document.querySelector('header');
+
+  function getSlot() {
     ensureStyles();
 
-    document.querySelectorAll("a.rm-OpenAPIDownload").forEach(function (link) {
-      if (link.querySelector(".here-oas-download-label")) return;
+    const head = getHead();
+    if (!head) return null;
 
-      var label = document.createElement("span");
-      label.className = "here-oas-download-label";
-      label.textContent = "Download";
+    let slot = head.querySelector('#oas-slot');
 
-      link.appendChild(label);
+    if (!slot) {
+      slot = document.createElement('div');
+      slot.id = 'oas-slot';
+
+      const h1 = getH1();
+
+      if (h1) h1.insertAdjacentElement('afterend', slot);
+      else head.appendChild(slot);
+    }
+
+    return slot;
+  }
+
+  function removeSlot() {
+    getHead()?.querySelector('#oas-slot')?.remove();
+    setHeadState(null);
+  }
+
+  function setHeadState(state) {
+    getHead()?.classList.toggle('oas-loading', state === 'loading');
+  }
+
+  function cleanFilename(filename, url) {
+    const fallback = (url || '').split('/').pop()?.split('?')[0] || 'openapi-spec.yml';
+    return (filename || fallback).replace(/[^\w.\- ()]/g, '_');
+  }
+
+  /* ===== RENDER ===== */
+  function renderLoading(loadId) {
+    const slot = getSlot();
+    if (!slot) return;
+
+    if (slot.querySelector('[data-oas-loading]')?.getAttribute('data-oas-loading') === String(loadId)) return;
+    if (slot.querySelector('[data-oas-link],[data-oas-msg]')) return;
+
+    setHeadState('loading');
+
+    slot.innerHTML = `
+      <div class="oas-inline" data-oas-loading="${loadId}" aria-live="polite">
+        <span class="oas-spin" aria-hidden="true"></span>
+        <span>Resolving API spec…</span>
+      </div>
+    `;
+  }
+
+  function renderButton(result) {
+    const slot = getSlot();
+    if (!slot) return;
+
+    setHeadState('ready');
+
+    const url = result.downloadUrl || result.url;
+    const filename = cleanFilename(result.filename, url);
+
+    slot.innerHTML = '';
+
+    const btn = document.createElement('a');
+    btn.className = 'oas-link-btn';
+    btn.setAttribute('data-oas-link', 'true');
+    btn.setAttribute('data-download-url', url);
+    btn.setAttribute('data-download-filename', filename);
+    btn.href = url;
+    btn.download = filename;
+    btn.rel = 'noopener';
+    btn.textContent = 'Download API spec';
+
+    slot.appendChild(btn);
+  }
+
+  function renderFallback() {
+    const slot = getSlot();
+    if (!slot) return;
+
+    setHeadState('fallback');
+
+    slot.innerHTML = `
+      <div class="oas-inline" data-oas-msg="true">
+        <span>Having trouble finding the proper spec? <a href="${projectRoot()}/openapi">View all API specs</a>.</span>
+      </div>
+    `;
+  }
+
+  function scheduleFallback(loadId) {
+    cancelFallback(loadId);
+
+    fbTimers.set(loadId, setTimeout(() => {
+      const slot = getSlot();
+      const cur = slot?.querySelector('[data-oas-loading]')?.getAttribute('data-oas-loading');
+
+      if (cur === String(loadId) && !slot.querySelector('[data-oas-link]')) {
+        renderFallback();
+      }
+    }, FALLBACK_DELAY_MS));
+  }
+
+  function cancelFallback(loadId) {
+    clearTimeout(fbTimers.get(loadId));
+    fbTimers.delete(loadId);
+  }
+
+  /* ===== CONTEXT ===== */
+  const isInReference = () =>
+    location.pathname.includes('/reference/') ||
+    !!document.querySelector('#reference-sidebar');
+  const projectRoot = () => location.pathname.replace(/\/reference.*/, '');
+  const currentSlug = () => (location.pathname.match(/\/reference\/([^/?#]+)/) || [])[1] || null;
+
+  function readmeVersion() {
+    const v = document.querySelector('meta[name="readme-version"]')?.content || '';
+    if (!v || v === 'default') return null;
+    return v.startsWith('v') ? v.slice(1) : v;
+  }
+
+  function isRealEndpoint() {
+    const header = getHeaderRoot();
+    if (!header) return false;
+
+    const method = header.querySelector('[data-testid="http-method"]')?.textContent?.trim().toLowerCase() || '';
+    const methodOk = /^(get|post|put|patch|delete|head|options)$/.test(method);
+    const hasUrl = !!header.querySelector('[data-testid="serverurl"], [data-testid="request-url"]');
+
+    return !!(methodOk && (hasUrl || header.hasAttribute('data-raycast-oas')));
+  }
+
+  /* ===== NETWORK / DOWNLOAD ===== */
+  async function headOk(url, signal) {
+    try {
+      const r = await fetch(url, {
+        method: 'HEAD',
+        credentials: 'include',
+        signal
+      });
+
+      return r.ok;
+    } catch {
+      return false;
+    }
+  }
+
+  const absoluteUrl = (u) => {
+    try {
+      return new URL(u, location.origin).href;
+    } catch {
+      return null;
+    }
+  };
+
+  async function forceFileDownload(url, filename) {
+    const res = await fetch(url, {
+      credentials: 'include'
+    });
+
+    if (!res.ok) {
+      throw new Error(`Download failed: ${res.status}`);
+    }
+
+    const blob = await res.blob();
+    const blobUrl = URL.createObjectURL(blob);
+
+    const a = document.createElement('a');
+    a.href = blobUrl;
+    a.download = cleanFilename(filename, url);
+    a.style.display = 'none';
+
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+
+    setTimeout(() => URL.revokeObjectURL(blobUrl), 1000);
+  }
+
+  /* ===== FALLBACK: name-match against /openapi index ===== */
+  async function findFromOpenapiIndex(signal) {
+    try {
+      const res = await fetch(`${projectRoot()}/openapi`, {
+        credentials: 'include',
+        signal
+      });
+
+      if (!res.ok) return null;
+
+      const doc = new DOMParser().parseFromString(await res.text(), 'text/html');
+
+      const links = [...doc.querySelectorAll('a[href$=".json"], a[href$=".yml"], a[href$=".yaml"]')]
+        .map(a => a.getAttribute('href'))
+        .filter(Boolean);
+
+      const tokens = projectRoot()
+        .replace(/^\//, '')
+        .split(/[-/]+/)
+        .filter(t => t.length > 3);
+
+      const best = links
+        .map(href => ({
+          href,
+          score: tokens.reduce((s, t) => s + (href.toLowerCase().includes(t) ? 1 : 0), 0)
+        }))
+        .sort((a, b) => b.score - a.score)[0];
+
+      if (!best || best.score === 0) return null;
+
+      const filename = best.href.split('/').pop();
+      const url = absoluteUrl(`${projectRoot()}/openapi/${filename}`);
+
+      return url ? { url, downloadUrl: url, filename } : null;
+    } catch (e) {
+      log('/openapi fallback miss:', e.message);
+      return null;
+    }
+  }
+
+  /* ===== WAIT FOR DOM ===== */
+  async function waitForHead(timeoutMs = 3000) {
+    if (getHead()) return true;
+
+    return new Promise((resolve) => {
+      const obs = new MutationObserver(() => {
+        if (getHead()) {
+          obs.disconnect();
+          resolve(true);
+        }
+      });
+
+      obs.observe(document.documentElement, {
+        childList: true,
+        subtree: true
+      });
+
+      setTimeout(() => {
+        obs.disconnect();
+        resolve(!!getHead());
+      }, timeoutMs);
     });
   }
 
-  enhanceOpenApiDownload();
+  /* ===== RUN ===== */
+  async function run() {
+    if (!isInReference()) {
+      moHead.disconnect();
+      moSide.disconnect();
+      moHdr.disconnect();
+      return;
+    }
 
-  new MutationObserver(enhanceOpenApiDownload).observe(document.body, {
-    childList: true,
-    subtree: true,
+    if (!getHead()) {
+      if (!(await waitForHead(3000))) {
+        scheduleRun('no-head-yet');
+        return;
+      }
+
+      if (!getHead()) {
+        scheduleRun('no-head-postwait');
+        return;
+      }
+    }
+
+    bindObservers();
+
+    if (!isRealEndpoint()) {
+      removeSlot();
+      scheduleRun('await-endpoint-hydration');
+      return;
+    }
+
+    const start = performance.now();
+
+    while (!getH1() && performance.now() - start < 800) {
+      await new Promise(r => requestAnimationFrame(r));
+    }
+
+    const ver = readmeVersion() || 'default';
+    const slug = currentSlug() || '';
+    const raycastKey = getHeaderRoot()?.getAttribute('data-raycast-oas') || '';
+    const ctxKey = `${ver}::${slug}::${raycastKey}`;
+    const slot = getSlot();
+
+    if (activeCtxKey === ctxKey && currentAbort && !currentAbort.signal.aborted) {
+      log('dedupe: in-flight');
+      return;
+    }
+
+    if (ctxKey === lastCtxKey && slot?.querySelector('[data-oas-link],[data-oas-msg]')) {
+      log('skip: already rendered');
+      return;
+    }
+
+    lastCtxKey = ctxKey;
+
+    if (CACHE.has(ctxKey)) {
+      renderButton(CACHE.get(ctxKey));
+      return;
+    }
+
+    const myLoadId = ++loadSeq;
+    activeCtxKey = ctxKey;
+    activeLoadId = myLoadId;
+
+    renderLoading(myLoadId);
+    scheduleFallback(myLoadId);
+
+    if (currentAbort) currentAbort.abort();
+
+    currentAbort = new AbortController();
+    const { signal } = currentAbort;
+
+    try {
+      if (raycastKey) {
+        const filename = raycastKey.split('/').pop();
+        const openapiUrl = `${projectRoot()}/openapi/${filename}`;
+        const url = (await headOk(openapiUrl, signal)) ? openapiUrl : absoluteUrl(raycastKey);
+
+        if (myLoadId !== activeLoadId) return;
+
+        if (url) {
+          const r = {
+            url,
+            downloadUrl: url,
+            filename
+          };
+
+          cancelFallback(myLoadId);
+          CACHE.set(ctxKey, r);
+          renderButton(r);
+        }
+
+        return;
+      }
+
+      const result = await findFromOpenapiIndex(signal);
+
+      if (myLoadId !== activeLoadId) return;
+
+      if (result) {
+        cancelFallback(myLoadId);
+        CACHE.set(ctxKey, result);
+        renderButton(result);
+      }
+    } catch (e) {
+      log('run error:', e);
+    } finally {
+      if (activeLoadId === myLoadId) {
+        activeCtxKey = null;
+        activeLoadId = null;
+      }
+    }
+  }
+
+  /* ===== DOWNLOAD CLICK HANDLER ===== */
+  document.addEventListener('click', async function (e) {
+    const btn = e.target.closest('.oas-link-btn[data-oas-link]');
+    if (!btn) return;
+
+    e.preventDefault();
+    e.stopPropagation();
+
+    const url = btn.getAttribute('data-download-url') || btn.href;
+    const filename = btn.getAttribute('data-download-filename');
+
+    const originalText = btn.textContent;
+
+    try {
+      btn.textContent = 'Downloading…';
+      btn.setAttribute('aria-busy', 'true');
+
+      await forceFileDownload(url, filename);
+    } catch (err) {
+      console.warn('[oas-link] forced download failed, opening file instead:', err);
+      window.open(url, '_blank', 'noopener');
+    } finally {
+      btn.textContent = originalText;
+      btn.removeAttribute('aria-busy');
+    }
+  }, true);
+
+  /* ===== LIFECYCLE ===== */
+  function scheduleRun(why) {
+    log('scheduleRun:', why);
+    clearTimeout(runTimer);
+    runTimer = setTimeout(run, 120);
+  }
+
+  const moHead = new MutationObserver((ms) => {
+    if (ms.every(m => !m.target?.closest?.('#oas-slot'))) {
+      scheduleRun('mut:head');
+    }
   });
 
-  if (window.__here_nav_bus_v1 && window.__here_nav_bus_v1.onNav) {
-    window.__here_nav_bus_v1.onNav(enhanceOpenApiDownload);
+  const moSide = new MutationObserver(() => {
+    scheduleRun('mut:sidebar');
+  });
+
+  const moHdr = new MutationObserver((ms) => {
+    if (ms.every(m => !m.target?.closest?.('#oas-slot'))) {
+      scheduleRun('mut:header');
+    }
+  });
+
+  function bindObservers() {
+    moHead.disconnect();
+    moSide.disconnect();
+    moHdr.disconnect();
+
+    const head = getHead();
+
+    if (head) {
+      moHead.observe(head, {
+        childList: true,
+        subtree: true
+      });
+    }
+
+    const side = document.querySelector('#reference-sidebar');
+
+    if (side) {
+      moSide.observe(side, {
+        childList: true,
+        subtree: true
+      });
+    }
+
+    const hdr = getHeaderRoot();
+
+    if (hdr) {
+      moHdr.observe(hdr, {
+        childList: true,
+        subtree: true,
+        attributes: true,
+        attributeFilter: ['data-raycast-oas']
+      });
+    }
   }
+
+  const onPageLoad = () => scheduleRun('pageLoad');
+
+  if (window.jQuery && jQuery(window).on) {
+    jQuery(window).on('pageLoad', onPageLoad);
+  }
+
+  window.addEventListener('pageLoad', onPageLoad);
+
+  if (document.readyState === 'complete' || document.readyState === 'interactive') {
+    onPageLoad();
+  } else {
+    document.addEventListener('DOMContentLoaded', onPageLoad);
+  }
+
+  bindObservers();
 })();
+
 
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -3698,7 +4371,17 @@ function stampMarkdownScopes() {
   var LABELS = { en: "Contact us", ja: "お問い合わせ" };
 
   function currentLang() {
+    // GLP test page toggles language in place, so its override wins over the URL.
+    var glp = document.querySelector(".here-glp[data-here-lang-override]");
+    if (glp) return glp.getAttribute("data-here-lang-override") === "ja" ? "ja" : "en";
     return /\/ja(\/|$|\?)/.test(window.location.href) ? "ja" : "en";
+  }
+
+  function syncLang() {
+    var btn = document.getElementById(LINK_ID);
+    if (!btn) return;
+    var label = LABELS[currentLang()] || LABELS.en;
+    if (btn.textContent !== label) btn.textContent = label;
   }
 
   function currentTheme() {
@@ -3733,16 +4416,35 @@ function stampMarkdownScopes() {
     // of load order. Applies at the html-level so it works on landing
     // page (nested inside .here-glp on some layouts) and doc pages alike.
     s.textContent =
-      "html hds-button#here-contact-us-btn.here-contact-us[variant='secondary'] {" +
+      "html button#here-contact-us-btn.here-contact-us {" +
       "  display: inline-flex !important;" +
+      "  align-items: center !important;" +
+      "  justify-content: center !important;" +
       "  align-self: center !important;" +
-      "  vertical-align: middle !important;" +
-      "  background: transparent !important;" +
-      "  background-color: transparent !important;" +
-      "  border: 0 !important;" +
+      "  box-sizing: border-box !important;" +
+      "  height: 32px !important;" +
+      "  min-height: 32px !important;" +
+      "  padding: 8px 12px !important;" +
+      "  margin: 0 !important;" +
+      "  background: rgba(0, 153, 204, 0.04) !important;" +
+      "  border: 1px solid #3F7183 !important;" +
+      "  border-radius: 999px !important;" +
       "  box-shadow: none !important;" +
+      "  color: #051920 !important;" +
+      "  font-family: 'FiraGO', 'Fira GO', 'Fira Sans', system-ui, sans-serif !important;" +
+      "  font-size: 14px !important;" +
+      "  font-weight: 500 !important;" +
+      "  line-height: 16px !important;" +
+      "  letter-spacing: -0.0286em !important;" +
+      "  white-space: nowrap !important;" +
       "  text-decoration: none !important;" +
-      "}";
+      "  cursor: pointer !important;" +
+      "}" +
+      "html button#here-contact-us-btn.here-contact-us:hover { background: rgba(0, 153, 204, 0.08) !important; }" +
+      "html button#here-contact-us-btn.here-contact-us:active { background: rgba(0, 153, 204, 0.13) !important; }" +
+      "html button#here-contact-us-btn.here-contact-us:focus-visible { outline: 2px solid #0071a4 !important; outline-offset: 2px !important; }" +
+      "html button#here-contact-us-btn.here-contact-us[data-theme*='dark'] { background: rgba(232, 237, 240, 0.05) !important; border-color: rgba(232, 237, 240, 0.25) !important; color: #ECF7FC !important; }" +
+      "html button#here-contact-us-btn.here-contact-us[data-theme*='dark']:hover { background: rgba(232, 237, 240, 0.10) !important; }";
     document.head.appendChild(s);
   }
 
@@ -3763,23 +4465,21 @@ function stampMarkdownScopes() {
     var existing = document.getElementById(LINK_ID);
     if (existing && existing.parentNode === headerRight) {
       syncTheme();
+      syncLang();
       return;
     }
     if (existing) existing.remove();
 
     var lang = currentLang();
-    var url = URLS[lang] || URLS.en;
 
-    var btn = document.createElement("hds-button");
+    var btn = document.createElement("button");
+    btn.type = "button";
     btn.id = LINK_ID;
     btn.className = "here-contact-us";
-    btn.setAttribute("data-styles", "hds");
     btn.setAttribute("data-theme", currentTheme());
-    btn.setAttribute("variant", "secondary");
-    btn.setAttribute("size", "small");
     btn.textContent = LABELS[lang] || LABELS.en;
     btn.addEventListener("click", function () {
-      window.open(url, "_blank", "noopener");
+      window.open(URLS[currentLang()] || URLS.en, "_blank", "noopener");
     });
 
     // Sit immediately to the RIGHT of Ask AI in DOM order.
@@ -3835,6 +4535,8 @@ function stampMarkdownScopes() {
     window.__here_nav_bus_v1.onNav(run);
   }
 
+  document.addEventListener("here:langchange", syncLang);
+
   // Follow dark mode: watch .here-glp[data-theme] on landing page,
   // <html data-color-mode> on interior doc pages, and OS-level
   // prefers-color-scheme changes when mode is "system".
@@ -3854,5 +4556,31 @@ function stampMarkdownScopes() {
       window.matchMedia("(prefers-color-scheme: dark)")
         .addEventListener("change", syncTheme);
     }
+  } catch (e) {}
+})();
+// 13. DOC SUB PAGE SHELL: ReadMe skips scripts in page content, so load doc-shell.js once a #here-doc-mount page renders.
+(function () {
+  var SRC = "https://here-dni.github.io/ReadMe-Frontend-customization/doc-shell.js";
+  var observer = null;
+  function check() {
+    if (!document.getElementById("here-doc-mount")) return;
+    if (observer) observer.disconnect();
+    // doc-shell.js follows later SPA routes itself, so it only needs loading once.
+    if (window.__hereDocShell) {
+      window.__hereDocShell.scan();
+      return;
+    }
+    if (document.getElementById("here-doc-shell-js")) return;
+    var s = document.createElement("script");
+    s.id = "here-doc-shell-js";
+    s.src = SRC;
+    s.async = true;
+    document.head.appendChild(s);
+  }
+  check();
+  if (document.getElementById("here-doc-shell-js") || window.__hereDocShell) return;
+  try {
+    observer = new MutationObserver(check);
+    observer.observe(document.documentElement, { childList: true, subtree: true });
   } catch (e) {}
 })();

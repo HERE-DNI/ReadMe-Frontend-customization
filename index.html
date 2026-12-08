@@ -1,7 +1,13 @@
 <!--
+  ⚠️ TESTING MODE ENABLED ⚠️
+  Language toggle redirect is DISABLED for testing.
+  Before deploying to production, restore the redirect by removing "// TESTING: " comments
+  in the navigate() function (search for "TESTING:" in this file).
+-->
+<!--
   HERE Global Landing Page (ReadMe Custom Page)
   ─────────────────────────────────────────────
-  Features: EN + JA language toggle, dark mode, search proxy, video carousel, "See All" modals
+  Features: EN + JA language toggle, dark mode, search proxy, Ask AI proxy, video carousel, "See All" modals
   Context:  Rendered inside ReadMe's /page/ route (isCustomPageRoute).
             The JS bundle does NOT stamp data-styles="hds" on /page/ routes,
             so HDS tokens from the main CSS are NOT available here.
@@ -50,8 +56,19 @@
 
     /* Hide elements not needed on the landing page */
     .LangPicker17mF-TSKPUmJ { display: none !important; }
-    nav.Header-leftADQdGVqx1wqU.Header-subnavnVH8URdkgvEl { visibility: hidden !important; }
-    button.here-mm-trigger { display: none !important; }
+    /* NOTE: the primary nav / mega-menu trigger (.Header-subnavnVH8URdkgvEl,
+       button.here-mm-trigger) used to be hidden here, but the GLP page now
+       shows the top "Documentation | Explore" bar per Figma — do not re-hide
+       these without checking with design first. */
+    /* Hide the stock Home/Guides/Recipes/API Reference/Changelog/Discussions
+       tab links per Figma target (logo + "Explore" mega-menu trigger only).
+       Anchor-tag selector only — does NOT match the .rm-ProjectPicker
+       <button> (replaced by the mega-menu trigger) which also carries the
+       shared .rm-Header-bottom-link class. */
+    a.rm-Header-bottom-link { display: none !important; }
+
+    /* Hide ReadMe's native project-picker button ("Documentation" project name) so it doesn't duplicate the injected wordmark; scoped to the button only. */
+    button.rm-ProjectPicker { display: none !important; }
 
     /* Logo sizing */
     .Header-logo-img3YvV4lcGKkeb { height: 50px; width: auto; }
@@ -80,7 +97,7 @@
       --hero-bg: #e2fffd;
       --body-bg: #ecf7fc;
       --wn-bg: #ffffff;
-      --vid-bg: #e2fffd;
+      --vid-bg: #ecf7fc;
       --card-bg: #ffffff;
       --card-border: rgba(9, 39, 50, 0.10);
       --card-shadow: 0 4px 14px rgba(9, 39, 50, 0.07);
@@ -117,13 +134,14 @@
       border-bottom: 1px solid rgba(9, 39, 50, 0.10) !important;
     }
 
-    /* Search toggle */
+    /* Search toggle — HDS button small (secondary), icon-only square (32px) */
     .rm-SearchToggle {
       display: inline-flex !important;
       align-items: center !important;
       justify-content: center !important;
-      width: 36px !important;
-      height: 36px !important;
+      width: 2rem !important;
+      height: 2rem !important;
+      min-height: 2rem !important;
       border-radius: 999px !important;
       border: 1px solid rgba(9, 39, 50, 0.20) !important;
       background: transparent !important;
@@ -136,17 +154,17 @@
     .rm-SearchToggle-shortcut { display: none !important; }
     .rm-SearchToggle .icon-search1 { font-size: 16px !important; color: #092732 !important; }
 
-    /* Ask AI button */
+    /* Ask AI button — HDS button small (primary): padding 8px 16px, min-height 2rem */
     .rm-AskAi-button {
       background: #092732 !important;
       color: #1ef3e4 !important;
       border: none !important;
       border-radius: 999px !important;
-      padding: 8px 18px !important;
-      height: 36px !important;
-      min-height: 36px !important;
-      font-size: 13px !important;
-      font-weight: 700 !important;
+      padding: 8px 16px !important;
+      height: auto !important;
+      min-height: 2rem !important;
+      font-size: 14px !important;
+      font-weight: 500 !important;
       display: inline-flex !important;
       align-items: center !important;
       gap: 6px !important;
@@ -234,7 +252,7 @@
       gap: 16px;
       margin-bottom: 8px;
     }
-    .here-lang-row .here-mcp-banner { flex: 1 1 auto; margin-bottom: 0; }
+    .here-lang-row .here-mcp-banner { flex: 0 1 auto; margin-right: auto; margin-bottom: 0; }
     hds-switcher[data-here-lang-toggle] { display: inline-flex; flex-shrink: 0; }
 
     @media (max-width: 640px) {
@@ -250,19 +268,17 @@
        HERO SECTION
        ================================================================ */
 
-    .here-hero { background: linear-gradient(135deg, #e2fffd 0%, #c8f5f0 100%); padding: 48px 0 40px; }
-    .here-hero__wrap { display: flex; flex-direction: column; gap: 16px; align-items: flex-start; }
-    .here-hero__subtitle {
-      margin: 0; font-size: 16px; line-height: 24px;
-      font-weight: 500; color: var(--ink); opacity: 0.85;
-    }
+    /* NOTE: Hero presentation (.here-hero, .here-hero__wrap,
+       .here-hero__subtitle, .here-popular-searches, .here-hero__askai,
+       .here-hero__search-row) now lives in global-staging.css section 2a.
+       Only behavioural/structural rules remain here.
+       Test with ?stagingGLP=true&staging-css=true */
 
     /* Search proxy — intercepts click on HDS hero-search and opens
        ReadMe's native ⌘K search modal instead.  The transparent overlay
        button sits on top of the HDS component. */
     .here-search-proxy {
       position: relative;
-      width: min(640px, 100%);
     }
     .here-search-proxy hds-hero-search {
       display: block;
@@ -281,7 +297,6 @@
     }
 
     hds-hero-search[data-here-hero-search] {
-      width: min(640px, 100%);
       display: block;
       cursor: pointer;
       caret-color: transparent;
@@ -305,21 +320,18 @@
 
 
     /* ================================================================
-       DOCUMENTATION CARDS SECTION
-       ================================================================ */
-
-    .here-body { background: var(--body-bg); padding: 48px 0 56px; }
-    .here-doc-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-    .here-doc-grid .hds-card,
-    .here-wn-grid .hds-card { display: flex; flex-direction: column; }
-    .here-card__pills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
-    .here-card__footer { margin-top: auto; padding-top: 20px; display: flex; justify-content: flex-end; }
-    a.here-seeall svg { width: 14px; height: 14px; }
-
-
-    /* ================================================================
        WHAT'S NEW SECTION
        ================================================================ */
+
+    .here-wn-grid .hds-card { display: flex; flex-direction: column; }
+
+    /* Outline-only cards, no fill (per Figma) — hardcoded here so they
+       don't flash solid-filled while the external HDS stylesheet is
+       still loading, same reasoning as the dark-mode overrides below. */
+    .here-wn-grid .hds-card--primary-solid {
+      background-color: transparent !important;
+      border-color: var(--card-border) !important;
+    }
 
     .here-whatsnew { background: var(--wn-bg); padding: 48px 0 56px; }
     .here-wn-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
@@ -414,16 +426,24 @@
        ================================================================ */
 
     @media (max-width: 1100px) {
-      .here-doc-grid,
       .here-wn-grid { grid-template-columns: repeat(2, 1fr); }
       .here-carousel__track { grid-auto-columns: minmax(320px, 1fr); }
     }
     @media (max-width: 640px) {
       .here-glp .here-wrap { padding: 0 24px; }
-      .here-doc-grid,
       .here-wn-grid { grid-template-columns: 1fr; }
       .here-carousel__track { grid-auto-columns: minmax(280px, 1fr); }
       .here-lang-row { justify-content: flex-start; }
+    }
+    /* ================================================================
+       DISABLE HDS-SWITCHER BUILT-IN BEHAVIOR - TESTING ONLY
+       ================================================================ */
+    hds-switcher[data-here-lang-toggle] {
+      pointer-events: none !important;
+    }
+    hds-switcher[data-here-lang-toggle] hds-switcher-tab {
+      pointer-events: auto !important;
+      cursor: pointer !important;
     }
 
 
@@ -462,8 +482,8 @@
        anything inside .here-glp.
     */
 
-    /* Section backgrounds */
-    .here-glp[data-theme*="dark"] .here-hero { background: #162028 !important; }
+    /* Section backgrounds
+       NOTE: .here-hero dark background lives in global-staging.css §2a. */
     .here-glp[data-theme*="dark"] .here-body { background: #1a1f23 !important; }
     .here-glp[data-theme*="dark"] .here-whatsnew { background: #141a1e !important; }
     .here-glp[data-theme*="dark"] .here-videos { background: #111518 !important; }
@@ -484,7 +504,7 @@
     .here-glp[data-theme*="dark"] h1,
     .here-glp[data-theme*="dark"] h2,
     .here-glp[data-theme*="dark"] h4 { color: #e8edf0 !important; }
-    .here-glp[data-theme*="dark"] .here-hero__subtitle { color: rgba(232, 237, 240, 0.70) !important; }
+    /* NOTE: .here-hero__subtitle dark colour lives in global-staging.css §2a. */
     .here-glp[data-theme*="dark"] .hds-card p { color: rgba(232, 237, 240, 0.65) !important; }
 
     /* Search kbd hint */
@@ -504,13 +524,15 @@
 
     /* Pills / secondary buttons */
     .here-glp[data-theme*="dark"] .here-card__pills .hds-button--variant-secondary,
-    .here-glp[data-theme*="dark"] .here-doc-grid .hds-button--variant-secondary {
+    .here-glp[data-theme*="dark"] .here-doc-grid .hds-button--variant-secondary,
+    .here-glp[data-theme*="dark"] .here-popular-searches__links .hds-button--variant-secondary {
       border-color: rgba(232, 237, 240, 0.25) !important;
       color: #c8e8f0 !important;
       background: rgba(232, 237, 240, 0.05) !important;
     }
     .here-glp[data-theme*="dark"] .here-card__pills .hds-button--variant-secondary:hover,
-    .here-glp[data-theme*="dark"] .here-doc-grid .hds-button--variant-secondary:hover {
+    .here-glp[data-theme*="dark"] .here-doc-grid .hds-button--variant-secondary:hover,
+    .here-glp[data-theme*="dark"] .here-popular-searches__links .hds-button--variant-secondary:hover {
       background: rgba(232, 237, 240, 0.10) !important;
       border-color: rgba(232, 237, 240, 0.45) !important;
     }
@@ -548,8 +570,10 @@
          • @media(dark) [data-color-mode="system"]          → system + OS dark
     */
 
-    /* ── Explicit dark ── */
-    [data-color-mode="dark"] .here-glp .here-hero { background: #162028 !important; }
+    /* ── Explicit dark ──
+       NOTE: .here-hero dark background + pre-paint guard mirror both
+       live in global-staging.css §2a (added alongside the dark-mode
+       hero pattern image). */
     [data-color-mode="dark"] .here-glp .here-body { background: #1a1f23 !important; }
     [data-color-mode="dark"] .here-glp .here-whatsnew { background: #141a1e !important; }
     [data-color-mode="dark"] .here-glp .here-videos { background: #111518 !important; }
@@ -567,7 +591,7 @@
     [data-color-mode="dark"] .here-glp h1,
     [data-color-mode="dark"] .here-glp h2,
     [data-color-mode="dark"] .here-glp h4 { color: #e8edf0 !important; }
-    [data-color-mode="dark"] .here-glp .here-hero__subtitle { color: rgba(232, 237, 240, 0.70) !important; }
+    /* NOTE: .here-hero__subtitle dark colour lives in global-staging.css §2a. */
     [data-color-mode="dark"] .here-glp .hds-card p { color: rgba(232, 237, 240, 0.65) !important; }
 
     [data-color-mode="dark"] .here-glp .here-search__kbd {
@@ -584,13 +608,15 @@
     [data-color-mode="dark"] .here-glp .here-wn-links a:hover { color: #8edcfa !important; }
 
     [data-color-mode="dark"] .here-glp .here-card__pills .hds-button--variant-secondary,
-    [data-color-mode="dark"] .here-glp .here-doc-grid .hds-button--variant-secondary {
+    [data-color-mode="dark"] .here-glp .here-doc-grid .hds-button--variant-secondary,
+    [data-color-mode="dark"] .here-glp .here-popular-searches__links .hds-button--variant-secondary {
       border-color: rgba(232, 237, 240, 0.25) !important;
       color: #c8e8f0 !important;
       background: rgba(232, 237, 240, 0.05) !important;
     }
     [data-color-mode="dark"] .here-glp .here-card__pills .hds-button--variant-secondary:hover,
-    [data-color-mode="dark"] .here-glp .here-doc-grid .hds-button--variant-secondary:hover {
+    [data-color-mode="dark"] .here-glp .here-doc-grid .hds-button--variant-secondary:hover,
+    [data-color-mode="dark"] .here-glp .here-popular-searches__links .hds-button--variant-secondary:hover {
       background: rgba(232, 237, 240, 0.10) !important;
       border-color: rgba(232, 237, 240, 0.45) !important;
     }
@@ -608,7 +634,8 @@
 
     /* ── System + OS dark ── */
     @media (prefers-color-scheme: dark) {
-      [data-color-mode="system"] .here-glp .here-hero { background: #162028 !important; }
+      /* NOTE: .here-hero dark background + pre-paint guard mirror both
+         live in global-staging.css §2a. */
       [data-color-mode="system"] .here-glp .here-body { background: #1a1f23 !important; }
       [data-color-mode="system"] .here-glp .here-whatsnew { background: #141a1e !important; }
       [data-color-mode="system"] .here-glp .here-videos { background: #111518 !important; }
@@ -626,7 +653,7 @@
       [data-color-mode="system"] .here-glp h1,
       [data-color-mode="system"] .here-glp h2,
       [data-color-mode="system"] .here-glp h4 { color: #e8edf0 !important; }
-      [data-color-mode="system"] .here-glp .here-hero__subtitle { color: rgba(232, 237, 240, 0.70) !important; }
+      /* NOTE: .here-hero__subtitle dark colour lives in global-staging.css §2a. */
       [data-color-mode="system"] .here-glp .hds-card p { color: rgba(232, 237, 240, 0.65) !important; }
 
       [data-color-mode="system"] .here-glp .here-search__kbd {
@@ -643,13 +670,15 @@
       [data-color-mode="system"] .here-glp .here-wn-links a:hover { color: #8edcfa !important; }
 
       [data-color-mode="system"] .here-glp .here-card__pills .hds-button--variant-secondary,
-      [data-color-mode="system"] .here-glp .here-doc-grid .hds-button--variant-secondary {
+      [data-color-mode="system"] .here-glp .here-doc-grid .hds-button--variant-secondary,
+      [data-color-mode="system"] .here-glp .here-popular-searches__links .hds-button--variant-secondary {
         border-color: rgba(232, 237, 240, 0.25) !important;
         color: #c8e8f0 !important;
         background: rgba(232, 237, 240, 0.05) !important;
       }
       [data-color-mode="system"] .here-glp .here-card__pills .hds-button--variant-secondary:hover,
-      [data-color-mode="system"] .here-glp .here-doc-grid .hds-button--variant-secondary:hover {
+      [data-color-mode="system"] .here-glp .here-doc-grid .hds-button--variant-secondary:hover,
+      [data-color-mode="system"] .here-glp .here-popular-searches__links .hds-button--variant-secondary:hover {
         background: rgba(232, 237, 240, 0.10) !important;
         border-color: rgba(232, 237, 240, 0.45) !important;
       }
@@ -671,15 +700,9 @@
        LIGHT MODE HOVER POLISH
        ================================================================ */
 
-    .here-card__pills .hds-button--variant-secondary:hover {
-      background: rgba(9, 39, 50, 0.06) !important;
-      border-color: #2c596a !important;
-    }
     .here-carousel__controls .hds-button--variant-secondary:hover {
       background: rgba(9, 39, 50, 0.06) !important;
     }
-    a.here-seeall { color: #2c596a !important; font-weight: 600; }
-    a.here-seeall:hover { color: #092732 !important; }
 
 
     /* ================================================================
@@ -691,10 +714,10 @@
     .here-mcp-banner {
       display: flex;
       align-items: center;
-      justify-content: space-between;
+      justify-content: flex-start;
       gap: 16px;
       padding: 10px 16px;
-      background: rgba(255, 255, 255, 0.55);
+      background: #FFFFFF;
       border: 1px solid rgba(9, 39, 50, 0.10);
       border-radius: 8px;
     }
@@ -703,7 +726,7 @@
       display: flex;
       align-items: center;
       gap: 12px;
-      flex: 1;
+      flex: 0 1 auto;
       min-width: 0;
     }
 
@@ -751,7 +774,7 @@
 
     /* Dark mode */
     .here-glp[data-theme*="dark"] .here-mcp-banner {
-      background: rgba(255, 255, 255, 0.04) !important;
+      background: #092732 !important;
       border-color: rgba(255, 255, 255, 0.10) !important;
     }
     .here-glp[data-theme*="dark"] .here-mcp-banner__icon,
@@ -783,149 +806,263 @@
                 </svg>
               </span>
               <span class="here-mcp-banner__text">
-                <strong>Working with AI?</strong> Use the HERE documentation MCP to connect your AI coding agents with HERE docs and use trusted product information and up-to-date documentation directly from your IDE.
+                Use the HERE documentation MCP to connect your AI coding agents with HERE docs and use trusted product information and up-to-date documentation directly from your IDE.
               </span>
             </div>
-            <a href="https://knowledge.here.com/csm_kb?id=public_kb_csm_details&number=KB0028413" target="_blank" rel="noopener" class="here-mcp-banner__cta">View documentation &#8594;</a>
+            <a href="https://knowledge.here.com/csm_kb?id=public_kb_csm_details&amp;number=KB0028413" target="_blank" rel="noopener" class="here-mcp-banner__cta">View documentation &#8594;</a>
           </aside>
 
-          <hds-switcher size="small" data-here-lang-toggle>
-            <hds-switcher-tab selected data-lang="en">EN</hds-switcher-tab>
-            <hds-switcher-tab data-lang="ja">日本語</hds-switcher-tab>
-          </hds-switcher>
         </div>
 
         <div class="here-hero__wrap">
           <h1 class="hds-heading1--mega">HERE documentation</h1>
-          <p class="here-hero__subtitle">Find answers to your product and technical questions</p>
-          <!-- Search proxy: overlay button intercepts click → opens ReadMe ⌘K modal -->
-          <div class="here-search-proxy" data-here-search-proxy>
-            <hds-hero-search data-here-hero-search placeholder="Search" style="width: min(640px, 100%);">
-              <span slot="right" class="here-search__kbd" aria-hidden="true">⌘ K</span>
-            </hds-hero-search>
-            <button
-              class="here-search-proxy__overlay"
-              type="button"
-              aria-label="Open search"
-              data-here-search-overlay
-            ></button>
+          <p class="here-hero__subtitle">Find API references, developer guides and resources for building with HERE products and services.</p>
+          <!-- Search + Ask AI row (Figma 2411:102024) -->
+          <div class="here-hero__search-row">
+            <!-- Search proxy: overlay button intercepts click → opens ReadMe ⌘K modal -->
+            <div class="here-search-proxy" data-here-search-proxy>
+              <hds-hero-search data-here-hero-search placeholder="Search by product, keyword or solution">
+                <span slot="right" class="here-search__kbd" aria-hidden="true">⌘ K</span>
+              </hds-hero-search>
+              <button
+                class="here-search-proxy__overlay"
+                type="button"
+                aria-label="Open search"
+                data-here-search-overlay
+              ></button>
+            </div>
+            <!-- Ask AI (Figma 2411:102024) — proxies to the header Ask AI trigger via the Ask AI proxy script below -->
+            <button class="here-hero__askai" type="button" data-here-hero-askai>
+              <svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <path d="M14 9H13V7H14C14.2652 7 14.5196 6.89464 14.7071 6.70711C14.8946 6.51957 15 6.26522 15 6C15 5.73478 14.8946 5.48043 14.7071 5.29289C14.5196 5.10536 14.2652 5 14 5H13V3H11V2C11 1.73478 10.8946 1.48043 10.7071 1.29289C10.5196 1.10536 10.2652 1 10 1C9.73478 1 9.48043 1.10536 9.29289 1.29289C9.10536 1.48043 9 1.73478 9 2V3H7V2C7 1.73478 6.89464 1.48043 6.70711 1.29289C6.51957 1.10536 6.26522 1 6 1C5.73478 1 5.48043 1.10536 5.29289 1.29289C5.10536 1.48043 5 1.73478 5 2V3H3V5H2C1.73478 5 1.48043 5.10536 1.29289 5.29289C1.10536 5.48043 1 5.73478 1 6C1 6.26522 1.10536 6.51957 1.29289 6.70711C1.48043 6.89464 1.73478 7 2 7H3V9H2C1.73478 9 1.48043 9.10536 1.29289 9.29289C1.10536 9.48043 1 9.73478 1 10C1 10.2652 1.10536 10.5196 1.29289 10.7071C1.48043 10.8946 1.73478 11 2 11H3V13H5V14C5 14.2652 5.10536 14.5196 5.29289 14.7071C5.48043 14.8946 5.73478 15 6 15C6.26522 15 6.51957 14.8946 6.70711 14.7071C6.89464 14.5196 7 14.2652 7 14V13H9V14C9 14.2652 9.10536 14.5196 9.29289 14.7071C9.48043 14.8946 9.73478 15 10 15C10.2652 15 10.5196 14.8946 10.7071 14.7071C10.8946 14.5196 11 14.2652 11 14V13H13V11H14C14.2652 11 14.5196 10.8946 14.7071 10.7071C14.8946 10.5196 15 10.2652 15 10C15 9.73478 14.8946 9.48043 14.7071 9.29289C14.5196 9.10536 14.2652 9 14 9ZM11 11H5V5H11V11ZM9 9H7V7H9V9Z" fill="currentColor"/>
+              </svg>
+              <span>Ask AI</span>
+            </button>
+          </div>
+          <!-- Popular searches -->
+          <div class="here-popular-searches" aria-label="Popular searches">
+            <span class="here-popular-searches__label">Popular searches:</span>
+            <div class="here-popular-searches__links">
+              <a class="hds-button hds-button--variant-secondary hds-button--size-extra-small" href="/geocoding-and-search/docs">Geocoding &amp; Search</a>
+              <a class="hds-button hds-button--variant-secondary hds-button--size-extra-small" data-here-skip-access-guard href="/routing/docs/routing-v8-intro">Routing API v8</a>
+              <a class="hds-button hds-button--variant-secondary hds-button--size-extra-small" href="/maps-api-for-js/docs">Maps API for JavaScript</a>
+              <a class="hds-button hds-button--variant-secondary hds-button--size-extra-small" href="/here-sdk/docs">HERE SDK for Android</a>
+            </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ── Documentation cards ── -->
-    <section class="here-body" aria-label="Documentation">
+    <!-- ── Explore technical resources (Figma 2101:82535) ── -->
+    <section class="here-resources" aria-label="Explore technical resources" data-show-desc="1">
       <div class="here-wrap">
-        <h2 class="here-section-title">Documentation</h2>
-        <div class="here-doc-grid" role="list">
+        <div class="here-resources__inner">
 
-          <article class="hds-card hds-card--secondary-solid hds-card--uninteractive" role="listitem">
-            <h4>Dynamic map content</h4>
-            <p>Help drivers to arrive safely, comfortably and on schedule, by using dynamic content APIs in your apps and services.</p>
-            <div class="here-card__pills">
-              <a class="hds-button hds-button--variant-secondary hds-button--size-small" href="/ev-products/docs">HERE EV products</a>
-              <a class="hds-button hds-button--variant-secondary hds-button--size-small" href="/traffic-api/docs">HERE Traffic API</a>
-              <a class="hds-button hds-button--variant-secondary hds-button--size-small" href="/parking/docs">HERE Parking</a>
-              <a class="hds-button hds-button--variant-secondary hds-button--size-small" href="/destination-weather/docs">HERE Destination Weather</a>
-            </div>
-            <div class="here-card__footer">
-              <a class="here-seeall hds-button hds-button--variant-link hds-button--size-small" href="#" data-modal="dynamic-map-content">
-                See all
-                <svg viewBox="0 0 24 24" fill="none"><path d="M5 12h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="m13 6 6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              </a>
-            </div>
-          </article>
+          <div class="here-resources__head">
+            <h2>Explore technical resources</h2>
+            <p class="here-resources__sub">Browse all HERE products and services or filter according to HERE solutions.</p>
+          </div>
 
-          <article class="hds-card hds-card--secondary-solid hds-card--uninteractive" role="listitem">
-            <h4>Maps &amp; data</h4>
-            <p>Build accurate maps and custom layers using fresh location data generated by hundreds of mapping vehicles worldwide.</p>
-            <div class="here-card__pills">
-              <a class="hds-button hds-button--variant-secondary hds-button--size-small" href="/gis-data-suite/docs">HERE GIS Data Suite</a>
-              <a class="hds-button hds-button--variant-secondary hds-button--size-small" href="/indoor-map/docs">HERE Indoor Map</a>
-              <a class="hds-button hds-button--variant-secondary hds-button--size-small" href="/embedded-editor/docs">Embedded Editor</a>
-              <a class="hds-button hds-button--variant-secondary hds-button--size-small" href="/data-api/docs">Data API</a>
-            </div>
-            <div class="here-card__footer">
-              <a class="here-seeall hds-button hds-button--variant-link hds-button--size-small" href="#" data-modal="maps-data">
-                See all
-                <svg viewBox="0 0 24 24" fill="none"><path d="M5 12h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="m13 6 6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              </a>
-            </div>
-          </article>
+          <div class="here-resources__filters" role="group" aria-label="Filters">
+            <span class="here-solfilter" data-here-solfilter data-here-solfilter-labels='{"all":"Show solution portfolio","adas":"ADAS &amp; AD","navigation":"Explore &amp; Navigate","fleet":"Fleet, Mobility &amp; Transportation","gis":"GIS &amp; Location Intelligence"}'>
+              <hds-button variant="secondary" size="small" data-here-solfilter-trigger aria-haspopup="true" aria-expanded="false">Show solution portfolio<svg class="here-btn-chevron" aria-hidden="true" viewBox="0 0 16 16" width="16" height="16" fill="none"><path d="M3.5 6l4.5 4.5L12.5 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></hds-button>
+              <div class="here-solfilter__menu" role="menu" hidden>
+                <button type="button" class="here-solfilter__opt here-solfilter__opt--active" role="menuitemradio" aria-checked="true" data-sol="all">Show all products &amp; services</button>
+                <span class="here-solfilter__label" aria-hidden="true">Filter by:</span>
+                <button type="button" class="here-solfilter__opt" role="menuitemradio" aria-checked="false" data-sol="adas">ADAS &amp; AD</button>
+                <button type="button" class="here-solfilter__opt" role="menuitemradio" aria-checked="false" data-sol="navigation">Explore &amp; Navigate</button>
+                <button type="button" class="here-solfilter__opt" role="menuitemradio" aria-checked="false" data-sol="fleet">Fleet, Mobility &amp; Transportation</button>
+                <button type="button" class="here-solfilter__opt" role="menuitemradio" aria-checked="false" data-sol="gis">GIS &amp; Location Intelligence</button>
+              </div>
+            </span>
+            <hds-button variant="secondary" size="small" selectable data-here-apis-chip>Show APIs</hds-button>
+            <hds-button variant="subtle" size="small" data-here-clear-all>Clear all</hds-button>
+            <hds-toggle aria-label="Show descriptions" data-here-desc-toggle checked>Show descriptions</hds-toggle>
+            <span class="here-filter-divider" aria-hidden="true"></span>
+            <span class="here-sort" data-here-sort data-here-sort-labels='{"most":"Sort by: Most viewed","az":"Sort by: A - Z","za":"Sort by: Z - A"}'>
+              <hds-button variant="subtle" size="small" data-here-sort-trigger aria-haspopup="true" aria-expanded="false">Sort by: Most viewed<svg class="here-btn-chevron" aria-hidden="true" viewBox="0 0 16 16" width="16" height="16" fill="none"><path d="M3.5 6l4.5 4.5L12.5 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></hds-button>
+              <div class="here-sort__menu" role="menu" hidden>
+                <button type="button" class="here-sort__opt here-sort__opt--active" role="menuitemradio" aria-checked="true" data-sort="most">Most viewed</button>
+                <button type="button" class="here-sort__opt" role="menuitemradio" aria-checked="false" data-sort="az">A - Z</button>
+                <button type="button" class="here-sort__opt" role="menuitemradio" aria-checked="false" data-sort="za">Z - A</button>
+              </div>
+            </span>
+          </div>
 
-          <article class="hds-card hds-card--secondary-solid hds-card--uninteractive" role="listitem">
-            <h4>Location services</h4>
-            <p>Bring high-precision location awareness to your apps and devices to improve location accuracy and make journey planning easier.</p>
-            <div class="here-card__pills">
-              <a class="hds-button hds-button--variant-secondary hds-button--size-small" href="/geocoding-and-search/docs">HERE Geocoding &amp; Search</a>
-              <a class="hds-button hds-button--variant-secondary hds-button--size-small" href="/map-rendering/docs">HERE Map Rendering</a>
-              <a class="hds-button hds-button--variant-secondary hds-button--size-small" href="/positioning/docs">HERE Positioning</a>
-              <a class="hds-button hds-button--variant-secondary hds-button--size-small" href="/routing/docs">HERE Routing</a>
-              <a class="hds-button hds-button--variant-secondary hds-button--size-small" href="/tour-planning/docs">HERE Tour Planning API</a>
-            </div>
-            <div class="here-card__footer">
-              <a class="here-seeall hds-button hds-button--variant-link hds-button--size-small" href="#" data-modal="location-services">
-                See all
-                <svg viewBox="0 0 24 24" fill="none"><path d="M5 12h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="m13 6 6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              </a>
-            </div>
-          </article>
+          <div class="here-resources__grid" role="list">
 
-          <article class="hds-card hds-card--secondary-solid hds-card--uninteractive" role="listitem">
-            <h4>Development enablers</h4>
-            <p>Build custom solutions with SDKs and development tools.</p>
-            <div class="here-card__pills">
-              <a class="hds-button hds-button--variant-secondary hds-button--size-small" href="/location-reasoning">HERE Location Reasoning</a>
-              <a class="hds-button hds-button--variant-secondary hds-button--size-small" href="/here-sdk/docs">HERE SDK</a>
-              <a class="hds-button hds-button--variant-secondary hds-button--size-small" href="/maps-api-for-js/docs">HERE Maps API for JavaScript</a>
-              <a class="hds-button hds-button--variant-secondary hds-button--size-small" href="/style-editor/docs">HERE Style Editor</a>
-            </div>
-            <div class="here-card__footer">
-              <a class="here-seeall hds-button hds-button--variant-link hds-button--size-small" href="#" data-modal="development-enablers">
-                See all
-                <svg viewBox="0 0 24 24" fill="none"><path d="M5 12h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="m13 6 6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              </a>
-            </div>
-          </article>
+            <!-- Maps (icon: map-view) -->
+            <article class="here-res-card" role="listitem">
+              <header class="here-res-card__head">
+                <span class="here-res-card__icon" aria-hidden="true">
+                  <hds-icon name="map-view" category="map-view" icon-style="outline" size="24"></hds-icon>
+                </span>
+                <div class="here-res-card__heading">
+                  <h3 class="here-res-card__title">Maps</h3>
+                  <p class="here-res-card__intro">Access, render and enrich maps across industries, global contexts.</p>
+                </div>
+              </header>
+              <ul class="here-res-list">
+                <li class="here-res-list__item"><a href="/map-rendering/docs"><span class="here-res-list__title"><span class="here-res-list__title-text">Map Rendering</span></span><span class="here-res-list__desc">Render rich, interactive maps with location data, customizable graphics with these APIs.</span></a></li>
+                <li class="here-res-list__item"><a href="/map-attributes/docs"><span class="here-res-list__title"><span class="here-res-list__title-text">Map Attributes API</span></span><span class="here-res-list__desc">Simplify access to HERE's rich map content and support tile retrieval, geographic filtering.</span></a></li>
+                <li class="here-res-list__item"><a href="/hd-live-map/docs"><span class="here-res-list__title"><span class="here-res-list__title-text">HD Live Map</span><span class="here-lock-icon" role="img" aria-label="Requires access"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true"><path d="M6 10V8a6 6 0 0 1 12 0v2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><rect x="4" y="10" width="16" height="11" rx="2" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span></span><span class="here-res-list__desc">Get intelligent, accurate data from real-time sources to innovate autonomous driving.</span></a></li>
+                <li class="here-res-list__item"><a href="/map-content/docs"><span class="here-res-list__title"><span class="here-res-list__title-text">HERE Map Content</span><span class="here-lock-icon" role="img" aria-label="Requires access"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true"><path d="M6 10V8a6 6 0 0 1 12 0v2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><rect x="4" y="10" width="16" height="11" rx="2" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span></span><span class="here-res-list__desc">Access continuously updated data and content to specifically support your business needs.</span></a></li>
+                <li class="here-res-list__item"><a href="/optimized-client-map/docs"><span class="here-res-list__title"><span class="here-res-list__title-text">Optimized Client Map</span><span class="here-lock-icon" role="img" aria-label="Requires access"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true"><path d="M6 10V8a6 6 0 0 1 12 0v2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><rect x="4" y="10" width="16" height="11" rx="2" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span></span><span class="here-res-list__desc">Render compact, performance-tuned maps for mobile, automotive and embedded contexts.</span></a></li>
+                <li class="here-res-list__item"><a href="/maps-xml/docs"><span class="here-res-list__title"><span class="here-res-list__title-text">Maps XML</span><span class="here-lock-icon" role="img" aria-label="Requires access"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true"><path d="M6 10V8a6 6 0 0 1 12 0v2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><rect x="4" y="10" width="16" height="11" rx="2" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span></span><span class="here-res-list__desc">Access rich map data in an XML structure for your OpenStreetMap context.</span></a></li>
+                <li class="here-res-list__item"><a href="/indoor-map/docs"><span class="here-res-list__title"><span class="here-res-list__title-text">Indoor Maps</span></span><span class="here-res-list__desc">Create with models of indoor spaces, building geometry, and web and mobile libraries.</span></a></li>
+                <li class="here-res-list__item"><a href="/map-feedback/docs"><span class="here-res-list__title"><span class="here-res-list__title-text">Map Feedback API</span></span><span class="here-res-list__desc">Submit map corrections and check the status of your feedback.</span></a></li>
+                <li class="here-res-list__item"><a href="/intro-to-mapping-concepts"><span class="here-res-list__title"><span class="here-res-list__title-text">Introduction to Mapping Concepts</span></span><span class="here-res-list__desc">Start with industry foundations and building with HERE.</span></a></li>
+                <li class="here-res-list__item"><a href="/custom-map-builder"><span class="here-res-list__title"><span class="here-res-list__title-text">Custom Map Builder</span><span class="here-lock-icon" role="img" aria-label="Requires access"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true"><path d="M6 10V8a6 6 0 0 1 12 0v2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><rect x="4" y="10" width="16" height="11" rx="2" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span></span><span class="here-res-list__desc">Create navigable maps with custom map content for location services and applications.</span></a></li>
+                <li class="here-res-list__item"><a href="/ndslive"><span class="here-res-list__title"><span class="here-res-list__title-text">NDS.Live</span><span class="here-lock-icon" role="img" aria-label="Requires access"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true"><path d="M6 10V8a6 6 0 0 1 12 0v2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><rect x="4" y="10" width="16" height="11" rx="2" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span></span><span class="here-res-list__desc">View how HERE implements the NDS.Live specs for ADAS, automated driving.</span></a></li>
+              </ul>
+            </article>
 
-          <article class="hds-card hds-card--secondary-solid hds-card--uninteractive" role="listitem">
-            <h4>Platform tools</h4>
-            <p>Information on authenticating, using data, and managing costs on the HERE platform.</p>
-            <div class="here-card__pills">
-              <a class="hds-button hds-button--variant-secondary hds-button--size-small" href="/identity-and-access-management/docs">Identity and access management</a>
-              <a class="hds-button hds-button--variant-secondary hds-button--size-small" href="/usage/docs">Cost management</a>
-              <a class="hds-button hds-button--variant-secondary hds-button--size-small" href="/data-sdk/docs">Data SDK</a>
-              <a class="hds-button hds-button--variant-secondary hds-button--size-small" href="/workspace/docs">Workspace</a>
-            </div>
-          </article>
+            <!-- Location Data (icon: database) -->
+            <article class="here-res-card" role="listitem">
+              <header class="here-res-card__head">
+                <span class="here-res-card__icon" aria-hidden="true">
+                  <hds-icon name="database" category="data" icon-style="outline" size="24"></hds-icon>
+                </span>
+                <div class="here-res-card__heading">
+                  <h3 class="here-res-card__title">Location Data</h3>
+                  <p class="here-res-card__intro">Get rich data, accurate locations and real-time conditions.</p>
+                </div>
+              </header>
+              <ul class="here-res-list">
+                <li class="here-res-list__item"><a href="/geocoding-and-search/docs"><span class="here-res-list__title"><span class="here-res-list__title-text">Geocoding &amp; Search</span></span><span class="here-res-list__desc">Get addresses, coordinates and places, and allow autosuggest, filtering, and more.</span></a></li>
+                <li class="here-res-list__item"><a href="/gis-data-suite/docs"><span class="here-res-list__title"><span class="here-res-list__title-text">HERE GIS Data Suite</span></span><span class="here-res-list__desc">Enhance GIS operations with a ready-to-use dataset, symbolized maps, layers and more.</span></a></li>
+                <li class="here-res-list__item"><a href="/here-sdk/docs"><span class="here-res-list__title"><span class="here-res-list__title-text">HERE SDK</span></span><span class="here-res-list__desc">Integrate high-quality mapping, geocoding and routing capabilities into your applications.</span></a></li>
+                <li class="here-res-list__item"><a href="/destination-weather/docs"><span class="here-res-list__title"><span class="here-res-list__title-text">Destination Weather API</span></span><span class="here-res-list__desc">Get weather conditions, forecasts, alerts and astronomy forecasts.</span></a></li>
+                <li class="here-res-list__item"><a href="/tracking/docs"><span class="here-res-list__title"><span class="here-res-list__title-text">Tracking API</span></span><span class="here-res-list__desc">Enable indoor and outdoor location tracking, geofencing and history for even small devices.</span></a></li>
+                <li class="here-res-list__item"><a href="/traffic-analytics/docs"><span class="here-res-list__title"><span class="here-res-list__title-text">Traffic Analytics</span></span><span class="here-res-list__desc">Get historical data on vehicle speeds on road segments for analytical applications.</span></a></li>
+                <li class="here-res-list__item"><a href="/positioning/docs"><span class="here-res-list__title"><span class="here-res-list__title-text">Positioning</span></span><span class="here-res-list__desc">Get fast, precise location data beyond GPS with satellite, Wi-Fi and cellular technologies.</span></a></li>
+                <li class="here-res-list__item"><a href="/parking/docs"><span class="here-res-list__title"><span class="here-res-list__title-text">Parking</span></span><span class="here-res-list__desc">Find on- and off-street parking with pricing details, restrictions and availability.</span></a></li>
+                <li class="here-res-list__item"><a href="/fuel-prices/docs"><span class="here-res-list__title"><span class="here-res-list__title-text">Fuel Prices API</span></span><span class="here-res-list__desc">Get dynamic data on fuel prices according to fuel type in specific stations worldwide.</span></a></li>
+                <li class="here-res-list__item"><a href="/data-sdk/docs"><span class="here-res-list__title"><span class="here-res-list__title-text">HERE Data SDK</span></span><span class="here-res-list__desc">Access, manage and process HERE data and services to build location-aware apps at scale.</span></a></li>
+                <li class="here-res-list__item"><a href="/phonetic-training-data/docs"><span class="here-res-list__title"><span class="here-res-list__title-text">Phonetic Training Data</span></span><span class="here-res-list__desc">Enhance voice engines for accuracy and recognition with location-based phonetic data.</span></a></li>
+                <li class="here-res-list__item"><a href="/data-api/docs"><span class="here-res-list__title"><span class="here-res-list__title-text">Data API</span></span><span class="here-res-list__desc">Access data and data management functions through a REST interface.</span></a></li>
+                <li class="here-res-list__item"><a href="/what3words/docs"><span class="here-res-list__title"><span class="here-res-list__title-text">HERE-hosted what3words API</span></span><span class="here-res-list__desc">Enable precise locations in any 3-meter square on Earth with 3 words.</span></a></li>
+              </ul>
+            </article>
 
-          <article class="hds-card hds-card--secondary-solid hds-card--uninteractive" role="listitem">
-            <h4>Platform policies</h4>
-            <p>Information related to your use of HERE products.</p>
-            <div class="here-card__pills">
-              <a class="hds-button hds-button--variant-secondary hds-button--size-small" href="/policies/docs/limits-and-quotas">Limits and quotas</a>
-              <a class="hds-button hds-button--variant-secondary hds-button--size-small" href="/policies/docs/product-lifecycle-policy">Product lifecycle policy</a>
-              <a class="hds-button hds-button--variant-secondary hds-button--size-small" href="/policies/docs/here-service-level-agreement">Service level agreement</a>
-              <a class="hds-button hds-button--variant-secondary hds-button--size-small" href="/policies/docs/incident-management-introduction">Incident management</a>
-              <a class="hds-button hds-button--variant-secondary hds-button--size-small" href="/coverage/docs">Coverage information</a>
-            </div>
-            <div class="here-card__footer">
-              <a class="here-seeall hds-button hds-button--variant-link hds-button--size-small" href="#" data-modal="platform-policies">
-                See all
-                <svg viewBox="0 0 24 24" fill="none"><path d="M5 12h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="m13 6 6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              </a>
-            </div>
-          </article>
+            <!-- Navigation (icon: compass) -->
+            <article class="here-res-card" role="listitem">
+              <header class="here-res-card__head">
+                <span class="here-res-card__icon" aria-hidden="true">
+                  <hds-icon name="compass" category="map-view" icon-style="outline" size="24"></hds-icon>
+                </span>
+                <div class="here-res-card__heading">
+                  <h3 class="here-res-card__title">Navigation</h3>
+                  <p class="here-res-card__intro">Calculate routes, optimize ETAs and plan trips between locations.</p>
+                </div>
+              </header>
+              <ul class="here-res-list">
+                <li class="here-res-list__item"><a href="/ev-products"><span class="here-res-list__title"><span class="here-res-list__title-text">EV Charge Points API</span></span><span class="here-res-list__desc">Access charging info, predictions and statuses, connector details, and attributes for trucks.</span></a></li>
+                <li class="here-res-list__item"><a href="/tour-planning/docs"><span class="here-res-list__title"><span class="here-res-list__title-text">Tour Planning API</span></span><span class="here-res-list__desc">Optimize multi-stop tours for field teams and fleet operations.</span></a></li>
+                <li class="here-res-list__item"><a href="/wego-pro"><span class="here-res-list__title"><span class="here-res-list__title-text">HERE WeGo Pro</span></span><span class="here-res-list__desc">Equip fleet drivers with safe, truck-specific navigation, real-time traffic and more.</span></a></li>
+                <li class="here-res-list__item"><a href="/routing"><span class="here-res-list__title"><span class="here-res-list__title-text">Routing APIs</span></span><span class="here-res-list__desc">Plan routes, optimize ETAs and support navigation for different transport types.</span></a></li>
+                <li class="here-res-list__item"><a href="/traffic-api/docs"><span class="here-res-list__title"><span class="here-res-list__title-text">Traffic API</span></span><span class="here-res-list__desc">Get info on live traffic flow data and incidents including type, location, status and times.</span></a></li>
+                <li class="here-res-list__item"><a href="/real-time-traffic/docs"><span class="here-res-list__title"><span class="here-res-list__title-text">Real-Time Traffic</span><span class="here-lock-icon" role="img" aria-label="Requires access"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true"><path d="M6 10V8a6 6 0 0 1 12 0v2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><rect x="4" y="10" width="16" height="11" rx="2" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span></span><span class="here-res-list__desc">Stream up-to-the-minute worldwide data on flows and incidents from multiple sources.</span></a></li>
+                <li class="here-res-list__item"><a href="/transit/docs"><span class="here-res-list__title"><span class="here-res-list__title-text">Transit APIs</span></span><span class="here-res-list__desc">Plan public transport journeys and get advanced intermodal routing capabilities.</span></a></li>
+                <li class="here-res-list__item"><a href="/safety-cameras/docs"><span class="here-res-list__title"><span class="here-res-list__title-text">Safety Cameras API</span></span><span class="here-res-list__desc">Access lists of fixed and mobile safety cameras, zones and known checkpoints.</span></a></li>
+                <li class="here-res-list__item"><a href="/behavioral-maneuvers/docs"><span class="here-res-list__title"><span class="here-res-list__title-text">Behavioral Maneuvers</span><span class="here-lock-icon" role="img" aria-label="Requires access"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true"><path d="M6 10V8a6 6 0 0 1 12 0v2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><rect x="4" y="10" width="16" height="11" rx="2" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span></span><span class="here-res-list__desc">Improve drive logic with anticipation, quality KPIs &amp; road coverage for autonomous driving.</span></a></li>
+                <li class="here-res-list__item"><a href="/last-meter-guidance/docs"><span class="here-res-list__title"><span class="here-res-list__title-text">Last Meter Guidance</span><span class="here-lock-icon" role="img" aria-label="Requires access"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true"><path d="M6 10V8a6 6 0 0 1 12 0v2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><rect x="4" y="10" width="16" height="11" rx="2" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span></span><span class="here-res-list__desc">Enhance deliveries with more precise positioning from parking to handover.</span></a></li>
+              </ul>
+            </article>
+
+            <!-- Developer tools (icon: code) -->
+            <article class="here-res-card" role="listitem">
+              <header class="here-res-card__head">
+                <span class="here-res-card__icon" aria-hidden="true">
+                  <hds-icon name="code" category="misc" icon-style="outline" size="24"></hds-icon>
+                </span>
+                <div class="here-res-card__heading">
+                  <h3 class="here-res-card__title">Developer tools</h3>
+                  <p class="here-res-card__intro">Build and optimize location-aware projects and applications.</p>
+                </div>
+              </header>
+              <ul class="here-res-list">
+                <li class="here-res-list__item"><a href="/maps-api-for-js/docs"><span class="here-res-list__title"><span class="here-res-list__title-text">Maps API for JavaScript</span></span><span class="here-res-list__desc">Create feature-rich, interactive maps for your web applications.</span></a></li>
+                <li class="here-res-list__item"><a href="/style-editor/docs"><span class="here-res-list__title"><span class="here-res-list__title-text">HERE Style Editor</span></span><span class="here-res-list__desc">Customize HERE map styles in an intuitive browser-based tool without writing code.</span></a></li>
+                <li class="here-res-list__item"><a href="/scenextract/docs"><span class="here-res-list__title"><span class="here-res-list__title-text">SceneXtract</span><span class="here-lock-icon" role="img" aria-label="Requires access"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true"><path d="M6 10V8a6 6 0 0 1 12 0v2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><rect x="4" y="10" width="16" height="11" rx="2" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span></span><span class="here-res-list__desc">Use natural language search to create scenes for ADAS and automated driving simulations.</span></a></li>
+                <li class="here-res-list__item"><a href="/identity-and-access-management/docs"><span class="here-res-list__title"><span class="here-res-list__title-text">Identity &amp; Access Management</span></span><span class="here-res-list__desc">Securely authenticate identities and manage access to your HERE services and resources.</span></a></li>
+                <li class="here-res-list__item"><a href="/workspace/docs"><span class="here-res-list__title"><span class="here-res-list__title-text">HERE Workspace</span></span><span class="here-res-list__desc">Enrich and transform geospatial data by leveraging batch and stream pipelines.</span></a></li>
+                <li class="here-res-list__item"><a href="/system-status/docs"><span class="here-res-list__title"><span class="here-res-list__title-text">Platform Status API</span></span><span class="here-res-list__desc">Query and monitor the health of HERE system services.</span></a></li>
+                <li class="here-res-list__item"><a href="/embedded-editor/docs"><span class="here-res-list__title"><span class="here-res-list__title-text">Embedded Editor</span></span><span class="here-res-list__desc">Integrate a lightweight map editor to enable feedback on your apps and HERE maps.</span></a></li>
+                <li class="here-res-list__item"><a href="/usage/docs"><span class="here-res-list__title"><span class="here-res-list__title-text">Cost Management</span></span><span class="here-res-list__desc">Monitor usage of map content, data, location services, pipelines and SDKs to manage costs.</span></a></li>
+                <li class="here-res-list__item"><a href="/location-reasoning"><span class="here-res-list__title"><span class="here-res-list__title-text">HERE Location Reasoning</span><hds-flag variant="subtle" size="medium">Beta</hds-flag></span><span class="here-res-list__desc">Use your AI agent to support HERE location service tasks.</span></a></li>
+              </ul>
+            </article>
+
+          </div>
 
         </div>
       </div>
     </section>
 
-    <!-- ── What's New ── -->
-		<section class="here-whatsnew" aria-label="What's new">
+    <!-- ── Get started by use case (Figma 2101:82551) ── -->
+    <section class="here-usecases" aria-label="Get started by use case">
       <div class="here-wrap">
-        <h2 class="here-section-title">What's new</h2>
+        <div class="here-usecases__inner">
+
+          <div class="here-usecases__head">
+            <h2>Get started by use case</h2>
+            <p class="here-usecases__sub">Learn the basics or view examples for developing specific scenarios.</p>
+          </div>
+
+          <div class="here-usecase-grid" role="list">
+
+            <article class="here-usecase-card" role="listitem">
+              <div class="here-usecase-card__media" style="background-image: url('https://here-dni.github.io/ReadMe-Frontend-customization/assets/images/usecase-account.png');" role="img" aria-label=""></div>
+              <div class="here-usecase-card__body">
+                <hds-flag variant="subtle" size="small" class="here-usecase-card__tag">Get started</hds-flag>
+                <h3 class="here-usecase-card__title">Set up your HERE account</h3>
+                <p class="here-usecase-card__desc">Set up your account, create keys, and make your first request.</p>
+                <hds-button variant="secondary" size="small" icon-right="arrow-right" class="here-usecase-card__cta" onclick="location.href='/get-started/page/start-here'">View how to set up</hds-button>
+              </div>
+            </article>
+
+            <article class="here-usecase-card" role="listitem">
+              <div class="here-usecase-card__media" style="background-image: url('https://here-dni.github.io/ReadMe-Frontend-customization/assets/images/usecase-ev.png');" role="img" aria-label=""></div>
+              <div class="here-usecase-card__body">
+                <hds-flag variant="subtle" size="small" class="here-usecase-card__tag">Get started with EV</hds-flag>
+                <h3 class="here-usecase-card__title">Find EV charging stations along a route</h3>
+                <p class="here-usecase-card__desc">Plan an EV route and display charging stops on a map.</p>
+                <hds-button variant="secondary" size="small" icon-right="arrow-right" class="here-usecase-card__cta" onclick="location.href='/get-started/page/find-ev-charging-stations-along-a-route'">View use case</hds-button>
+              </div>
+            </article>
+
+            <article class="here-usecase-card" role="listitem">
+              <div class="here-usecase-card__media" style="background-image: url('https://here-dni.github.io/ReadMe-Frontend-customization/assets/images/usecase-search.png');" role="img" aria-label=""></div>
+              <div class="here-usecase-card__body">
+                <hds-flag variant="subtle" size="small" class="here-usecase-card__tag">Geocoding &amp; search</hds-flag>
+                <h3 class="here-usecase-card__title">Search for a place and show it on a map</h3>
+                <p class="here-usecase-card__desc">Find an address or place and display it on an interactive map.</p>
+                <hds-button variant="secondary" size="small" icon-right="arrow-right" class="here-usecase-card__cta" onclick="location.href='/get-started/page/search-for-a-place-and-show-it-on-a-map'">View use case</hds-button>
+              </div>
+            </article>
+
+            <article class="here-usecase-card" role="listitem">
+              <div class="here-usecase-card__media" style="background-image: url('https://here-dni.github.io/ReadMe-Frontend-customization/assets/images/usecase-route.png');" role="img" aria-label=""></div>
+              <div class="here-usecase-card__body">
+                <hds-flag variant="subtle" size="small" class="here-usecase-card__tag">Routing</hds-flag>
+                <h3 class="here-usecase-card__title">Create a route between two locations</h3>
+                <p class="here-usecase-card__desc">Calculate a route with live traffic, turn-by-turn directions, and ETAs.</p>
+                <hds-button variant="secondary" size="small" icon-right="arrow-right" class="here-usecase-card__cta" onclick="location.href='/get-started/page/calculate-a-route-between-two-locations'">View use case</hds-button>
+              </div>
+            </article>
+
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ── What's new for developers ── -->
+		<section class="here-whatsnew" aria-label="What's new for developers">
+      <div class="here-wrap">
+        <h2 class="here-section-title">What's new for developers</h2>
+        <p class="here-wn-sub">Find the latest news and releases and get insights on building with HERE products and services.</p>
         <div class="here-wn-grid" role="list">
 
         <!-- Removing changelogs card until a "see all" solution is ready  
@@ -959,21 +1096,16 @@
             </div>
             <p>Updates and announcements about the HERE platform.</p>
             <div class="here-wn-links">
-              <a href=https://www.here.com/learn/blog/oct-2026-platform-release-notes rel="noopener">October 2026</a>                            
-              <a href=https://www.here.com/learn/blog/september-2026-platform-release-notes rel="noopener">September 2026</a>              
-              <a href=https://www.here.com/learn/blog/august-2026-platform-release-notes rel="noopener">August 2026</a>         
+              <a href=https://www.here.com/developer/blog/november-2026-platform-release-notes rel="noopener">November 2026</a>
+              <a href=https://www.here.com/learn/blog/oct-2026-platform-release-notes rel="noopener">October 2026</a>
+              <a href=https://www.here.com/learn/blog/september-2026-platform-release-notes rel="noopener">September 2026</a>
+              <a href=https://www.here.com/learn/blog/august-2026-platform-release-notes rel="noopener">August 2026</a>
               <a href=https://www.here.com/learn/blog/july-2026-platform-release-notes rel="noopener">July 2026</a>
               <a href=https://www.here.com/learn/blog/june-2026-platform-release-notes rel="noopener">June 2026</a>
-              <a href=https://www.here.com/learn/blog/may-2026-platform-release-notes rel="noopener">May 2026</a>
-              <a href=https://www.here.com/learn/blog/april-2026-platform-release-notes rel="noopener">April 2026</a>
-              <a href=https://www.here.com/learn/blog/march-2026-platform-release-notes rel="noopener">March 2026</a>
-              <a href=https://www.here.com/learn/blog/february-2026-platform-release-notes rel="noopener">February 2026</a>
-              <a href=https://www.here.com/learn/blog/january-2026-platform-release-notes rel="noopener">January 2026</a>
-              <a href=https://www.here.com/learn/blog/december-2025-platform-release-notes rel="noopener">December 2025</a>
             </div>
             <div class="here-wn-footer">
-              <a class="here-wn-seeall" href="https://www.here.com/learn/developer-blog?refinementList%5Bcategory%5D%5B0%5D=Release%20notes" rel="noopener">
-                See all
+              <a class="here-wn-seeall" href="https://www.here.com/developer/blog?category=Release%20notes#blog-results" rel="noopener">
+                Go to all releases on the developer blog
                 <svg viewBox="0 0 24 24" fill="none"><path d="M14 3h7v7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 14 21 3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
               </a>
             </div>
@@ -1004,10 +1136,13 @@
       </div>
     </section>
 
-    <!-- ── Videos ── -->
-    <section class="here-videos" aria-label="Videos">
+    <!-- ── Popular videos ── -->
+    <section class="here-videos" aria-label="Popular videos">
       <div class="here-wrap">
-        <h2 class="here-section-title">Videos</h2>
+        <div class="here-videos__head">
+          <h2 class="here-section-title">Popular videos</h2>
+          <a class="here-videos__more" href="https://www.youtube.com/@HERETechnologies" target="_blank" rel="noopener">Go to more videos <span aria-hidden="true">&rarr;</span></a>
+        </div>
         <div class="here-carousel" data-here-carousel>
           <div class="here-carousel__track" data-here-track>
             <article class="here-vid-card"><div class="here-vid-thumb" data-here-thumb><img src="https://img.youtube.com/vi/jA5wbygIJN8/mqdefault.jpg" alt="HERE SDK Licenses Explained"/><div class="here-vid-play"><svg viewBox="0 0 68 68" fill="none"><circle cx="34" cy="34" r="34" fill="rgba(0,0,0,0.55)"/><polygon points="27,20 54,34 27,48" fill="#fff"/></svg></div><iframe title="HERE SDK Licenses Explained" data-src="https://www.youtube-nocookie.com/embed/jA5wbygIJN8?autoplay=1" allow="accelerometer;autoplay;clipboard-write;encrypted-media;gyroscope;picture-in-picture" allowfullscreen></iframe></div><div class="here-vid-titlebar">HERE SDK Licenses Explained</div></article>
@@ -1035,6 +1170,64 @@
       </div>
     </section>
 
+    <!-- ── Policies (Figma 2101:82573) ── -->
+    <section class="here-policies" aria-label="Policies">
+      <div class="here-wrap">
+        <div class="here-policies__inner">
+
+          <div class="here-policies__head">
+            <h2>Policies</h2>
+            <p class="here-policies__sub">Get the important information relevant to using and developing with products and services.</p>
+          </div>
+
+          <div class="here-policies__container">
+            <div class="here-policies__row" role="list">
+              <article class="here-policy-item" role="listitem">
+                <a href="/policies/docs/limits-and-quotas">
+                  <span class="here-policy-item__title"><span class="here-policy-item__title-text">Limits and quotas</span></span>
+                  <span class="here-policy-item__desc">Find limits, coverage and quotas for APIs, identity and access management and more.</span>
+                </a>
+              </article>
+              <article class="here-policy-item" role="listitem">
+                <a href="/policies/docs/here-service-level-agreement">
+                  <span class="here-policy-item__title"><span class="here-policy-item__title-text">Service level agreement</span></span>
+                  <span class="here-policy-item__desc">Read about service level availability and response times and related support plans.</span>
+                </a>
+              </article>
+              <article class="here-policy-item" role="listitem">
+                <a href="/policies/docs/incident-management-introduction">
+                  <span class="here-policy-item__title"><span class="here-policy-item__title-text">Incident management</span></span>
+                  <span class="here-policy-item__desc">Read about how HERE approaches disruptions and downtime for specific products and services.</span>
+                </a>
+              </article>
+              <article class="here-policy-item" role="listitem">
+                <a href="/policies/docs/product-lifecycle-policy">
+                  <span class="here-policy-item__title"><span class="here-policy-item__title-text">Product lifecycle policy</span></span>
+                  <span class="here-policy-item__desc">Read about the phases HERE products progress through and end-of-life timelines.</span>
+                </a>
+              </article>
+            </div>
+
+            <div class="here-policies__row" role="list">
+              <article class="here-policy-item" role="listitem">
+                <a href="/policies/docs/location-services-essential-data-processing">
+                  <span class="here-policy-item__title"><span class="here-policy-item__title-text">Essential data processing</span></span>
+                  <span class="here-policy-item__desc">Understand the data HERE processes to deliver its products and services.</span>
+                </a>
+              </article>
+              <article class="here-policy-item" role="listitem">
+                <a href="/local-maps-regulatory-approval">
+                  <span class="here-policy-item__title"><span class="here-policy-item__title-text">Local maps regulatory approval</span><span class="here-lock-icon" role="img" aria-label="Requires access"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true"><path d="M6 10V8a6 6 0 0 1 12 0v2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><rect x="4" y="10" width="16" height="11" rx="2" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span></span>
+                  <span class="here-policy-item__desc">Country-level approvals required to use map data.</span>
+                </a>
+              </article>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
   </div>
   <!-- /EN -->
 
@@ -1042,157 +1235,286 @@
   <!-- ══════════════════════════════════════════════════════════════
        JAPANESE
        ══════════════════════════════════════════════════════════════ -->
-  <div class="here-i18n" data-lang="ja" lang="ja">
+<div class="here-i18n" data-lang="ja" lang="ja">
 
     <!-- ── Hero ── -->
-    <section class="here-hero" aria-label="ヒーロー">
+    <section class="here-hero" aria-label="Hero">
       <div class="here-wrap">
         <div class="here-lang-row" aria-label="言語">
           <!-- ── MCP banner (inside lang row) ── -->
-          <aside class="here-mcp-banner" role="region" aria-label="AIドキュメントのお知らせ">
+          <aside class="here-mcp-banner" role="region" aria-label="AI ドキュメントに関するお知らせ">
             <div class="here-mcp-banner__content">
-              <span class="here-mcp-banner__icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <circle cx="12" cy="12" r="3"/>
-                  <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
-                </svg>
-              </span>
-              <span class="here-mcp-banner__text">
-                <strong>AIを活用していますか？</strong> HEREドキュメントMCPを利用すると、AIコーディングエージェントからHEREドキュメントに接続し、最新の製品情報や技術ドキュメントをIDEで直接利用できます。
-              </span>
+              <span class="here-mcp-banner__icon" aria-hidden="true"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"> <circle cx="12" cy="12" r="3"/> <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/> </svg> </span> <span class="here-mcp-banner__text"> HEREドキュメントMCPを利用すると、AIコーディングエージェントからHEREドキュメントに接続し、最新の製品情報や技術ドキュメントをIDEで直接利用できます。</span>
             </div>
-            <a href="https://knowledge.here.com/csm_kb?id=public_kb_csm_details&number=KB0028413" target="_blank" rel="noopener" class="here-mcp-banner__cta">ドキュメントを表示（英語） &#8594;</a>
+            <a href="https://knowledge.here.com/csm_kb?id=public_kb_csm_details&amp;number=KB0028413" target="_blank" rel="noopener" class="here-mcp-banner__cta">ドキュメントを見る →</a>
           </aside>
 
-          <hds-switcher size="small" data-here-lang-toggle>
-            <hds-switcher-tab data-lang="en">EN</hds-switcher-tab>
-            <hds-switcher-tab selected data-lang="ja">日本語</hds-switcher-tab>
-          </hds-switcher>
         </div>
 
         <div class="here-hero__wrap">
-          <h1 class="hds-heading1--mega">HERE ドキュメント</h1>
-          <p class="here-hero__subtitle">製品や技術に関する質問の答えを見つけましょう。より多くの内容と最新の情報については、英語版をご覧ください。
-</p>
-          <div class="here-search-proxy" data-here-search-proxy>
-            <hds-hero-search data-here-hero-search placeholder="検索" style="width: min(640px, 100%);">
-              <span slot="right" class="here-search__kbd" aria-hidden="true">⌘ K</span>
-            </hds-hero-search>
-            <button
-              class="here-search-proxy__overlay"
-              type="button"
-              aria-label="検索を開く"
-              data-here-search-overlay
-            ></button>
+          <h1 class="hds-heading1--mega">HEREドキュメント</h1>
+          <p class="here-hero__subtitle">HEREの製品やサービスを活用した開発に役立つ API リファレンス、開発者ガイド、各種リソースを参照できます。</p>
+          <!-- Search + Ask AI row (Figma 2411:102024) -->
+          <div class="here-hero__search-row">
+            <!-- Search proxy: overlay button intercepts click → opens ReadMe ⌘K modal -->
+            <div class="here-search-proxy" data-here-search-proxy>
+              <hds-hero-search data-here-hero-search placeholder="製品、キーワード、またはソリューションで検索"> <span slot="right" class="here-search__kbd" aria-hidden="true">⌘ K</span> </hds-hero-search> <button
+                class="here-search-proxy__overlay"
+                type="button"
+                aria-label="検索"
+                data-here-search-overlay
+              ></button>
+            </div>
+            <!-- Ask AI (Figma 2411:102024) — proxies to the header Ask AI trigger via the Ask AI proxy script below --> <button class="here-hero__askai" type="button" data-here-hero-askai> <svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"> <path d="M14 9H13V7H14C14.2652 7 14.5196 6.89464 14.7071 6.70711C14.8946 6.51957 15 6.26522 15 6C15 5.73478 14.8946 5.48043 14.7071 5.29289C14.5196 5.10536 14.2652 5 14 5H13V3H11V2C11 1.73478 10.8946 1.48043 10.7071 1.29289C10.5196 1.10536 10.2652 1 10 1C9.73478 1 9.48043 1.10536 9.29289 1.29289C9.10536 1.48043 9 1.73478 9 2V3H7V2C7 1.73478 6.89464 1.48043 6.70711 1.29289C6.51957 1.10536 6.26522 1 6 1C5.73478 1 5.48043 1.10536 5.29289 1.29289C5.10536 1.48043 5 1.73478 5 2V3H3V5H2C1.73478 5 1.48043 5.10536 1.29289 5.29289C1.10536 5.48043 1 5.73478 1 6C1 6.26522 1.10536 6.51957 1.29289 6.70711C1.48043 6.89464 1.73478 7 2 7H3V9H2C1.73478 9 1.48043 9.10536 1.29289 9.29289C1.10536 9.48043 1 9.73478 1 10C1 10.2652 1.10536 10.5196 1.29289 10.7071C1.48043 10.8946 1.73478 11 2 11H3V13H5V14C5 14.2652 5.10536 14.5196 5.29289 14.7071C5.48043 14.8946 5.73478 15 6 15C6.26522 15 6.51957 14.8946 6.70711 14.7071C6.89464 14.5196 7 14.2652 7 14V13H9V14C9 14.2652 9.10536 14.5196 9.29289 14.7071C9.48043 14.8946 9.73478 15 10 15C10.2652 15 10.5196 14.8946 10.7071 14.7071C10.8946 14.5196 11 14.2652 11 14V13H13V11H14C14.2652 11 14.5196 10.8946 14.7071 10.7071C14.8946 10.5196 15 10.2652 15 10C15 9.73478 14.8946 9.48043 14.7071 9.29289C14.5196 9.10536 14.2652 9 14 9ZM11 11H5V5H11V11ZM9 9H7V7H9V9Z" fill="currentColor"/> </svg> <span>AI に聞く</span> </button>
+          </div>
+          <!-- Popular searches -->
+          <div class="here-popular-searches" aria-label="よく検索されるトピック">
+            <span class="here-popular-searches__label">よく検索されるトピック：</span>
+            <div class="here-popular-searches__links">
+              <a class="hds-button hds-button--variant-secondary hds-button--size-extra-small" href="/geocoding-and-search/ja/docs/introduction-to-here-geocoding-search-api-v7">Geocoding &amp; Search</a> <a class="hds-button hds-button--variant-secondary hds-button--size-extra-small" data-here-skip-access-guard href="/routing/ja/docs/routing-v8-intro">Routing API v8</a> <a class="hds-button hds-button--variant-secondary hds-button--size-extra-small" href="/maps-api-for-js/ja/v1.0/docs/introduction-maps-api-for-javascript">Maps API for JavaScript</a> <a class="hds-button hds-button--variant-secondary hds-button--size-extra-small" href="/here-sdk/ja/v4/docs/android-readme">HERE SDK for Android</a>
+            </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ── Documentation cards ── -->
-    <section class="here-body" aria-label="ドキュメント">
+    <!-- ── Explore technical resources (Figma 2101:82535) ── -->
+    <section class="here-resources" aria-label="技術リソースを探す" data-show-desc="1">
       <div class="here-wrap">
-        <h2 class="here-section-title">ドキュメント</h2>
-        <div class="here-doc-grid" role="list">
-          
-          <article class="hds-card hds-card--secondary-solid hds-card--uninteractive" role="listitem">
-            <h4>ダイナミックマップ</h4>
-            <p>動的コンテンツ関連のAPIをアプリやサービスに活用して、ドライバーが安全・快適かつ予定どおりに目的地へ到着できるよう支援します。</p>
-            <div class="here-card__pills">
-              <a class="hds-button hds-button--variant-secondary hds-button--size-small" href="/traffic-api/ja/v1.0/docs/introduction-to-here-traffic-api-v7">HERE Traffic API</a>
-              <a class="hds-button hds-button--variant-secondary hds-button--size-small" href="/map-attributes/ja/v1.0/docs/intro-map-attributes">HERE Map Attributes</a>
-            </div>
-          </article>
+        <div class="here-resources__inner">
 
-          <article class="hds-card hds-card--secondary-solid hds-card--uninteractive" role="listitem">
-            <h3 class="here-card__title">地図とデータ</h3>
-            <p class="here-card__desc">世界中を走行する多数のマッピング車両から得られる最新の位置情報データを活用し、精度の高い地図やカスタムレイヤーを構築できます。</p>
-            <div class="here-card__pills">
-              <a class="hds-button hds-button--variant-secondary hds-button--size-small" href="/indoor-map/ja/v1.0/docs/indoor-map-readme">HERE Indoor Map</a>
-            </div>
-          </article>
+          <div class="here-resources__head">
+            <h2>技術リソースを探す</h2>
+            <p class="here-resources__sub">HEREのすべての製品とサービスを閲覧するか、ソリューション別に絞り込めます。</p>
+          </div>
 
-          <article class="hds-card hds-card--secondary-solid hds-card--uninteractive" role="listitem">
-            <h3 class="here-card__title">ロケーションサービス</h3>
-            <p class="here-card__desc">アプリやデバイスに高精度な位置情報を組み込み、測位精度の向上やルート・旅程計画をより簡単にします。</p>
-            <div class="here-card__pills">
-              <a class="hds-button hds-button--variant-secondary hds-button--size-small" href="/geocoding-and-search/ja/v1.0/docs/introduction-to-here-geocoding-search-api-v7">HERE Geocoding & Search</a>
-              <a class="hds-button hds-button--variant-secondary hds-button--size-small" href="/routing/ja/v1.0/docs/intro-geofencing">HERE Routing</a>
-              <a class="hds-button hds-button--variant-secondary hds-button--size-small" href="/tour-planning/ja/v1.0/docs/introduction-tour-planning">HERE Tour Planning API</a>
-              <a class="hds-button hds-button--variant-secondary hds-button--size-small" href="/map-rendering/ja/v1.0/docs/introduction-vector-tile-api">HERE Map Rendering</a>
-              <a class="hds-button hds-button--variant-secondary hds-button--size-small" href="/tracking/ja/v1.0/docs/readme">HERE Tracking API</a>
-            </div>
-          </article>
-          
-          <article class="hds-card hds-card--secondary-solid hds-card--uninteractive" role="listitem">
-            <h3 class="here-card__title">開発支援ツール</h3>
-            <p class="here-card__desc">開発ツールを使ってカスタムソリューションを構築する。</p>
-            <div class="here-card__pills">
-              <a class="hds-button hds-button--variant-secondary hds-button--size-small" href="/maps-api-for-js/ja/v1.0/docs/introduction-maps-api-for-javascript">HERE Maps API for JavaScript</a>
-              <a class="hds-button hds-button--variant-secondary hds-button--size-small" href="/here-sdk/ja/v4.0/docs/android-readme">HERE SDK</a>
-            </div>
-          </article>
+          <div class="here-resources__filters" role="group" aria-label="絞り込み">
+            <span class="here-solfilter" data-here-solfilter data-here-solfilter-labels='{"all":"ソリューションポートフォリオを表示","adas":"ADAS・自動運転","navigation":"地図・ナビゲーション","fleet":"フリート、モビリティ、輸送","gis":"GIS・ロケーションインテリジェンス"}'> <hds-button variant="secondary" size="small" data-here-solfilter-trigger aria-haspopup="true" aria-expanded="false">ソリューションポートフォリオを表示<svg class="here-btn-chevron" aria-hidden="true" viewBox="0 0 16 16" width="16" height="16" fill="none"><path d="M3.5 6l4.5 4.5L12.5 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></hds-button>
+              <div class="here-solfilter__menu" role="menu" hidden>
+                <button type="button" class="here-solfilter__opt here-solfilter__opt--active" role="menuitemradio" aria-checked="true" data-sol="all">すべての製品とサービスを表示</button> <span class="here-solfilter__label" aria-hidden="true">絞り込み条件：</span><button type="button" class="here-solfilter__opt" role="menuitemradio" aria-checked="false" data-sol="adas">ADAS・自動運転</button> <button type="button" class="here-solfilter__opt" role="menuitemradio" aria-checked="false" data-sol="navigation">地図・ナビゲーション</button> <button type="button" class="here-solfilter__opt" role="menuitemradio" aria-checked="false" data-sol="fleet">フリート、モビリティ、輸送</button> <button type="button" class="here-solfilter__opt" role="menuitemradio" aria-checked="false" data-sol="gis">GIS・ロケーションインテリジェンス</button>
+              </div>
+            </span> <hds-button variant="secondary" size="small" selectable data-here-apis-chip>API を表示</hds-button> <hds-button variant="subtle" size="small" data-here-clear-all>すべてクリア</hds-button> <hds-toggle aria-label="説明を表示" data-here-desc-toggle checked>説明を表示</hds-toggle> <span class="here-filter-divider" aria-hidden="true"></span> <span class="here-sort" data-here-sort data-here-sort-labels='{"most":"並び替え：閲覧数の多い順","az":"並び替え：アルファベット順 (A - Z)","za":"並び替え：アルファベット順 (Z - A)"}'> <hds-button variant="subtle" size="small" data-here-sort-trigger aria-haspopup="true" aria-expanded="false">並び替え：閲覧数の多い順<svg class="here-btn-chevron" aria-hidden="true" viewBox="0 0 16 16" width="16" height="16" fill="none"><path d="M3.5 6l4.5 4.5L12.5 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></hds-button>
+              <div class="here-sort__menu" role="menu" hidden>
+                <button type="button" class="here-sort__opt here-sort__opt--active" role="menuitemradio" aria-checked="true" data-sort="most">閲覧数の多い順</button> <button type="button" class="here-sort__opt" role="menuitemradio" aria-checked="false" data-sort="az">アルファベット順 (A - Z)</button> <button type="button" class="here-sort__opt" role="menuitemradio" aria-checked="false" data-sort="za">アルファベット順 (Z - A)</button>
+              </div>
+            </span>
+          </div>
 
-          <article class="hds-card hds-card--secondary-solid hds-card--uninteractive" role="listitem">
-            <h3 class="here-card__title">プラットフォーム管理</h3>
-            <p class="here-card__desc">認証、データ利用、コスト管理など、HERE プラットフォームの運用に関する情報。ID とアクセス管理。</p>
-            <div class="here-card__pills">
-              <a class="hds-button hds-button--variant-secondary hds-button--size-small" href="/usage/ja/v1.0/docs/cost-management-dev-guide-readme">コスト管理</a>
-              <a class="hds-button hds-button--variant-secondary hds-button--size-small" href="/identity-and-access-management/ja/v1.0/docs/readme">アイデンティティとアクセス管理</a>
-            </div>
-          </article>
+          <div class="here-resources__grid" role="list">
 
-          <article class="hds-card hds-card--secondary-solid hds-card--uninteractive" role="listitem">
-            <h3 class="here-card__title">プラットフォーム ポリシー</h3>
-            <p class="here-card__desc">HERE 製品の利用に関する情報です。</p>
-            <div class="here-card__pills">
-              <a class="hds-button hds-button--variant-secondary hds-button--size-small" href="/policies/ja/v1.0/docs/product-lifecycle-policy">製品ライフサイクルポリシー</a>
-              <a class="hds-button hds-button--variant-secondary hds-button--size-small" href="/policies/ja/v1.0/docs/here-service-level-agreement">サービスレベル契約</a>
-            </div>
-          </article>
+            <!-- Maps (icon: map-view) -->
+            <article class="here-res-card" role="listitem">
+              <header class="here-res-card__head">
+                <span class="here-res-card__icon" aria-hidden="true"> <hds-icon name="map-view" category="map-view" icon-style="outline" size="24"></hds-icon> </span>
+                <div class="here-res-card__heading">
+                  <h3 class="here-res-card__title">地図</h3>
+                  <p class="here-res-card__intro">業界や地域を問わず、地図へのアクセス、レンダリング、データ拡張を実現します。</p>
+                </div>
+              </header>
+              <ul class="here-res-list">
+                <li class="here-res-list__item"><a href="/map-rendering/ja/docs/introduction-vector-tile-api"><span class="here-res-list__title"><span class="here-res-list__title-text">Map Rendering</span></span><span class="here-res-list__desc">API を使用して、位置情報データを活用した高度なインタラクティブマップや、カスタマイズ可能なグラフィックスをレンダリングできます。</span></a></li>
+                <li class="here-res-list__item"><a href="/map-attributes/ja/docs/intro-map-attributes"><span class="here-res-list__title"><span class="here-res-list__title-text">Map Attributes API</span></span><span class="here-res-list__desc">HEREの豊富な地図コンテンツへのアクセスを簡素化し、タイルの取得や地理空間フィルタリングをサポートします。</span></a></li>
+                <li class="here-res-list__item"><a href="/hd-live-map/docs"><span class="here-res-list__title"><span class="here-res-list__title-text">HD Live Map</span><span class="here-lock-icon" role="img" aria-label="アクセスが必要です"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true"><path d="M6 10V8a6 6 0 0 1 12 0v2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><rect x="4" y="10" width="16" height="11" rx="2" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span></span><span class="here-res-list__desc">リアルタイムデータソースからインテリジェントかつ高精度なデータを取得し、自動運転システムの開発を支援します。</span></a></li>
+                <li class="here-res-list__item"><a href="/map-content/docs"><span class="here-res-list__title"><span class="here-res-list__title-text">HERE Map Content</span><span class="here-lock-icon" role="img" aria-label="アクセスが必要です"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true"><path d="M6 10V8a6 6 0 0 1 12 0v2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><rect x="4" y="10" width="16" height="11" rx="2" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span></span><span class="here-res-list__desc">継続的に更新されるデータとコンテンツにアクセスし、ビジネス要件をサポートします。</span></a></li>
+                <li class="here-res-list__item"><a href="/optimized-client-map/docs"><span class="here-res-list__title"><span class="here-res-list__title-text">Optimized Client Map</span><span class="here-lock-icon" role="img" aria-label="アクセスが必要です"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true"><path d="M6 10V8a6 6 0 0 1 12 0v2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><rect x="4" y="10" width="16" height="11" rx="2" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span></span><span class="here-res-list__desc">モバイル、車載、組み込み環境向けに、コンパクトかつ高性能な地図をレンダリングします。</span></a></li>
+                <li class="here-res-list__item"><a href="/maps-xml/docs"><span class="here-res-list__title"><span class="here-res-list__title-text">Maps XML</span><span class="here-lock-icon" role="img" aria-label="アクセスが必要です"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true"><path d="M6 10V8a6 6 0 0 1 12 0v2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><rect x="4" y="10" width="16" height="11" rx="2" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span></span><span class="here-res-list__desc">OpenStreetMap 向けの豊富な地図データを XML 形式で利用できます。</span></a></li>
+                <li class="here-res-list__item"><a href="/indoor-map/ja/docs/indoor-map-readme"><span class="here-res-list__title"><span class="here-res-list__title-text">Indoor Maps</span></span><span class="here-res-list__desc">屋内空間モデル、建物ジオメトリおよびWebとモバイル向けライブラリで開発できます。</span></a></li>
+                <li class="here-res-list__item"><a href="/map-feedback/docs"><span class="here-res-list__title"><span class="here-res-list__title-text">Map Feedback API</span></span><span class="here-res-list__desc">地図の修正提案を送信し、フィードバックの状況を確認できます。</span></a></li>
+                <li class="here-res-list__item"><a href="/intro-to-mapping-concepts"><span class="here-res-list__title"><span class="here-res-list__title-text">マッピングの基本概念</span></span><span class="here-res-list__desc">業界の基礎から学び、HEREを活用した開発を始めましょう。</span></a></li>
+                <li class="here-res-list__item"><a href="/custom-map-builder"><span class="here-res-list__title"><span class="here-res-list__title-text">Custom Map Builder</span><span class="here-lock-icon" role="img" aria-label="アクセスが必要です"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true"><path d="M6 10V8a6 6 0 0 1 12 0v2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><rect x="4" y="10" width="16" height="11" rx="2" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span></span><span class="here-res-list__desc">位置情報サービスやアプリケーション向けに、独自の地図コンテンツを備えたナビゲーション対応地図を作成します。</span></a></li>
+                <li class="here-res-list__item"><a href="/ndslive"><span class="here-res-list__title"><span class="here-res-list__title-text">NDS.Live</span><span class="here-lock-icon" role="img" aria-label="アクセスが必要です"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true"><path d="M6 10V8a6 6 0 0 1 12 0v2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><rect x="4" y="10" width="16" height="11" rx="2" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span></span><span class="here-res-list__desc">ADASおよび自動運転向けに、HEREがNDS.Live仕様をどのように実装しているかを確認します。</span></a></li>
+              </ul>
+            </article>
+
+            <!-- Location Data (icon: database) -->
+            <article class="here-res-card" role="listitem">
+              <header class="here-res-card__head">
+                <span class="here-res-card__icon" aria-hidden="true"> <hds-icon name="database" category="data" icon-style="outline" size="24"></hds-icon> </span>
+                <div class="here-res-card__heading">
+                  <h3 class="here-res-card__title">位置データ</h3>
+                  <p class="here-res-card__intro">豊富なデータ、高精度な位置情報、リアルタイムの状況データを取得できます。</p>
+                </div>
+              </header>
+              <ul class="here-res-list">
+                <li class="here-res-list__item"><a href="/geocoding-and-search/ja/docs/introduction-to-here-geocoding-search-api-v7"><span class="here-res-list__title"><span class="here-res-list__title-text">Geocoding &amp; Search</span></span><span class="here-res-list__desc">住所、座標、場所情報を取得し、オートサジェスト、絞り込み検索などを実現します。</span></a></li>
+                <li class="here-res-list__item"><a href="/gis-data-suite/docs"><span class="here-res-list__title"><span class="here-res-list__title-text">HERE GIS Data Suite</span></span><span class="here-res-list__desc">すぐに利用可能なデータセットや地図レイヤーを活用し、GISワークフローを効率化できます。</span></a></li>
+                <li class="here-res-list__item"><a href="/here-sdk/ja/v4/docs/android-readme"><span class="here-res-list__title"><span class="here-res-list__title-text">HERE SDK</span></span><span class="here-res-list__desc">高品質のマッピング、ジオコーディング、ルーティング機能をアプリケーションに統合します。</span></a></li>
+                <li class="here-res-list__item"><a href="/destination-weather/docs"><span class="here-res-list__title"><span class="here-res-list__title-text">Destination Weather</span></span><span class="here-res-list__desc">現在の気象状況や天気予報、気象警報、天文情報を取得できます。</span></a></li>
+                <li class="here-res-list__item"><a href="/tracking/ja/v1.0/docs/readme"><span class="here-res-list__title"><span class="here-res-list__title-text">Tracking API</span></span><span class="here-res-list__desc">小さなデバイスでも、屋内と屋外の位置追跡、ジオフェンシング、履歴を有効にできます。</span></a></li>
+                <li class="here-res-list__item"><a href="/traffic-analytics/docs"><span class="here-res-list__title"><span class="here-res-list__title-text">Traffic Analytics</span></span><span class="here-res-list__desc">道路セグメントごとの車両速度の履歴データを活用し、交通状況や移動パターンを分析できます。</span></a></li>
+                <li class="here-res-list__item"><a href="/positioning/docs"><span class="here-res-list__title"><span class="here-res-list__title-text">Positioning</span></span><span class="here-res-list__desc">衛星、Wi‑Fi、携帯電話ネットワークを活用し、GPSを超える高速かつ高精度な位置情報を取得できます。</span></a></li>
+                <li class="here-res-list__item"><a href="/parking/docs"><span class="here-res-list__title"><span class="here-res-list__title-text">Parking</span></span><span class="here-res-list__desc">路上および路外の駐車場情報を検索し、料金や利用条件、空き状況を取得できます。</span></a></li>
+                <li class="here-res-list__item"><a href="/fuel-prices/docs"><span class="here-res-list__title"><span class="here-res-list__title-text">Fuel Prices API</span></span><span class="here-res-list__desc">世界中のガソリンスタンドにおける、燃料種類別の最新燃料価格データを取得できます。</span></a></li>
+                <li class="here-res-list__item"><a href="/data-sdk/docs"><span class="here-res-list__title"><span class="here-res-list__title-text">HERE Data SDK</span></span><span class="here-res-list__desc">HERE のデータとサービスにアクセスし、管理および処理することで、位置情報を活用したアプリケーションを大規模に構築します。</span></a></li>
+                <li class="here-res-list__item"><a href="/phonetic-training-data/docs"><span class="here-res-list__title"><span class="here-res-list__title-text">Phonetic Training Data</span></span><span class="here-res-list__desc">位置情報に基づく音声データを活用して、音声エンジンの認識精度を向上させます。</span></a></li>
+                <li class="here-res-list__item"><a href="/data-api/docs"><span class="here-res-list__title"><span class="here-res-list__title-text">Data API</span></span><span class="here-res-list__desc">RESTインターフェイスを通じて、データおよびデータ管理機能にアクセスします。</span></a></li>
+                <li class="here-res-list__item"><a href="/what3words/docs"><span class="here-res-list__title"><span class="here-res-list__title-text">HERE-hosted what3words API</span></span><span class="here-res-list__desc">3つの単語で、地球上のあらゆる3メートル四方の場所を正確に指定できます。</span></a></li>
+              </ul>
+            </article>
+
+            <!-- Navigation (icon: compass) -->
+            <article class="here-res-card" role="listitem">
+              <header class="here-res-card__head">
+                <span class="here-res-card__icon" aria-hidden="true"> <hds-icon name="compass" category="map-view" icon-style="outline" size="24"></hds-icon> </span>
+                <div class="here-res-card__heading">
+                  <h3 class="here-res-card__title">ナビゲーション</h3>
+                  <p class="here-res-card__intro">ルートを計算し、到着予定時刻（ETA）を最適化して、地点間の移動計画を作成します。</p>
+                </div>
+              </header>
+              <ul class="here-res-list">
+                <li class="here-res-list__item"><a href="/ev-products"><span class="here-res-list__title"><span class="here-res-list__title-text">EV Charge Points API</span></span><span class="here-res-list__desc">トラックの充電情報、予測とステータス、コネクタの詳細、および属性にアクセスします。</span></a></li>
+                <li class="here-res-list__item"><a href="/tour-planning/ja/docs/introduction-tour-planning"><span class="here-res-list__title"><span class="here-res-list__title-text">Tour Planning API</span></span><span class="here-res-list__desc">フィールドチームと車両運用のマルチストップツアーを最適化します。</span></a></li>
+                <li class="here-res-list__item"><a href="/wego-pro"><span class="here-res-list__title"><span class="here-res-list__title-text">HERE WeGo Pro</span></span><span class="here-res-list__desc">車両ドライバーに、安全かつトラック専用のナビゲーション、リアルタイムの交通情報などを提供します。</span></a></li>
+                <li class="here-res-list__item"><a href="/routing/ja/docs/routing-v8-intro"><span class="here-res-list__title"><span class="here-res-list__title-text">Routing APIs</span></span><span class="here-res-list__desc">ルートの計画、到着予定時刻（ETA） の最適化、さまざまな輸送タイプのナビゲーションをサポートします。</span></a></li>
+                <li class="here-res-list__item"><a href="/traffic-api/ja/docs/introduction-to-here-traffic-api-v7"><span class="here-res-list__title"><span class="here-res-list__title-text">Traffic API</span></span><span class="here-res-list__desc">タイプ、場所、ステータス、時間など、ライブトラフィックフローデータとインシデントに関する情報を取得します。</span></a></li>
+                <li class="here-res-list__item"><a href="/real-time-traffic/docs"><span class="here-res-list__title"><span class="here-res-list__title-text">Real-Time Traffic</span><span class="here-lock-icon" role="img" aria-label="アクセスが必要です"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true"><path d="M6 10V8a6 6 0 0 1 12 0v2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><rect x="4" y="10" width="16" height="11" rx="2" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span></span><span class="here-res-list__desc">複数のソースから収集した世界各地の交通流情報や交通インシデント情報をリアルタイムで配信します。</span></a></li>
+                <li class="here-res-list__item"><a href="/transit/docs"><span class="here-res-list__title"><span class="here-res-list__title-text">Transit APIs</span></span><span class="here-res-list__desc">公共交通機関を利用した移動経路を計画し、複数の交通手段を組み合わせた高度なルーティング機能を利用できます。</span></a></li>
+                <li class="here-res-list__item"><a href="/safety-cameras/docs"><span class="here-res-list__title"><span class="here-res-list__title-text">Safety Cameras API</span></span><span class="here-res-list__desc">固定式および移動式セーフティカメラ、ゾーン、既知のチェックポイントのリストにアクセスします。</span></a></li>
+                <li class="here-res-list__item"><a href="/behavioral-maneuvers/docs"><span class="here-res-list__title"><span class="here-res-list__title-text">Behavioral Maneuvers</span><span class="here-lock-icon" role="img" aria-label="アクセスが必要です"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true"><path d="M6 10V8a6 6 0 0 1 12 0v2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><rect x="4" y="10" width="16" height="11" rx="2" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span></span><span class="here-res-list__desc">予測情報、品質 KPI、および道路網カバレッジを活用して、自動運転向けの走行制御ロジックを改善します。</span></a></li>
+                <li class="here-res-list__item"><a href="/last-meter-guidance/docs"><span class="here-res-list__title"><span class="here-res-list__title-text">Last Meter Guidance</span><span class="here-lock-icon" role="img" aria-label="アクセスが必要です"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true"><path d="M6 10V8a6 6 0 0 1 12 0v2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><rect x="4" y="10" width="16" height="11" rx="2" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span></span><span class="here-res-list__desc">駐車から引き渡しまでの各段階において、より高精度な位置情報を活用して配送業務を強化します。</span></a></li>
+              </ul>
+            </article>
+
+            <!-- Developer tools (icon: code) -->
+            <article class="here-res-card" role="listitem">
+              <header class="here-res-card__head">
+                <span class="here-res-card__icon" aria-hidden="true"> <hds-icon name="code" category="misc" icon-style="outline" size="24"></hds-icon> </span>
+                <div class="here-res-card__heading">
+                  <h3 class="here-res-card__title">開発者ツール</h3>
+                  <p class="here-res-card__intro">位置情報を活用したプロジェクトやアプリケーションを構築し、最適化します。</p>
+                </div>
+              </header>
+              <ul class="here-res-list">
+                <li class="here-res-list__item"><a href="/maps-api-for-js/ja/v1.0/docs/introduction-maps-api-for-javascript"><span class="here-res-list__title"><span class="here-res-list__title-text">Maps API for JavaScript</span></span><span class="here-res-list__desc">Web アプリケーション向けに、機能豊富でインタラクティブなマップを作成できます。</span></a></li>
+                <li class="here-res-list__item"><a href="/style-editor/docs"><span class="here-res-list__title"><span class="here-res-list__title-text">HERE Style Editor</span></span><span class="here-res-list__desc">直感的なブラウザベースのツールで HERE マップスタイルをカスタマイズできます。</span></a></li>
+                <li class="here-res-list__item"><a href="/scenextract/docs"><span class="here-res-list__title"><span class="here-res-list__title-text">SceneXtract</span><span class="here-lock-icon" role="img" aria-label="アクセスが必要です"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true"><path d="M6 10V8a6 6 0 0 1 12 0v2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><rect x="4" y="10" width="16" height="11" rx="2" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span></span><span class="here-res-list__desc">自然言語検索を使用して ADAS や自動運転シミュレーション用のシーンを作成します。</span></a></li>
+                <li class="here-res-list__item"><a href="/identity-and-access-management/ja/docs/readme"><span class="here-res-list__title"><span class="here-res-list__title-text">ID およびアクセス管理</span></span><span class="here-res-list__desc">IDを安全に認証し、HEREサービスとリソースへのアクセスを管理します。</span></a></li>
+                <li class="here-res-list__item"><a href="/workspace/docs"><span class="here-res-list__title"><span class="here-res-list__title-text">HERE Workspace</span></span><span class="here-res-list__desc">バッチパイプラインとストリームパイプラインを活用して、地理空間データを充実させ、変換します。</span></a></li>
+                <li class="here-res-list__item"><a href="/system-status/docs"><span class="here-res-list__title"><span class="here-res-list__title-text">Platform Status API</span></span><span class="here-res-list__desc">HERE システムサービスの状態を照会して監視します。</span></a></li>
+                <li class="here-res-list__item"><a href="/embedded-editor/docs"><span class="here-res-list__title"><span class="here-res-list__title-text">Embedded Editor</span></span><span class="here-res-list__desc">アプリとHEREマップに関するフィードバックを可能にします。</span></a></li>
+                <li class="here-res-list__item"><a href="/usage/ja/docs/cost-management-dev-guide-readme"><span class="here-res-list__title"><span class="here-res-list__title-text">コスト管理</span></span><span class="here-res-list__desc">データ、位置情報サービス、パイプライン、SDKの使用状況を監視してコストを管理します。</span></a></li>
+                <li class="here-res-list__item"><a href="/location-reasoning"><span class="here-res-list__title"><span class="here-res-list__title-text">HERE Location Reasoning</span><hds-flag variant="subtle" size="medium">ベータ版</hds-flag></span><span class="here-res-list__desc">AI エージェントを使用して HEREの位置情報サービスタスクをサポートします。</span></a></li>
+              </ul>
+            </article>
+
+          </div>
 
         </div>
       </div>
     </section>
 
-    <!-- ── What's New ── -->
-    <section class="here-whatsnew" aria-label="最新情報">
+    <!-- ── Get started by use case (Figma 2101:82551) ── -->
+    <section class="here-usecases" aria-label="ユースケースから始める">
       <div class="here-wrap">
-        <h2 class="here-section-title">最新情報</h2>
+        <div class="here-usecases__inner">
+
+          <div class="here-usecases__head">
+            <h2>ユースケースから始める</h2>
+            <p class="here-usecases__sub">基本を学び、サンプルを参考にしながら、特定のシナリオの開発を始められます。</p>
+          </div>
+
+          <div class="here-usecase-grid" role="list">
+
+            <article class="here-usecase-card" role="listitem">
+              <div class="here-usecase-card__media" style="background-image: url('https://here-dni.github.io/ReadMe-Frontend-customization/assets/images/usecase-account.png');" role="img" aria-label=""></div>
+              <div class="here-usecase-card__body">
+                <hds-flag variant="subtle" size="small" class="here-usecase-card__tag">はじめに</hds-flag>
+                <h3 class="here-usecase-card__title">HEREアカウントを設定する</h3>
+                <p class="here-usecase-card__desc">アカウントを設定し、キーを作成して、最初のリクエストを実行します。</p>
+                <hds-button variant="secondary" size="small" icon-right="arrow-right" class="here-usecase-card__cta" onclick="location.href='/get-started/page/start-here'">設定方法を見る（英語）</hds-button>
+              </div>
+            </article>
+
+            <article class="here-usecase-card" role="listitem">
+              <div class="here-usecase-card__media" style="background-image: url('https://here-dni.github.io/ReadMe-Frontend-customization/assets/images/usecase-ev.png');" role="img" aria-label=""></div>
+              <div class="here-usecase-card__body">
+                <hds-flag variant="subtle" size="small" class="here-usecase-card__tag">電気自動車（EV）向け開発を始める</hds-flag>
+                <h3 class="here-usecase-card__title">ルート沿いのEV充電ステーションを検索する</h3>
+                <p class="here-usecase-card__desc">EVルートを計画し、充電スポットを地図上に表示します。</p>
+                <hds-button variant="secondary" size="small" icon-right="arrow-right" class="here-usecase-card__cta" onclick="location.href='/get-started/page/find-ev-charging-stations-along-a-route'">ユースケースを見る（英語）</hds-button>
+              </div>
+            </article>
+
+            <article class="here-usecase-card" role="listitem">
+              <div class="here-usecase-card__media" style="background-image: url('https://here-dni.github.io/ReadMe-Frontend-customization/assets/images/usecase-search.png');" role="img" aria-label=""></div>
+              <div class="here-usecase-card__body">
+                <hds-flag variant="subtle" size="small" class="here-usecase-card__tag">Geocoding &amp; Search</hds-flag>
+                <h3 class="here-usecase-card__title">場所を検索して地図に表示する</h3>
+                <p class="here-usecase-card__desc">住所または場所を検索し、インタラクティブマップに表示します。</p>
+                <hds-button variant="secondary" size="small" icon-right="arrow-right" class="here-usecase-card__cta" onclick="location.href='/get-started/page/search-for-a-place-and-show-it-on-a-map'">ユースケースを見る（英語）</hds-button>
+              </div>
+            </article>
+
+            <article class="here-usecase-card" role="listitem">
+              <div class="here-usecase-card__media" style="background-image: url('https://here-dni.github.io/ReadMe-Frontend-customization/assets/images/usecase-route.png');" role="img" aria-label=""></div>
+              <div class="here-usecase-card__body">
+                <hds-flag variant="subtle" size="small" class="here-usecase-card__tag">Routing</hds-flag>
+                <h3 class="here-usecase-card__title">2つの地点間のルートを作成する</h3>
+                <p class="here-usecase-card__desc">ライブ交通量、ターンバイターンのルート案内、ETAを使用してルートを計算します。</p>
+                <hds-button variant="secondary" size="small" icon-right="arrow-right" class="here-usecase-card__cta" onclick="location.href='/get-started/page/calculate-a-route-between-two-locations'">ユースケースを見る（英語）</hds-button>
+              </div>
+            </article>
+
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ── What's new for developers ── -->
+		<section class="here-whatsnew" aria-label="開発者向けの新機能">
+      <div class="here-wrap">
+        <h2 class="here-section-title">開発者向けの新機能</h2>
+        <p class="here-wn-sub">HEREの製品やサービスを活用して、最新のニュースやリリースを確認したり、構築に役立つ情報を入手することができます。</p>
         <div class="here-wn-grid" role="list">
 
-          <article class="hds-card hds-card--primary-solid hds-card--uninteractive" role="listitem">
+        <!-- Removing changelogs card until a "see all" solution is ready  
+				<article class="hds-card hds-card--primary-solid hds-card--uninteractive" role="listitem">
             <div class="here-wn-head">
-              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 11h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M9 15h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M8 3h8a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3Z" stroke="currentColor" stroke-width="2"/></svg>
-              <h4>プラットフォーム リリースノート</h4>
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <path d="M13 8V13L9.35 15.86L8 14.25L11 12V8H13ZM12 2C10.4475 2 8.91642 2.36145 7.52786 3.05573C6.13931 3.75001 4.93147 4.75804 4 6V2H2V10H9V8H5.08C6.05383 6.32124 7.60472 5.05372 9.44375 4.43359C11.2828 3.81345 13.2845 3.88299 15.0761 4.62924C16.8677 5.37549 18.3269 6.74757 19.1818 8.48986C20.0368 10.2322 20.2293 12.2258 19.7234 14.0995C19.2175 15.9732 18.0478 17.5991 16.432 18.6743C14.8163 19.7495 12.8649 20.2007 10.9412 19.9438C9.01746 19.6869 7.25273 18.7395 5.97574 17.2781C4.69874 15.8166 3.99656 13.9408 4 12H2C2 13.9778 2.58649 15.9112 3.6853 17.5557C4.78412 19.2002 6.3459 20.4819 8.17317 21.2388C10.0004 21.9957 12.0111 22.1937 13.9509 21.8079C15.8907 21.422 17.6725 20.4696 19.0711 19.0711C20.4696 17.6725 21.422 15.8907 21.8079 13.9509C22.1937 12.0111 21.9957 10.0004 21.2388 8.17317C20.4819 6.3459 19.2002 4.78412 17.5557 3.6853C15.9112 2.58649 13.9778 2 12 2Z" fill="#092732"/>
+              </svg>
+              <h4>Changelogs</h4>
             </div>
-            <p>HEREプラットフォームに関する更新情報とお知らせ (英語)</p>
-           	<div class="here-wn-links">
-              <a href=https://www.here.com/learn/blog/august-2026-platform-release-notes rel="noopener">２０２６年8月</a>
-              <a href=https://www.here.com/learn/blog/july-2026-platform-release-notes rel="noopener">２０２６年7月</a>
-              <a href=https://www.here.com/learn/blog/june-2026-platform-release-notes rel="noopener">２０２６年6月</a>
-              <a href=https://www.here.com/learn/blog/may-2026-platform-release-notes rel="noopener">２０２６年５月</a>
-              <a href=https://www.here.com/learn/blog/april-2026-platform-release-notes rel="noopener">２０２６年４月</a>
-              <a href=https://www.here.com/learn/blog/march-2026-platform-release-notes rel="noopener">２０２６年３月</a>
-              <a href=https://www.here.com/learn/blog/february-2026-platform-release-notes rel="noopener">２０２６年２月</a>
-              <a href=https://www.here.com/learn/blog/january-2026-platform-release-notes rel="noopener">２０２６年１月</a>
+            <p>Catch up on the latest changes to HERE products.</p>
+            <div class="here-wn-links">
+              <a href="#" rel="noopener">TBD</a>
+              <a href="#" rel="noopener">TBD</a>
             </div>
             <div class="here-wn-footer">
-              <a class="here-wn-seeall" href="https://www.here.com/learn/developer-blog?refinementList%5Bcategory%5D%5B0%5D=Release%20notes" rel="noopener">
-                すべて表示
+              <a class="here-wn-seeall" href="#" rel="noopener">
+                See all
                 <svg viewBox="0 0 24 24" fill="none"><path d="M14 3h7v7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 14 21 3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
               </a>
             </div>
           </article>
+					-->
 
           <article class="hds-card hds-card--primary-solid hds-card--uninteractive" role="listitem">
             <div class="here-wn-head">
-              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 11c2.5 0 2.5 6 0 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M20 7c-4 0-7 3-7 5s3 5 7 5V7Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M13 12H8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M8 9v6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-              <h4>開発者向けリソース</h4>
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"> <path d="M7.00016 20C6.69724 19.9989 6.39852 19.9291 6.12654 19.7957C5.85457 19.6623 5.61645 19.4689 5.43016 19.23L2.16016 14.15L3.84016 13.07L7.06016 18.07L18.2202 4L19.7802 5.25L8.57016 19.25C8.38185 19.4852 8.14285 19.6748 7.87099 19.8047C7.59913 19.9345 7.30144 20.0013 7.00016 20ZM22.0002 18H12.0002V20H22.0002V18ZM22.0002 14H15.0002V16H22.0002V14ZM22.0002 10H18.0002V12H22.0002V10Z" fill="#092732"/> </svg>
+              <h4>プラットフォームリリースノート</h4>
             </div>
-            <p>開発者に役立つ最新のヒントやチュートリアル</p>
+            <p>HEREプラットフォームに関する最新情報とお知らせ。</p>
             <div class="here-wn-links">
-              <a href="https://www.here.com/jp/platform/developer" rel="noopener">ディベロッパーリソースを見る</a>
+              <a href=https://www.here.com/developer/blog/november-2026-platform-release-notes rel="noopener">2026年11月</a> <a href=https://www.here.com/learn/blog/oct-2026-platform-release-notes rel="noopener">2026年10月</a> <a href=https://www.here.com/learn/blog/september-2026-platform-release-notes rel="noopener">2026年9月</a> <a href=https://www.here.com/learn/blog/august-2026-platform-release-notes rel="noopener">2026年8月</a> <a href=https://www.here.com/learn/blog/july-2026-platform-release-notes rel="noopener">2026年7月</a> <a href=https://www.here.com/learn/blog/june-2026-platform-release-notes rel="noopener">2026年6月</a>
+            </div>
+            <div class="here-wn-footer">
+              <a class="here-wn-seeall" href="https://www.here.com/developer/blog?category=Release%20notes#blog-results" rel="noopener">開発者ブログのすべてのリリースを見る <svg viewBox="0 0 24 24" fill="none"><path d="M14 3h7v7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 14 21 3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> </a>
+            </div>
+          </article>
+
+          <article class="hds-card hds-card--primary-solid hds-card--uninteractive" role="listitem">
+            <div class="here-wn-head">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"> <path d="M9 8V16.32L9.1 16.63L10.23 20H8.35L6.86 16.26L6.35 15H4V8H9ZM11 6H4C3.46957 6 2.96086 6.21071 2.58579 6.58579C2.21071 6.96086 2 7.46957 2 8V15C2 15.5304 2.21071 16.0391 2.58579 16.4142C2.96086 16.7893 3.46957 17 4 17H5L7 22H13L11 16V6ZM20 4.94V17.06C18.5279 15.8176 16.8304 14.8703 15 14.27V7.73C16.8304 7.12967 18.5279 6.18242 20 4.94ZM21 2C20.8359 2.00082 20.6744 2.04203 20.53 2.12C18.92 3 16.16 6 13 6V16C16.16 16 18.92 19 20.53 19.88C20.6822 19.961 20.8527 20.0013 21.0251 19.997C21.1974 19.9927 21.3657 19.9439 21.5136 19.8553C21.6616 19.7668 21.7841 19.6415 21.8693 19.4916C21.9545 19.3418 21.9995 19.1724 22 19V3C22 2.73478 21.8946 2.48043 21.7071 2.29289C21.5196 2.10536 21.2652 2 21 2Z" fill="#092732"/> </svg>
+              <h4>開発者向けブログ記事</h4>
+            </div>
+            <p>開発者向けの最新のヒント、チュートリアル、インサイトを提供します。</p>
+            <div class="here-wn-links">
+              <a href="https://www.here.com/learn/blog/link-transport-logistics-here-wego-pro" rel="noopener">LINK TransportがHERE WeGo Proを活用してジャストインタイム物流を実現する方法</a> <a href="https://www.here.com/learn/blog/here-traffic-effective-polyline" rel="noopener">有効なポリラインコリドーを使用した HERE Trafficのリクエスト</a> <a href="https://www.here.com/learn/blog/vibe-coding-here-app" rel="noopener">Vibe Codingで初めてのHEREアプリを作成する</a>
+            </div>
+            <div class="here-wn-footer">
+              <a class="here-wn-seeall" href="https://www.here.com/learn/developer-blog" rel="noopener"> すべて表示 <svg viewBox="0 0 24 24" fill="none"><path d="M14 3h7v7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 14 21 3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> </a>
             </div>
           </article>
 
@@ -1200,39 +1522,77 @@
       </div>
     </section>
 
-    <!-- ── Videos ── -->
-    <section class="here-videos" aria-label="動画">
+    <!-- ── Popular videos ── -->
+    <section class="here-videos" aria-label="人気の動画">
       <div class="here-wrap">
-        <h2 class="here-section-title">動画</h2>
+        <div class="here-videos__head">
+          <h2 class="here-section-title">人気の動画</h2>
+          <a class="here-videos__more" href="https://www.youtube.com/@HERETechnologies" target="_blank" rel="noopener">その他の動画を見る <span aria-hidden="true">→</span></a>
+        </div>
         <div class="here-carousel" data-here-carousel>
           <div class="here-carousel__track" data-here-track>
-            <article class="here-vid-card"><div class="here-vid-thumb" data-here-thumb><img src="https://img.youtube.com/vi/jA5wbygIJN8/mqdefault.jpg" alt="HERE SDKのライセンスについて"/><div class="here-vid-play"><svg viewBox="0 0 68 68" fill="none"><circle cx="34" cy="34" r="34" fill="rgba(0,0,0,0.55)"/><polygon points="27,20 54,34 27,48" fill="#fff"/></svg></div><iframe title="HERE SDKのライセンスについて" data-src="https://www.youtube-nocookie.com/embed/jA5wbygIJN8?autoplay=1" allow="accelerometer;autoplay;clipboard-write;encrypted-media;gyroscope;picture-in-picture" allowfullscreen></iframe></div><div class="here-vid-titlebar">HERE SDKのライセンスについて</div></article>
-            <article class="here-vid-card"><div class="here-vid-thumb" data-here-thumb><img src="https://img.youtube.com/vi/nwr81PR4vJ4/mqdefault.jpg" alt="HERE Style Editor - 新機能「Modifiers」"/><div class="here-vid-play"><svg viewBox="0 0 68 68" fill="none"><circle cx="34" cy="34" r="34" fill="rgba(0,0,0,0.55)"/><polygon points="27,20 54,34 27,48" fill="#fff"/></svg></div><iframe title="HERE Style Editor - 新機能「Modifiers」" data-src="https://www.youtube-nocookie.com/embed/nwr81PR4vJ4?autoplay=1" allow="accelerometer;autoplay;clipboard-write;encrypted-media;gyroscope;picture-in-picture" allowfullscreen></iframe></div><div class="here-vid-titlebar">HERE Style Editor - 新機能「Modifiers」</div></article>
-            <article class="here-vid-card"><div class="here-vid-thumb" data-here-thumb><img src="https://img.youtube.com/vi/PBRyThW3r60/mqdefault.jpg" alt="HEREプラットフォームのコーディングアシスタント"/><div class="here-vid-play"><svg viewBox="0 0 68 68" fill="none"><circle cx="34" cy="34" r="34" fill="rgba(0,0,0,0.55)"/><polygon points="27,20 54,34 27,48" fill="#fff"/></svg></div><iframe title="HEREプラットフォームのコーディングアシスタント" data-src="https://www.youtube-nocookie.com/embed/PBRyThW3r60?autoplay=1" allow="accelerometer;autoplay;clipboard-write;encrypted-media;gyroscope;picture-in-picture" allowfullscreen></iframe></div><div class="here-vid-titlebar">HEREプラットフォームのコーディングアシスタント</div></article>
-            <article class="here-vid-card"><div class="here-vid-thumb" data-here-thumb><img src="https://img.youtube.com/vi/CJz5kkR_L9Q/mqdefault.jpg" alt="Gabb Wirelessが地図を活用して子どもの安全を向上させる方法 - HERE Technologies"/><div class="here-vid-play"><svg viewBox="0 0 68 68" fill="none"><circle cx="34" cy="34" r="34" fill="rgba(0,0,0,0.55)"/><polygon points="27,20 54,34 27,48" fill="#fff"/></svg></div><iframe title="Gabb Wirelessが地図を活用して子どもの安全を向上させる方法 - HERE Technologies" data-src="https://www.youtube-nocookie.com/embed/CJz5kkR_L9Q?autoplay=1" allow="accelerometer;autoplay;clipboard-write;encrypted-media;gyroscope;picture-in-picture" allowfullscreen></iframe></div><div class="here-vid-titlebar">Gabb Wirelessが地図を活用して子どもの安全を向上させる方法 - HERE Technologies</div></article>
-            <article class="here-vid-card"><div class="here-vid-thumb" data-here-thumb><img src="https://img.youtube.com/vi/mcbwkUtWtzM/mqdefault.jpg" alt="Kardinalのラストマイル最適化エンジンとHERE Matrix Routing - HERE Technologies"/><div class="here-vid-play"><svg viewBox="0 0 68 68" fill="none"><circle cx="34" cy="34" r="34" fill="rgba(0,0,0,0.55)"/><polygon points="27,20 54,34 27,48" fill="#fff"/></svg></div><iframe title="Kardinalのラストマイル最適化エンジンとHERE Matrix Routing last - HERE Technologies" data-src="https://www.youtube-nocookie.com/embed/mcbwkUtWtzM?autoplay=1" allow="accelerometer;autoplay;clipboard-write;encrypted-media;gyroscope;picture-in-picture" allowfullscreen></iframe></div><div class="here-vid-titlebar">Kardinalのラストマイル最適化エンジンとHERE Matrix Routing - HERE Technologies</div></article>
-            <article class="here-vid-card"><div class="here-vid-thumb" data-here-thumb><img src="https://img.youtube.com/vi/TYLS9XEaSoI/mqdefault.jpg" alt="天気対応アプリを開発する"/><div class="here-vid-play"><svg viewBox="0 0 68 68" fill="none"><circle cx="34" cy="34" r="34" fill="rgba(0,0,0,0.55)"/><polygon points="27,20 54,34 27,48" fill="#fff"/></svg></div><iframe title="天気対応アプリを開発する" data-src="https://www.youtube-nocookie.com/embed/TYLS9XEaSoI?autoplay=1" allow="accelerometer;autoplay;clipboard-write;encrypted-media;gyroscope;picture-in-picture" allowfullscreen></iframe></div><div class="here-vid-titlebar">天気対応アプリを開発する</div></article>
-            <article class="here-vid-card"><div class="here-vid-thumb" data-here-thumb><img src="https://img.youtube.com/vi/dlZY2Q_PwwM/mqdefault.jpg" alt="HERE APIのはじめ方 - HERE Technologies"/><div class="here-vid-play"><svg viewBox="0 0 68 68" fill="none"><circle cx="34" cy="34" r="34" fill="rgba(0,0,0,0.55)"/><polygon points="27,20 54,34 27,48" fill="#fff"/></svg></div><iframe title="HERE APIのはじめ方 - HERE Technologies" data-src="https://www.youtube-nocookie.com/embed/dlZY2Q_PwwM?autoplay=1" allow="accelerometer;autoplay;clipboard-write;encrypted-media;gyroscope;picture-in-picture" allowfullscreen></iframe></div><div class="here-vid-titlebar">HERE APIのはじめ方 - HERE Technologies</div></article>
-            <article class="here-vid-card"><div class="here-vid-thumb" data-here-thumb><img src="https://img.youtube.com/vi/3ji7RnqVx90/mqdefault.jpg" alt="トラックに最適なルートを見つる方法 – HERE Truck Routing"/><div class="here-vid-play"><svg viewBox="0 0 68 68" fill="none"><circle cx="34" cy="34" r="34" fill="rgba(0,0,0,0.55)"/><polygon points="27,20 54,34 27,48" fill="#fff"/></svg></div><iframe title="トラックに最適なルートを見つる方法 – HERE Truck Routing" data-src="https://www.youtube-nocookie.com/embed/3ji7RnqVx90?autoplay=1" allow="accelerometer;autoplay;clipboard-write;encrypted-media;gyroscope;picture-in-picture" allowfullscreen></iframe></div><div class="here-vid-titlebar">トラックに最適なルートを見つる方法 – HERE Truck Routing</div></article>        
-            <article class="here-vid-card"><div class="here-vid-thumb" data-here-thumb><img src="https://img.youtube.com/vi/Q5XD3v03z8I/mqdefault.jpg" alt="HERE Maps API for JSで注視点をアニメーションさせる方法"/><div class="here-vid-play"><svg viewBox="0 0 68 68" fill="none"><circle cx="34" cy="34" r="34" fill="rgba(0,0,0,0.55)"/><polygon points="27,20 54,34 27,48" fill="#fff"/></svg></div><iframe title="HERE Maps API for JSで注視点をアニメーションさせる方法" data-src="https://www.youtube-nocookie.com/embed/Q5XD3v03z8I?autoplay=1" allow="accelerometer;autoplay;clipboard-write;encrypted-media;gyroscope;picture-in-picture" allowfullscreen></iframe></div><div class="here-vid-titlebar">HERE Maps API for JSで注視点をアニメーションさせる方法</div></article>
-            <article class="here-vid-card"><div class="here-vid-thumb" data-here-thumb><img src="https://img.youtube.com/vi/za1Uf6IF61M/mqdefault.jpg" alt="HERE Geocoding and Search入門"/><div class="here-vid-play"><svg viewBox="0 0 68 68" fill="none"><circle cx="34" cy="34" r="34" fill="rgba(0,0,0,0.55)"/><polygon points="27,20 54,34 27,48" fill="#fff"/></svg></div><iframe title="HERE Geocoding and Search入門" data-src="https://www.youtube-nocookie.com/embed/za1Uf6IF61M?autoplay=1" allow="accelerometer;autoplay;clipboard-write;encrypted-media;gyroscope;picture-in-picture" allowfullscreen></iframe></div><div class="here-vid-titlebar">HERE Geocoding and Search入門</div></article>
-            <article class="here-vid-card"><div class="here-vid-thumb" data-here-thumb><img src="https://img.youtube.com/vi/X7tJ98maEJs/mqdefault.jpg" alt="HERE Routing入門"/><div class="here-vid-play"><svg viewBox="0 0 68 68" fill="none"><circle cx="34" cy="34" r="34" fill="rgba(0,0,0,0.55)"/><polygon points="27,20 54,34 27,48" fill="#fff"/></svg></div><iframe title="HERE Routing入門" data-src="https://www.youtube-nocookie.com/embed/X7tJ98maEJs?autoplay=1" allow="accelerometer;autoplay;clipboard-write;encrypted-media;gyroscope;picture-in-picture" allowfullscreen></iframe></div><div class="here-vid-titlebar">HERE Routing入門</div></article>                  
-           </div>
+            <article class="here-vid-card"><div class="here-vid-thumb" data-here-thumb><img src="https://img.youtube.com/vi/jA5wbygIJN8/mqdefault.jpg" alt="HERE SDKライセンスについて"/><div class="here-vid-play"><svg viewBox="0 0 68 68" fill="none"><circle cx="34" cy="34" r="34" fill="rgba(0,0,0,0.55)"/><polygon points="27,20 54,34 27,48" fill="#fff"/></svg></div><iframe title="HERE SDKライセンスについて" data-src="https://www.youtube-nocookie.com/embed/jA5wbygIJN8?autoplay=1" allow="accelerometer;autoplay;clipboard-write;encrypted-media;gyroscope;picture-in-picture" allowfullscreen></iframe></div><div class="here-vid-titlebar">HERE SDKライセンスについて</div></article>
+            <article class="here-vid-card"><div class="here-vid-thumb" data-here-thumb><img src="https://img.youtube.com/vi/nwr81PR4vJ4/mqdefault.jpg" alt="HERE Style Editorの新機能「Modifiers」"/><div class="here-vid-play"><svg viewBox="0 0 68 68" fill="none"><circle cx="34" cy="34" r="34" fill="rgba(0,0,0,0.55)"/><polygon points="27,20 54,34 27,48" fill="#fff"/></svg></div><iframe title="HERE Style Editorの新機能「Modifiers」" data-src="https://www.youtube-nocookie.com/embed/nwr81PR4vJ4?autoplay=1" allow="accelerometer;autoplay;clipboard-write;encrypted-media;gyroscope;picture-in-picture" allowfullscreen></iframe></div><div class="here-vid-titlebar">HERE Style Editorの新機能「Modifiers」</div></article>
+            <article class="here-vid-card"><div class="here-vid-thumb" data-here-thumb><img src="https://img.youtube.com/vi/PBRyThW3r60/mqdefault.jpg" alt="HERE プラットフォームのコーディングアシスタント"/><div class="here-vid-play"><svg viewBox="0 0 68 68" fill="none"><circle cx="34" cy="34" r="34" fill="rgba(0,0,0,0.55)"/><polygon points="27,20 54,34 27,48" fill="#fff"/></svg></div><iframe title="HERE プラットフォームのコーディングアシスタント" data-src="https://www.youtube-nocookie.com/embed/PBRyThW3r60?autoplay=1" allow="accelerometer;autoplay;clipboard-write;encrypted-media;gyroscope;picture-in-picture" allowfullscreen></iframe></div><div class="here-vid-titlebar">HERE プラットフォームのコーディングアシスタント</div></article>
+            <article class="here-vid-card"><div class="here-vid-thumb" data-here-thumb><img src="https://img.youtube.com/vi/CJz5kkR_L9Q/mqdefault.jpg" alt="Gabb Wirelessが地図を使って子供の安全を向上させる方法"/><div class="here-vid-play"><svg viewBox="0 0 68 68" fill="none"><circle cx="34" cy="34" r="34" fill="rgba(0,0,0,0.55)"/><polygon points="27,20 54,34 27,48" fill="#fff"/></svg></div><iframe title="Gabb Wirelessが地図を使って子供の安全を向上させる方法" data-src="https://www.youtube-nocookie.com/embed/CJz5kkR_L9Q?autoplay=1" allow="accelerometer;autoplay;clipboard-write;encrypted-media;gyroscope;picture-in-picture" allowfullscreen></iframe></div><div class="here-vid-titlebar">Gabb Wirelessが地図を使って子供の安全を向上させる方法</div></article>
+            <article class="here-vid-card"><div class="here-vid-thumb" data-here-thumb><img src="https://img.youtube.com/vi/mcbwkUtWtzM/mqdefault.jpg" alt="カーディナル・ラストマイル最適化エンジンと HERE Matrix Routing"/><div class="here-vid-play"><svg viewBox="0 0 68 68" fill="none"><circle cx="34" cy="34" r="34" fill="rgba(0,0,0,0.55)"/><polygon points="27,20 54,34 27,48" fill="#fff"/></svg></div><iframe title="カーディナル・ラストマイル最適化エンジンと HERE Matrix Routing" data-src="https://www.youtube-nocookie.com/embed/mcbwkUtWtzM?autoplay=1" allow="accelerometer;autoplay;clipboard-write;encrypted-media;gyroscope;picture-in-picture" allowfullscreen></iframe></div><div class="here-vid-titlebar">カーディナル・ラストマイル最適化エンジンと HERE Matrix Routing</div></article>
+            <article class="here-vid-card"><div class="here-vid-thumb" data-here-thumb><img src="https://img.youtube.com/vi/TYLS9XEaSoI/mqdefault.jpg" alt="HERE Technologiesで天気対応アプリを構築"/><div class="here-vid-play"><svg viewBox="0 0 68 68" fill="none"><circle cx="34" cy="34" r="34" fill="rgba(0,0,0,0.55)"/><polygon points="27,20 54,34 27,48" fill="#fff"/></svg></div><iframe title="HERE Technologiesで天気対応アプリを構築" data-src="https://www.youtube-nocookie.com/embed/TYLS9XEaSoI?autoplay=1" allow="accelerometer;autoplay;clipboard-write;encrypted-media;gyroscope;picture-in-picture" allowfullscreen></iframe></div><div class="here-vid-titlebar">HERE Technologiesで天気対応アプリを構築</div></article>
+            <article class="here-vid-card"><div class="here-vid-thumb" data-here-thumb><img src="https://img.youtube.com/vi/dlZY2Q_PwwM/mqdefault.jpg" alt="HERE APIの利用を開始する"/><div class="here-vid-play"><svg viewBox="0 0 68 68" fill="none"><circle cx="34" cy="34" r="34" fill="rgba(0,0,0,0.55)"/><polygon points="27,20 54,34 27,48" fill="#fff"/></svg></div><iframe title="HERE APIの利用を開始する" data-src="https://www.youtube-nocookie.com/embed/dlZY2Q_PwwM?autoplay=1" allow="accelerometer;autoplay;clipboard-write;encrypted-media;gyroscope;picture-in-picture" allowfullscreen></iframe></div><div class="here-vid-titlebar">HERE APIの利用を開始する</div></article>
+            <article class="here-vid-card"><div class="here-vid-thumb" data-here-thumb><img src="https://img.youtube.com/vi/3ji7RnqVx90/mqdefault.jpg" alt="すべてのルートがトラックに優しいわけではありません - HERE Truck Routing"/><div class="here-vid-play"><svg viewBox="0 0 68 68" fill="none"><circle cx="34" cy="34" r="34" fill="rgba(0,0,0,0.55)"/><polygon points="27,20 54,34 27,48" fill="#fff"/></svg></div><iframe title="すべてのルートがトラックに優しいわけではありません - HERE Truck Routing" data-src="https://www.youtube-nocookie.com/embed/3ji7RnqVx90?autoplay=1" allow="accelerometer;autoplay;clipboard-write;encrypted-media;gyroscope;picture-in-picture" allowfullscreen></iframe></div><div class="here-vid-titlebar">すべてのルートがトラックに優しいわけではありません - HERE Truck Routing</div></article>        
+            <article class="here-vid-card"><div class="here-vid-thumb" data-here-thumb><img src="https://img.youtube.com/vi/Q5XD3v03z8I/mqdefault.jpg" alt="HERE Maps API for JavaScriptを使用してルックアットポイントをアニメーション化する方法"/><div class="here-vid-play"><svg viewBox="0 0 68 68" fill="none"><circle cx="34" cy="34" r="34" fill="rgba(0,0,0,0.55)"/><polygon points="27,20 54,34 27,48" fill="#fff"/></svg></div><iframe title="HERE Maps API for JavaScriptを使用してルックアットポイントをアニメーション化する方法" data-src="https://www.youtube-nocookie.com/embed/Q5XD3v03z8I?autoplay=1" allow="accelerometer;autoplay;clipboard-write;encrypted-media;gyroscope;picture-in-picture" allowfullscreen></iframe></div><div class="here-vid-titlebar">HERE Maps API for JavaScriptを使用してルックアットポイントをアニメーション化する方法</div></article>
+            <article class="here-vid-card"><div class="here-vid-thumb" data-here-thumb><img src="https://img.youtube.com/vi/za1Uf6IF61M/mqdefault.jpg" alt="HERE Geocoding and Searchの概要"/><div class="here-vid-play"><svg viewBox="0 0 68 68" fill="none"><circle cx="34" cy="34" r="34" fill="rgba(0,0,0,0.55)"/><polygon points="27,20 54,34 27,48" fill="#fff"/></svg></div><iframe title="HERE Geocoding and Searchの概要" data-src="https://www.youtube-nocookie.com/embed/za1Uf6IF61M?autoplay=1" allow="accelerometer;autoplay;clipboard-write;encrypted-media;gyroscope;picture-in-picture" allowfullscreen></iframe></div><div class="here-vid-titlebar">HERE Geocoding and Searchの概要</div></article>
+            <article class="here-vid-card"><div class="here-vid-thumb" data-here-thumb><img src="https://img.youtube.com/vi/X7tJ98maEJs/mqdefault.jpg" alt="HERE Routingの概要"/><div class="here-vid-play"><svg viewBox="0 0 68 68" fill="none"><circle cx="34" cy="34" r="34" fill="rgba(0,0,0,0.55)"/><polygon points="27,20 54,34 27,48" fill="#fff"/></svg></div><iframe title="HERE Routingの概要" data-src="https://www.youtube-nocookie.com/embed/X7tJ98maEJs?autoplay=1" allow="accelerometer;autoplay;clipboard-write;encrypted-media;gyroscope;picture-in-picture" allowfullscreen></iframe></div><div class="here-vid-titlebar">HERE Routingの概要</div></article>                  
+          </div>
           <div class="here-carousel__controls">
-            <button class="hds-button hds-button--variant-secondary hds-button--size-small hds-button--icononly" data-here-prev aria-label="前へ">
-              <svg viewBox="0 0 24 24" fill="none"><path d="M15 18 9 12l6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            </button>
+            <button class="hds-button hds-button--variant-secondary hds-button--size-small hds-button--icononly" data-here-prev aria-label="前へ"> <svg viewBox="0 0 24 24" fill="none"><path d="M15 18 9 12l6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> </button>
             <div class="here-c-dots" data-here-dots></div>
-            <button class="hds-button hds-button--variant-secondary hds-button--size-small hds-button--icononly" data-here-next aria-label="次へ">
-              <svg viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            </button>
+            <button class="hds-button hds-button--variant-secondary hds-button--size-small hds-button--icononly" data-here-next aria-label="次へ"> <svg viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> </button>
           </div>
         </div>
       </div>
     </section>
 
-  </div>
-  <!-- /JA -->
+    <!-- ── Policies (Figma 2101:82573) ── -->
+    <section class="here-policies" aria-label="ポリシー">
+      <div class="here-wrap">
+        <div class="here-policies__inner">
+
+          <div class="here-policies__head">
+            <h2>ポリシー</h2>
+            <p class="here-policies__sub">製品やサービスの利用や開発に役立つ重要な情報を入手できます。</p>
+          </div>
+
+          <div class="here-policies__container">
+            <div class="here-policies__row" role="list">
+              <article class="here-policy-item" role="listitem">
+                <a href="/coverage/docs"> <span class="here-policy-item__title"><span class="here-policy-item__title-text">制限とクォータ</span></span> <span class="here-policy-item__desc">API、IDとアクセス管理などの制限、対応範囲、クォータに関する情報を確認できます。</span> </a>
+              </article>
+              <article class="here-policy-item" role="listitem">
+                <a href="/policies/ja/docs/here-service-level-agreement"> <span class="here-policy-item__title"><span class="here-policy-item__title-text">サービスレベル契約</span></span> <span class="here-policy-item__desc">サービスレベルの可用性と応答時間、および関連するサポートプランについてお読みください。</span> </a>
+              </article>
+              <article class="here-policy-item" role="listitem">
+                <a href="/policies/docs/incident-management-introduction"> <span class="here-policy-item__title"><span class="here-policy-item__title-text">インシデント管理</span></span> <span class="here-policy-item__desc">HEREが特定の製品やサービスの中断やダウンタイムにどのように対処するかについてお読みください。</span> </a>
+              </article>
+              <article class="here-policy-item" role="listitem">
+                <a href="/policies/ja/docs/product-lifecycle-policy"> <span class="here-policy-item__title"><span class="here-policy-item__title-text">製品ライフサイクルポリシー</span></span> <span class="here-policy-item__desc">製品の進捗状況と販売終了のタイムラインについては、こちらをご覧ください。</span> </a>
+              </article>
+            </div>
+
+            <div class="here-policies__row" role="list">
+              <article class="here-policy-item" role="listitem">
+                <a href="/policies/docs/location-services-essential-data-processing"> <span class="here-policy-item__title"><span class="here-policy-item__title-text">必要不可欠なデータ処理</span></span> <span class="here-policy-item__desc">HEREが製品やサービスを提供するために処理するデータを確認してください。</span> </a>
+              </article>
+              <article class="here-policy-item" role="listitem">
+                <a href="/local-maps-regulatory-approval/docs/introduction-local-maps"> <span class="here-policy-item__title"><span class="here-policy-item__title-text">ローカルマップ規制当局の承認</span><span class="here-lock-icon" role="img" aria-label="アクセスが必要です"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true"><path d="M6 10V8a6 6 0 0 1 12 0v2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><rect x="4" y="10" width="16" height="11" rx="2" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span></span> <span class="here-policy-item__desc">地図データを使用するには国レベルの承認が必要です。</span> </a>
+              </article>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+  </div>  <!-- /JA -->
 
 
   <!-- ══════════════════════════════════════════════════════════════
@@ -1260,6 +1620,17 @@
         if (mode === "light" || mode === "dark") return mode;
         return "system";
       }
+      // TESTING: Override HDS switcher to prevent redirect
+      (function() {
+        var originalAddEventListener = HTMLElement.prototype.addEventListener;
+        HTMLElement.prototype.addEventListener = function(type, listener, options) {
+          if (type === "click" && this.tagName === "HDS-SWITCHER-TAB") {
+            return;
+          }
+          originalAddEventListener.call(this, type, listener, options);
+        };
+      })();
+
       function prefersDark() {
         try { return !!(window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches); } catch(e) { return false; }
       }
@@ -1281,7 +1652,7 @@
        Detects current language from URL, enforces correct tab state,
        and navigates to the other language root on click. */
     (function () {
-      var TAG = "__hereLang_v4";
+      var TAG = "__hereLang_v5";
       if (window[TAG]) return;
       window[TAG] = true;
 
@@ -1292,6 +1663,11 @@
       // "/ja" equivalent to navigate to — so we toggle the language
       // in place instead, without leaving the page.
       var langOverride = null;
+      var CONTACT_LABELS = { en: "Contact us", ja: "お問い合わせ" };
+      var CONTACT_URLS = {
+        en: "https://www.here.com/contact?intref=dev_docum",
+        ja: "https://www.here.com/jp/contact"
+      };
 
       function isProductionRoute() {
         var path = (window.location.pathname || "/").replace(/\/+$/, "") || "/";
@@ -1305,15 +1681,14 @@
       }
 
       function navigate(lang) {
+        // Real GLP routes: go to the other language root, keeping the query string (e.g. staging flags).
         if (isProductionRoute()) {
-          var target = lang === "ja"
-            ? "https://docs.here.com/ja"
-            : "https://docs.here.com/";
+          var target = (lang === "ja" ? "/ja" : "/") + (window.location.search || "");
           window.location.assign(target);
           return;
         }
 
-        // Non-production route (e.g. test Custom Page): toggle in place.
+        // Test Custom Page (e.g. /test-doptools/page/glp): no /ja twin exists, so toggle in place.
         langOverride = lang;
         enforce();
       }
@@ -1321,7 +1696,28 @@
       function enforce() {
         var correctLang = getCurrentLang();
         var glp = document.querySelector(".here-glp");
-        if (glp) glp.setAttribute("data-active-lang", correctLang);
+        if (glp) {
+          glp.setAttribute("data-active-lang", correctLang);
+          // Lets the global header/footer follow an in-place toggle that the URL does not reflect.
+          if (langOverride && glp.getAttribute("data-here-lang-override") !== langOverride) {
+            glp.setAttribute("data-here-lang-override", langOverride);
+            try { document.dispatchEvent(new CustomEvent("here:langchange", { detail: { lang: langOverride } })); } catch (e) {}
+          }
+        }
+
+        // Global footer only reads the URL, so mirror the GLP language onto it here.
+        var footer = document.querySelector(".here-footer");
+        if (footer && footer.getAttribute("data-active-lang") !== correctLang) {
+          footer.setAttribute("data-active-lang", correctLang);
+        }
+        document.querySelectorAll(".here-footer__lang button[data-lang]").forEach(function(b) {
+          b.setAttribute("aria-pressed", b.getAttribute("data-lang") === correctLang ? "true" : "false");
+        });
+
+        // Header Contact us pill comes from global.js, which only reads the URL.
+        var contactBtn = document.getElementById("here-contact-us-btn");
+        var contactLabel = CONTACT_LABELS[correctLang] || CONTACT_LABELS.en;
+        if (contactBtn && contactBtn.textContent !== contactLabel) contactBtn.textContent = contactLabel;
 
         document.querySelectorAll("hds-switcher[data-here-lang-toggle] hds-switcher-tab[data-lang]").forEach(function(tab) {
           var on = tab.getAttribute("data-lang") === correctLang;
@@ -1344,11 +1740,6 @@
               });
             }
           } catch (e) {}
-        });
-
-        /* Sync footer lang buttons */
-        document.querySelectorAll(".here-footer__lang button[data-lang]").forEach(function(b) {
-          b.setAttribute("aria-pressed", b.getAttribute("data-lang") === correctLang ? "true" : "false");
         });
       }
 
@@ -1374,17 +1765,36 @@
         });
       }
 
+      // Capture on document so footer-global.html's own button listener (hardcoded docs.here.com/ja) never fires on the GLP.
+      var footerCaptureBound = false;
       function bindFooter() {
-        document.querySelectorAll(".here-footer__lang button[data-lang]:not([data-fb])").forEach(function(b) {
-          b.setAttribute("data-fb", "1");
-          b.addEventListener("click", function() {
-            var lang = b.getAttribute("data-lang");
-            var currentLang = getCurrentLang();
-            if (!lang || lang === currentLang) return;
-            navigate(lang);
-          });
-        });
+        if (footerCaptureBound) return;
+        footerCaptureBound = true;
+        document.addEventListener("click", function(e) {
+          var b = e.target && e.target.closest
+            ? e.target.closest(".here-footer__lang button[data-lang]")
+            : null;
+          if (!b || !document.querySelector(".here-glp")) return;
+
+          e.preventDefault();
+          e.stopPropagation();
+          e.stopImmediatePropagation();
+
+          var lang = b.getAttribute("data-lang");
+          if (!lang || lang === getCurrentLang()) return;
+          navigate(lang);
+        }, true);
       }
+
+      // global.js binds the Contact us URL at inject time from the URL, so override it while the GLP is shown.
+      document.addEventListener("click", function(e) {
+        var c = e.target && e.target.closest ? e.target.closest("#here-contact-us-btn") : null;
+        if (!c || !document.querySelector(".here-glp")) return;
+        e.preventDefault();
+        e.stopPropagation();
+        e.stopImmediatePropagation();
+        window.open(CONTACT_URLS[getCurrentLang()] || CONTACT_URLS.en, "_blank", "noopener");
+      }, true);
 
       enforce();
       bindClicks();
@@ -1407,21 +1817,452 @@
 
       try {
         var lock = false;
-        new MutationObserver(function() {
-          if (lock) return;
+        var pending = false;
+        var langObserver = new MutationObserver(function() {
+          if (lock) { pending = true; return; }
+          runLocked();
+        });
+        // Trailing run so a footer/header reset to EN inside the same frame is not lost; takeRecords drops our own writes.
+        function runLocked() {
           lock = true;
           enforce();
           bindClicks();
           bindFooter();
-          requestAnimationFrame(function() { lock = false; });
-        }).observe(document.documentElement, {
+          langObserver.takeRecords();
+          requestAnimationFrame(function() {
+            lock = false;
+            if (pending) { pending = false; runLocked(); }
+          });
+        }
+        langObserver.observe(document.documentElement, {
           childList: true,
           subtree: true,
           attributes: true,
-          attributeFilter: ["selected", "aria-selected"]
+          attributeFilter: ["selected", "aria-selected", "data-active-lang"]
         });
       } catch (e) {}
     })();
+    /* ── Trigger label helper: updates only the text node so the inline chevron SVG survives ── */
+    (function () {
+      window.__hereSetTriggerLabel = function (btn, text) {
+        for (var n = btn.firstChild; n; n = n.nextSibling) {
+          if (n.nodeType === 3 && n.nodeValue.trim()) { n.nodeValue = text; return; }
+        }
+        btn.insertBefore(document.createTextNode(text), btn.firstChild);
+      };
+    })();
+
+    /* ── Show all descriptions toggle ──
+       Explore technical resources section only. Default state is
+       compact / title-only (descriptions hidden); flipping the
+       <hds-toggle> reveals descriptions on all product list items.
+       EN and JA each have their own .here-resources section + toggle
+       (only one is visible at a time via .here-i18n), but they are
+       kept in sync so switching language preserves the chosen state. */
+    (function () {
+      var TAG = "__hereDescToggle_v1";
+      if (window[TAG]) return;
+      window[TAG] = true;
+
+      function sections() {
+        return Array.prototype.slice.call(document.querySelectorAll(".here-resources"));
+      }
+
+      function setState(showDesc) {
+        sections().forEach(function (section) {
+          section.setAttribute("data-show-desc", showDesc ? "1" : "0");
+          var toggle = section.querySelector("[data-here-desc-toggle]");
+          if (toggle && toggle.checked !== showDesc) toggle.checked = showDesc;
+        });
+      }
+
+      // HDS 2026.2.0 draws a wrong glyph (calendar) for the toggle check icon; swap it for an inline SVG check.
+      var CHECK_CSS =
+        "hds-icon{display:none !important}" +
+        ".-checked .checkbox-trigger::before{content:'';display:block;flex:none;width:16px;height:16px;" +
+        "background-color:var(--hds-inverse-primary,#fff);" +
+        "-webkit-mask:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='M3 8.5l3.2 3.2L13 5' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E\") no-repeat center / contain;" +
+        "mask:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='M3 8.5l3.2 3.2L13 5' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E\") no-repeat center / contain}";
+
+      function fixCheckIcon(toggle) {
+        if (!window.customElements || !customElements.whenDefined) return;
+        customElements.whenDefined("hds-toggle").then(function () {
+          return toggle.updateComplete || Promise.resolve();
+        }).then(function () {
+          var root = toggle.shadowRoot;
+          if (!root || root.querySelector("style[data-here-check]")) return;
+          var st = document.createElement("style");
+          st.setAttribute("data-here-check", "1");
+          st.textContent = CHECK_CSS;
+          root.appendChild(st);
+        });
+      }
+
+      function bind() {
+        document.querySelectorAll("[data-here-desc-toggle]").forEach(function (toggle) {
+          if (toggle.__hereDescBound) return;
+          toggle.__hereDescBound = true;
+          fixCheckIcon(toggle);
+          toggle.addEventListener("change", function (e) {
+            setState(!!(e.detail && e.detail.checked));
+          });
+        });
+      }
+
+      bind();
+      try {
+        new MutationObserver(bind).observe(document.documentElement, { childList: true, subtree: true });
+      } catch (e) {}
+    })();
+
+    /* ── Show APIs filter ──
+       Explore technical resources only. Clicking the "Show APIs" chip
+       highlights products that expose an API (per the fixed list below)
+       and grays out everything else; clicking again resets. API items are
+       matched by their (locale-invariant) title text, so EN and JA both
+       work. Both language sections are kept in sync. */
+    (function () {
+      var TAG = "__hereApisChip_v1";
+      if (window[TAG]) return;
+      window[TAG] = true;
+
+      var API_TITLES = {
+        "Map Rendering": 1,
+        "Map Attributes API": 1,
+        "Map Feedback API": 1,
+        "Geocoding & Search": 1,
+        "Destination Weather API": 1,
+        "Destination Weather": 1,
+        "Tracking API": 1,
+        "Positioning": 1,
+        "Parking": 1,
+        "Fuel Prices API": 1,
+        "Data API": 1,
+        "HERE-hosted what3words API": 1,
+        "EV Charge Points API": 1,
+        "Tour Planning API": 1,
+        "Routing APIs": 1,
+        "Traffic API": 1,
+        "Transit APIs": 1,
+        "Safety Cameras API": 1,
+        "Maps API for JavaScript": 1,
+        "Identity & Access Management": 1,
+        "Platform Status API": 1
+      };
+
+      function markItems() {
+        document.querySelectorAll(".here-resources .here-res-list__item").forEach(function (item) {
+          var t = item.querySelector(".here-res-list__title-text");
+          var name = t ? (t.textContent || "").trim() : "";
+          var isApi = !!API_TITLES[name];
+          item.classList.toggle("here-res-list__item--api", isApi);
+        });
+        document.querySelectorAll(".here-resources .here-res-card").forEach(function (card) {
+          var hasApi = !!card.querySelector(".here-res-list__item--api");
+          card.classList.toggle("here-res-card--has-api", hasApi);
+        });
+      }
+
+      function setState(on) {
+        document.querySelectorAll(".here-resources").forEach(function (section) {
+          section.setAttribute("data-show-apis", on ? "1" : "0");
+          section.querySelectorAll("[data-here-apis-chip]").forEach(function (chip) {
+            try { if (chip.selected !== on) chip.selected = on; } catch (e) {}
+            chip.setAttribute("aria-pressed", on ? "true" : "false");
+          });
+        });
+        // Latest filter wins: turning APIs on resets the solution filter.
+        if (on && typeof window.__hereSolFilterReset === "function") window.__hereSolFilterReset();
+      }
+      window.__hereApisChipOff = function () { setState(false); };
+
+      function isOn() {
+        var section = document.querySelector(".here-resources");
+        return !!(section && section.getAttribute("data-show-apis") === "1");
+      }
+
+      function bind() {
+        markItems();
+        document.querySelectorAll("[data-here-apis-chip]").forEach(function (chip) {
+          if (chip.__hereApisBound) return;
+          chip.__hereApisBound = true;
+          // hds-chip[selectable] emits "select" on activation; sync to its own
+          // selected state when present, else fall back to a plain toggle.
+          chip.addEventListener("select", function () {
+            var next = (typeof chip.selected === "boolean") ? chip.selected : !isOn();
+            setState(next);
+          });
+          chip.addEventListener("click", function () {
+            if (chip.__hereApisSelectSupported) return;
+            setState(!isOn());
+          });
+          if (typeof chip.selected === "boolean") chip.__hereApisSelectSupported = true;
+        });
+      }
+
+      bind();
+      try {
+        new MutationObserver(bind).observe(document.documentElement, { childList: true, subtree: true });
+      } catch (e) {}
+    })();
+
+    /* ── Sort by dropdown ──
+       Explore technical resources only. Reorders each card's product list
+       by "Most viewed" (per-category ranking from MostPopularRanking), "A - Z",
+       or "Z - A". Default is Most viewed. Ranking is matched by the
+       locale-invariant title text, so EN and JA both work; both sections
+       stay in sync. */
+    (function () {
+      var TAG = "__hereSort_v1";
+      if (window[TAG]) return;
+      window[TAG] = true;
+
+      // Most-viewed order comes from window.HERE_MOST_VIEWED_ORDER, defined in global(-staging).js and shared with the mega menu.
+      function getRank() {
+        var rank = {};
+        (window.HERE_MOST_VIEWED_ORDER || []).forEach(function (slug, i) { rank[slug] = i; });
+        return rank;
+      }
+
+      function titleOf(li) {
+        var t = li.querySelector(".here-res-list__title-text");
+        return t ? (t.textContent || "").trim() : "";
+      }
+
+      function slugOf(li) {
+        var a = li.querySelector("a[href]");
+        return a ? (a.getAttribute("href") || "").split("/")[1] || "" : "";
+      }
+
+      function sortList(list, mode) {
+        var items = Array.prototype.slice.call(list.querySelectorAll(".here-res-list__item"));
+        var RANK = getRank();
+        items.sort(function (a, b) {
+          var na = titleOf(a), nb = titleOf(b);
+          if (mode === "az") return na.localeCompare(nb);
+          if (mode === "za") return nb.localeCompare(na);
+          // most viewed: known rank first (in order), unknown items keep after
+          var sa = slugOf(a), sb = slugOf(b);
+          var ra = (sa in RANK) ? RANK[sa] : Number.MAX_SAFE_INTEGER;
+          var rb = (sb in RANK) ? RANK[sb] : Number.MAX_SAFE_INTEGER;
+          return ra - rb;
+        });
+        items.forEach(function (li) { list.appendChild(li); });
+      }
+
+      function applySort(mode) {
+        document.querySelectorAll(".here-resources .here-res-list").forEach(function (list) {
+          sortList(list, mode);
+        });
+        // Sync every sort widget (EN + JA): label, active option, aria.
+        document.querySelectorAll("[data-here-sort]").forEach(function (wrap) {
+          var labels = {};
+          try { labels = JSON.parse(wrap.getAttribute("data-here-sort-labels") || "{}"); } catch (e) {}
+          var trigger = wrap.querySelector("[data-here-sort-trigger]");
+          if (trigger && labels[mode]) window.__hereSetTriggerLabel(trigger, labels[mode]);
+          wrap.querySelectorAll(".here-sort__opt").forEach(function (opt) {
+            var on = opt.getAttribute("data-sort") === mode;
+            opt.classList.toggle("here-sort__opt--active", on);
+            opt.setAttribute("aria-checked", on ? "true" : "false");
+          });
+          wrap.setAttribute("data-here-sort-mode", mode);
+        });
+      }
+
+      function closeAll() {
+        document.querySelectorAll("[data-here-sort] .here-sort__menu").forEach(function (m) {
+          m.hidden = true;
+        });
+        document.querySelectorAll("[data-here-sort-trigger]").forEach(function (t) {
+          t.setAttribute("aria-expanded", "false");
+        });
+      }
+
+      function bind() {
+        document.querySelectorAll("[data-here-sort]").forEach(function (wrap) {
+          if (wrap.__hereSortBound) return;
+          wrap.__hereSortBound = true;
+
+          var trigger = wrap.querySelector("[data-here-sort-trigger]");
+          var menu = wrap.querySelector(".here-sort__menu");
+          if (!trigger || !menu) return;
+
+          trigger.addEventListener("click", function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            var willOpen = menu.hidden;
+            closeAll();
+            menu.hidden = !willOpen;
+            trigger.setAttribute("aria-expanded", willOpen ? "true" : "false");
+          });
+
+          menu.querySelectorAll(".here-sort__opt").forEach(function (opt) {
+            opt.addEventListener("click", function (e) {
+              e.preventDefault();
+              e.stopPropagation();
+              applySort(opt.getAttribute("data-sort"));
+              closeAll();
+            });
+          });
+        });
+      }
+
+      // Close on outside click / Escape.
+      document.addEventListener("click", function (e) {
+        if (!e.target.closest || !e.target.closest("[data-here-sort]")) closeAll();
+      });
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape") closeAll();
+      });
+
+      bind();
+      applySort("most"); // default order on load
+      if (!window.HERE_MOST_VIEWED_ORDER) {
+        // Shared ranking not loaded yet; retry for up to 5s unless the user already picked a sort.
+        var tries = 0;
+        var retry = setInterval(function () {
+          var w = document.querySelector("[data-here-sort]");
+          var picked = w && w.getAttribute("data-here-sort-mode") !== "most";
+          if (window.HERE_MOST_VIEWED_ORDER && !picked) applySort("most");
+          if (window.HERE_MOST_VIEWED_ORDER || picked || ++tries > 50) clearInterval(retry);
+        }, 100);
+      }
+      try {
+        new MutationObserver(function () { bind(); }).observe(document.documentElement, { childList: true, subtree: true });
+      } catch (e) {}
+    })();
+
+    /* ── Show all products & services (solution filter) dropdown ──
+       Explore technical resources only. Dropdown UI + selection state; the
+       per-solution product filtering is a placeholder until the product→
+       solution mapping is finalized (see DOPTOOLS-2455). Selecting a solution
+       updates the trigger label and active option; "Show all" is the default.
+       Both EN and JA widgets stay in sync. */
+    (function () {
+      var TAG = "__hereSolFilter_v1";
+      if (window[TAG]) return;
+      window[TAG] = true;
+
+      // Solution portfolio -> product slugs (first segment of item href), per DOPTOOLS-2679.
+      var SOLUTIONS = {
+        adas: ["behavioral-maneuvers", "ev-charge-points", "hd-live-map", "location-reasoning", "safety-cameras", "scenextract"],
+        navigation: ["traffic-api", "destination-weather", "ev-charge-points", "fuel-prices", "geocoding-and-search", "here-sdk", "location-reasoning", "map-attributes", "map-rendering", "parking", "positioning", "routing-api", "safety-cameras", "transit", "what3words"],
+        fleet: ["destination-weather", "ev-charge-points", "fuel-prices", "geocoding-and-search", "here-sdk", "location-reasoning", "map-attributes", "map-rendering", "maps-api-for-js", "positioning", "routing-api", "safety-cameras", "tour-planning", "tracking", "traffic-api", "transit", "here-wego-pro"],
+        gis: ["destination-weather", "ev-charge-points", "fuel-prices", "geocoding-and-search", "gis-data-suite", "here-sdk", "indoor-map", "location-reasoning", "map-attributes", "map-rendering", "phonetic-training-data", "positioning", "routing-api", "safety-cameras", "tour-planning", "traffic-analytics", "traffic-api", "transit"]
+      };
+
+      function applyFilter(sol) {
+        var hasMap = !!(sol !== "all" && SOLUTIONS[sol] && SOLUTIONS[sol].length);
+        if (!hasMap) sol = "all";
+        // Latest filter wins: picking a specific solution turns Show APIs off.
+        if (hasMap && typeof window.__hereApisChipOff === "function") window.__hereApisChipOff();
+        document.querySelectorAll(".here-resources").forEach(function (section) {
+          section.setAttribute("data-sol-filter", sol);
+          section.querySelectorAll(".here-res-list__item").forEach(function (item) {
+            if (!hasMap) { item.removeAttribute("data-sol-hidden"); return; }
+            var a = item.querySelector("a[href]");
+            var slug = a ? (a.getAttribute("href") || "").split("/")[1] || "" : "";
+            var show = SOLUTIONS[sol].indexOf(slug) !== -1;
+            if (show) item.removeAttribute("data-sol-hidden");
+            else item.setAttribute("data-sol-hidden", "1");
+          });
+          section.querySelectorAll(".here-res-card").forEach(function (card) {
+            var hasMatch = hasMap && !!card.querySelector(".here-res-list__item:not([data-sol-hidden])");
+            card.classList.toggle("here-res-card--has-sol", hasMatch);
+          });
+        });
+        // Sync every widget (EN + JA): label, active option, aria.
+        document.querySelectorAll("[data-here-solfilter]").forEach(function (wrap) {
+          var labels = {};
+          try { labels = JSON.parse(wrap.getAttribute("data-here-solfilter-labels") || "{}"); } catch (e) {}
+          var trigger = wrap.querySelector("[data-here-solfilter-trigger]");
+          if (trigger && labels[sol]) window.__hereSetTriggerLabel(trigger, labels[sol]);
+          wrap.querySelectorAll(".here-solfilter__opt").forEach(function (opt) {
+            var on = opt.getAttribute("data-sol") === sol;
+            opt.classList.toggle("here-solfilter__opt--active", on);
+            opt.setAttribute("aria-checked", on ? "true" : "false");
+          });
+        });
+      }
+
+      window.__hereSolFilterReset = function () { applyFilter("all"); };
+
+      function closeAll() {
+        document.querySelectorAll("[data-here-solfilter] .here-solfilter__menu").forEach(function (m) {
+          m.hidden = true;
+        });
+        document.querySelectorAll("[data-here-solfilter-trigger]").forEach(function (t) {
+          t.setAttribute("aria-expanded", "false");
+        });
+      }
+
+      function bind() {
+        document.querySelectorAll("[data-here-solfilter]").forEach(function (wrap) {
+          if (wrap.__hereSolBound) return;
+          wrap.__hereSolBound = true;
+
+          var trigger = wrap.querySelector("[data-here-solfilter-trigger]");
+          var menu = wrap.querySelector(".here-solfilter__menu");
+          if (!trigger || !menu) return;
+
+          trigger.addEventListener("click", function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            var willOpen = menu.hidden;
+            closeAll();
+            menu.hidden = !willOpen;
+            trigger.setAttribute("aria-expanded", willOpen ? "true" : "false");
+          });
+
+          menu.querySelectorAll(".here-solfilter__opt").forEach(function (opt) {
+            opt.addEventListener("click", function (e) {
+              e.preventDefault();
+              e.stopPropagation();
+              applyFilter(opt.getAttribute("data-sol"));
+              closeAll();
+            });
+          });
+        });
+      }
+
+      document.addEventListener("click", function (e) {
+        if (!e.target.closest || !e.target.closest("[data-here-solfilter]")) closeAll();
+      });
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape") closeAll();
+      });
+
+      bind();
+      try {
+        new MutationObserver(function () { bind(); }).observe(document.documentElement, { childList: true, subtree: true });
+      } catch (e) {}
+    })();
+
+    /* ── Clear all: resets solution filter + Show APIs; sort and descriptions stay as is ── */
+    (function () {
+      var TAG = "__hereClearAll_v1";
+      if (window[TAG]) return;
+      window[TAG] = true;
+
+      function clearAll() {
+        if (typeof window.__hereApisChipOff === "function") window.__hereApisChipOff();
+        if (typeof window.__hereSolFilterReset === "function") window.__hereSolFilterReset();
+      }
+
+      function bind() {
+        document.querySelectorAll("[data-here-clear-all]").forEach(function (btn) {
+          if (btn.__hereClearBound) return;
+          btn.__hereClearBound = true;
+          btn.addEventListener("click", clearAll);
+        });
+      }
+
+      bind();
+      try {
+        new MutationObserver(bind).observe(document.documentElement, { childList: true, subtree: true });
+      } catch (e) {}
+    })();
+
     /* ── Search proxy ──
        Intercepts clicks on [data-here-search-overlay] buttons and
        triggers ReadMe's native ⌘K search modal. Tries multiple
@@ -1471,6 +2312,49 @@
         new MutationObserver(function(){ if(scheduled)return; scheduled=true; requestAnimationFrame(function(){ scheduled=false; bind(); }); })
           .observe(document.documentElement,{childList:true,subtree:true});
       } catch(e) {}
+    })();
+
+    /* Ask AI proxy — forwards hero Ask AI clicks to the header trigger so both open the same flyout */
+    (function () {
+      if (window.__hereHeroAskAi) return;
+      window.__hereHeroAskAi = true;
+      
+      var SEL = ".rm-AskAi-button:not([data-here-hero-askai]),.Header-askai1MTDknILiJku .Button,.rm-AskAi .Button";
+      
+      function findHeaderButton() {
+        var btn = document.querySelector(SEL);
+        try { 
+          if (!btn && window.top !== window) {
+            btn = window.top.document.querySelector(SEL);
+          }
+        } catch (err) {}
+        return btn;
+      }
+      
+      function clickHandler(e) {
+        if (!e.target.closest || !e.target.closest("[data-here-hero-askai]")) return;
+        
+        e.preventDefault();
+        e.stopPropagation();
+        
+        var btn = findHeaderButton();
+        
+        if (btn) {
+          btn.click();
+        } else {
+          // Fallback: wait and retry if button not loaded yet
+          setTimeout(function() {
+            var retryBtn = findHeaderButton();
+            if (retryBtn) {
+              retryBtn.click();
+            } else {
+              console.warn("Ask AI: Header button not found. Selector:", SEL);
+            }
+          }, 100);
+        }
+      }
+      
+      document.addEventListener("click", clickHandler, true);
     })();
 
     /* ── Video play ──
@@ -1550,7 +2434,7 @@
         "dynamic-map-content": {
           title: "Dynamic map content",
           items: [
-            { label: "HERE Destination Weather",          href: "/here-destination-weather" },
+            { label: "Destination Weather API",         href: "/here-destination-weather" },
             { label: "Map Attributes API",                href: "/map-attributes-api" },
             { label: "HERE Traffic API",                  href: "/here-traffic-api" },
             { label: "HERE Real-Time Traffic",            href: "/here-real-time-traffic" },
@@ -1565,10 +2449,10 @@
           title: "Map data",
           items: [
             { label: "Introduction to Mapping Concepts",  href: "/introduction-to-mapping-c" },
-            { label: "GIS Data Suite",                    href: "/gis-data-suite" },
+            { label: "HERE GIS Data Suite",               href: "/gis-data-suite" },
             { label: "Indoor Map",                        href: "/indoor-map-skpy" },
             { label: "HERE Map Content",                  href: "/map-content" },
-            { label: "Custom Map Builder",                href: "/custom-map-builder" },
+            { label: "Mapmaking",                         href: "/mapmaking" },
             { label: "Data API",                          href: "/data-api-fmrg" },
             { label: "Optimized Client Map",              href: "/optimized-client-map" },
             { label: "HD Live Map",                       href: "/hd-live-map" },
@@ -1608,8 +2492,8 @@
           items: [
             { label: "Identity and access management", href: "/identity-and-access-management" },
             { label: "Cost management",                href: "/usage-api" },
-            { label: "Data SDK",                       href: "/data-sdk" },
-            { label: "Workspace",                      href: "/workspace-lvmk" }
+            { label: "HERE Data SDK",                       href: "/data-sdk" },
+            { label: "HERE Workspace",                      href: "/workspace-lvmk" }
           ]
         },
         "platform-policies": {
@@ -1639,12 +2523,11 @@
           title: "地図データ",
           items: [
             { label: "マッピング概念の概要",    href: "/introduction-to-mapping-c/ja/v1.0/docs/introduction-to-mapping-concepts" },
-            { label: "GIS Data Suite",          href: "/gis-data-suite/ja/v1.0/docs/gis-data-suite" },
+            { label: "HERE GIS Data Suite",     href: "/gis-data-suite/ja/v1.0/docs/gis-data-suite" },
             { label: "インドアマップ",          href: "/indoor-map/ja/v1.0/docs/indoor-map-readme" },
-            { label: "Map Content",             href: "/map-content/ja/v1.0/docs/map-content" },
+            { label: "HERE Map Content",             href: "/map-content/ja/v1.0/docs/map-content" },
             { label: "Mapmaking",               href: "/mapmaking/ja/v1.0/docs/mapmaking" },
             { label: "Data API",                href: "/data-api-fmrg/ja/v1.0/docs/data-api" },
-            { label: "Platform MOM",            href: "/platform-mom/ja/v1.0/docs/platform-mom" },
             { label: "Optimized Client Map",    href: "/optimized-client-map/ja/v1.0/docs/optimized-client-map" },
             { label: "HD Live Map",             href: "/hd-live-map/ja/v1.0/docs/hd-live-map" },
             { label: "Map Feedback API",        href: "/map-feedback-api/ja/v1.0/docs/map-feedback-api" },
@@ -1668,7 +2551,6 @@
           items: [
             { label: "HERE SDK",                  href: "/here-sdk/ja/v1.0/docs/here-sdk" },
             { label: "Maps API for JavaScript",   href: "/maps-api-for-js/ja/v1.0/docs/maps-api-for-javascript" },
-            { label: "Anonymizer",                href: "/anonymizer/ja/v1.0/docs/anonymizer" },
             { label: "HERE Style Editor",         href: "/here-style-editor/ja/v1.0/docs/here-style-editor" },
             { label: "SceneXtract",               href: "/scenextract/ja/v1.0/docs/scenextract" }
           ]
@@ -1678,9 +2560,9 @@
           items: [
             { label: "Identity and access management", href: "/identity-and-access-management/ja/v1.0/docs/identity-and-access-management" },
             { label: "Cost management",                href: "/usage-api/ja/v1.0/docs/usage-api" },
-            { label: "Data SDK",                       href: "/data-sdk/ja/v1.0/docs/data-sdk" },
+            { label: "HERE Data SDK",                       href: "/data-sdk/ja/v1.0/docs/data-sdk" },
             { label: "what3words",                     href: "/what3words-diqg/ja/v1.0/docs/what3words" },
-            { label: "Workspace",                      href: "/workspace-lvmk/ja/v1.0/docs/workspace" }
+            { label: "HERE Workspace",                      href: "/workspace-lvmk/ja/v1.0/docs/workspace" }
           ]
         },
         "platform-policies-ja": {

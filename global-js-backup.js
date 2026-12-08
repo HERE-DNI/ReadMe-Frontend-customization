@@ -1101,14 +1101,6 @@ function stampMarkdownScopes() {
           showInJa: true,
         },
         {
-          text: { en: "Anonymizer", ja: "Anonymizer" },
-          href: {
-            en: "/anonymizer",
-            ja: "/anonymizer/ja/v1.0/docs/anonymizer",
-          },
-          showInJa: false,
-        },
-        {
           text: { en: "HERE Style Editor", ja: "HERE Style Editor" },
           href: {
             en: "/here-style-editor",

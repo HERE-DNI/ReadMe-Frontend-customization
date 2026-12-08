@@ -4059,6 +4059,7 @@ header .LangPicker17mF-TSKPUmJ.undefined.Dropdown.Dropdown_closed {
   [data-color-mode="system"] .rm-SearchModal[data-styles="hds"] .SuperHubSearchI_obvfvvQi4g,
   [data-color-mode="system"] #AppSearch[data-styles="hds"] {
     background: #0d1f26 !important;
+    color: #e8f4f8 !important;
   }
 
   /* Main modal container */
@@ -4233,6 +4234,7 @@ header .LangPicker17mF-TSKPUmJ.undefined.Dropdown.Dropdown_closed {
 [data-color-mode="dark"] .rm-SearchModal[data-styles="hds"] .SuperHubSearchI_obvfvvQi4g,
 [data-color-mode="dark"] #AppSearch[data-styles="hds"] {
   background: #0d1f26 !important;
+  color: #e8f4f8 !important;
 }
 
 [data-color-mode="dark"] .rm-SearchModal[data-styles="hds"] .SuperHubSearch-container2BhYey2XE-Ij,
@@ -4374,4 +4376,72 @@ header .LangPicker17mF-TSKPUmJ.undefined.Dropdown.Dropdown_closed {
 .Header-search_featherYsmQBn55F3d9 {
   -webkit-box-shadow: none;
   box-shadow: none;
+}
+/* Production-only fixes restored after the staging promotion (taken from the pre-promotion global.css) */
+.rm-AskAi-empty {
+  display: -webkit-box;
+  display: -ms-flexbox;
+  display: flex;
+  -webkit-box-orient: vertical;
+  -webkit-box-direction: normal;
+  -ms-flex-direction: column;
+  flex-direction: column;
+  height: 100%;
+  -webkit-box-pack: center;
+  -ms-flex-pack: center;
+  justify-content: center;
+  margin: 0 auto;
+  width: 100%;
+  align-content: space-around;
+  align-items: center;
+}
+[class*="ChatHeader-headerTitle"] {
+    color: var(--color-text-default);
+    -webkit-box-flex: 1;
+    -ms-flex: 1;
+    flex: 1;
+    font-size: var(--font-size-sm);
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    font-family: 'FiraGO-SemiBold';
+}
+#AppSearch[data-styles=hds] [class*="SearchBox"]:not([class*="SearchBox-"]),
+.rm-SearchModal[data-styles=hds] [class*="SearchBox"]:not([class*="SearchBox-"]) {
+  position: static !important;
+}
+
+#AppSearch[data-styles=hds] [class*="SuperHubSearch-col"],
+.rm-SearchModal[data-styles=hds] [class*="SuperHubSearch-col"] {
+  position: relative !important;
+}
+
+#AppSearch[data-styles=hds] [class*="SearchBox-spinner"],
+.rm-SearchModal[data-styles=hds] [class*="SearchBox-spinner"] {
+  position: absolute !important;
+  top: 130px !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  left: 0 !important;
+  margin: auto !important;
+}
+
+}
+
+/* Custom API-reference Index links — all color modes */
+.rm-CustomPage .navigation .item .title > a,
+.rm-CustomPage .navigation .item .title li a {
+  color: #FFFFFF !important;
+}
+
+/* Custom API-reference navigation — white links and list markers in all color modes */
+.rm-CustomPage .maps-api-for-javascript .navigation .itemMembers li,
+.rm-CustomPage .maps-api-for-javascript .navigation .itemMembers li::marker,
+.rm-CustomPage .maps-api-for-javascript .navigation .itemMembers a,
+.rm-CustomPage .maps-api-for-javascript .navigation .item .title > a {
+  color: #FFFFFF !important;
+}
+/* Ask AI answers (.rm-Markdown) stay transparent on the chat panel colour */
+.rm-AskAi-chat .rm-Markdown.markdown-body {
+  background: transparent !important;
+  background-color: transparent !important;
 }
