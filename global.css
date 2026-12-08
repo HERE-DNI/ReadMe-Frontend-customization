@@ -4445,3 +4445,5 @@ header .LangPicker17mF-TSKPUmJ.undefined.Dropdown.Dropdown_closed {
   background: transparent !important;
   background-color: transparent !important;
 }
+/* Header: 31px gap between the logo and the Explore mega menu, matching the reviewed staging header. */
+#here-mm-wrapper { margin-left: 31px; }

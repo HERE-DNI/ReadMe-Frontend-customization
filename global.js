@@ -1142,12 +1142,12 @@ function stampMarkdownScopes() {
       items: [
         {
           text: { en: "Set up your HERE account", ja: "HEREアカウントを設定する" },
-          href: { en: "/get-started/update/page/start-here", ja: "/get-started/update/page/start-here" },
+          href: { en: "/get-started/page/start-here", ja: "/get-started/page/start-here" },
           showInJa: true,
         },
         {
           text: { en: "Start with EV products", ja: "EV製品から始める" },
-          href: { en: "/get-started/update/page/find-ev-charging-stations-along-a-route", ja: "/get-started/update/page/find-ev-charging-stations-along-a-route" },
+          href: { en: "/get-started/page/find-ev-charging-stations-along-a-route", ja: "/get-started/page/find-ev-charging-stations-along-a-route" },
           showInJa: true,
         },
         {
@@ -1156,8 +1156,8 @@ function stampMarkdownScopes() {
             ja: "場所を検索して地図に表示する",
           },
           href: {
-            en: "/get-started/update/page/search-for-a-place-and-show-it-on-a-map",
-            ja: "/get-started/update/page/search-for-a-place-and-show-it-on-a-map",
+            en: "/get-started/page/search-for-a-place-and-show-it-on-a-map",
+            ja: "/get-started/page/search-for-a-place-and-show-it-on-a-map",
           },
           showInJa: true,
         },
@@ -1166,7 +1166,7 @@ function stampMarkdownScopes() {
             en: "Create a route between two locations",
             ja: "2つの地点間のルートを作成する",
           },
-          href: { en: "/get-started/update/page/calculate-a-route-between-two-locations", ja: "/get-started/update/page/calculate-a-route-between-two-locations" },
+          href: { en: "/get-started/page/calculate-a-route-between-two-locations", ja: "/get-started/page/calculate-a-route-between-two-locations" },
           showInJa: true,
         },
         {
@@ -1618,10 +1618,47 @@ function stampMarkdownScopes() {
     }
   }
 
+  // Persistent keeper: re-inject if a React header re-render drops our wrapper.
+  var _keeperStarted = false;
+  var _keeperPending = false;
+  function keeperCheck() {
+    _keeperPending = false;
+    var subnav = document.querySelector(
+      "nav[aria-label='Primary navigation'], .Header-subnavnVH8URdkgvEl"
+    );
+    if (!subnav) return;
+    var wrap = document.getElementById("here-mm-wrapper");
+    if (wrap && subnav.contains(wrap)) return;
+    inject(document);
+  }
+  function startKeeper() {
+    if (_keeperStarted) return;
+    var root = document.body || document.documentElement;
+    if (!root) return;
+    _keeperStarted = true;
+    var raf =
+      window.requestAnimationFrame ||
+      function (cb) {
+        return setTimeout(cb, 16);
+      };
+    try {
+      new MutationObserver(function () {
+        if (_keeperPending) return;
+        _keeperPending = true;
+        raf(keeperCheck);
+      }).observe(root, { childList: true, subtree: true });
+    } catch (e) {
+      _keeperStarted = false;
+    }
+  }
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", tryInject);
+    document.addEventListener("DOMContentLoaded", function () {
+      tryInject();
+      startKeeper();
+    });
   } else {
     tryInject();
+    startKeeper();
   }
 
   window.__here_nav_bus_v1.onNav(function () {
