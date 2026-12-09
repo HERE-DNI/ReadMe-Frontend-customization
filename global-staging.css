@@ -311,11 +311,11 @@ font-size: 14px !important;
 [data-color-mode="dark"] {
   --color-ink: #ECF7FC;
 
-  /* Ask AI — dark mode: dark teal button, teal text */
-  --color-ai-bg: #1a3a47;
-  --color-ai-fg: #1ef3e4;
-  --color-ai-hover-bg: #1E4554;
-  --color-ai-icon: #1ef3e4;
+  /* Ask AI — dark mode: Figma/HDS primary button, cyan fill with dark label (DOPTOOLS-2698). */
+  --color-ai-bg: #1ef3e4;
+  --color-ai-fg: #092732;
+  --color-ai-hover-bg: #c5fffb;
+  --color-ai-icon: #092732;
 
   --color-ctrl-border: rgba(0, 118, 160, 0.45);
   --color-ctrl-hover-bg: rgba(0, 148, 215, 0.10);
@@ -330,10 +330,10 @@ font-size: 14px !important;
   [data-color-mode="system"] {
     --color-ink: #ECF7FC;
 
-    --color-ai-bg: #1a3a47;
-    --color-ai-fg: #1ef3e4;
-    --color-ai-hover-bg: #1E4554;
-    --color-ai-icon: #1ef3e4;
+    --color-ai-bg: #1ef3e4;
+    --color-ai-fg: #092732;
+    --color-ai-hover-bg: #c5fffb;
+    --color-ai-icon: #092732;
 
     --color-ctrl-border: rgba(0, 118, 160, 0.45);
     --color-ctrl-hover-bg: rgba(0, 148, 215, 0.10);
