@@ -1260,11 +1260,23 @@ function stampMarkdownScopes() {
   ];
 
   // ── Trigger label ──────────────────────────────────────────────────────
-  // Static label everywhere — per Figma, the mega-menu trigger reads
-  // "Explore" site-wide (previously showed the current project's name,
-  // read from the og:site_name meta tag; that lookup is no longer needed).
-
+  // Trigger label: current project name from og:site_name, or the localized "Explore" label when there is none (DOPTOOLS-2772).
   var TRIGGER_LABEL = { en: "Explore", ja: "コンテンツを探す" };
+  function getProjectNameFromMeta(doc) {
+    try {
+      var m = doc.querySelector('meta[property="og:site_name"]');
+      if (!m) return "";
+      return (m.getAttribute("content") || "").replace(/\s+/g, " ").trim();
+    } catch (e) {
+      return "";
+    }
+  }
+  function triggerText(doc) {
+    return getProjectNameFromMeta(doc) || resolveLocalizedValue(TRIGGER_LABEL, getCurrentLocale());
+  }
+  function escapeHtmlText(str) {
+    return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
 
   function setTriggerLabel(text) {
     if (!_btn) return;
@@ -1275,13 +1287,11 @@ function stampMarkdownScopes() {
   }
 
   function updateTriggerFromMeta(doc) {
-    setTriggerLabel(resolveLocalizedValue(TRIGGER_LABEL, getCurrentLocale()));
+    setTriggerLabel(triggerText(doc));
   }
 
   // Watch for ReadMe SPA meta updates to keep the trigger label in sync.
-  // (Kept for locale changes on SPA nav — label text itself is now static,
-  // not derived from project meta, but the observer still re-applies it if
-  // ReadMe's header re-renders and wipes our text.)
+  // Re-applies the label on head mutations (project change on SPA nav, locale change).
   function startMetaObserver(doc) {
     if (_metaObsStarted) return;
     _metaObsStarted = true;
@@ -1290,10 +1300,10 @@ function stampMarkdownScopes() {
       var head = doc.head || doc.documentElement;
       if (!head) return;
 
-      setTriggerLabel(resolveLocalizedValue(TRIGGER_LABEL, getCurrentLocale()));
+      setTriggerLabel(triggerText(doc));
 
       new MutationObserver(function () {
-        setTriggerLabel(resolveLocalizedValue(TRIGGER_LABEL, getCurrentLocale()));
+        setTriggerLabel(triggerText(doc));
       }).observe(head, {
         childList: true,
         subtree: true,
@@ -1373,7 +1383,9 @@ function stampMarkdownScopes() {
     btn.setAttribute("type", "button");
     btn.innerHTML =
       '<span class="here-mm-label">' +
-      resolveLocalizedValue(TRIGGER_LABEL, locale) +
+      (getProjectNameFromMeta(doc)
+        ? escapeHtmlText(getProjectNameFromMeta(doc))
+        : resolveLocalizedValue(TRIGGER_LABEL, locale)) +
       '</span><span class="here-mm-chevron" aria-hidden="true"></span>';
     wrap.appendChild(btn);
 
