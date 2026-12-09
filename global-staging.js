@@ -1266,7 +1266,9 @@ function stampMarkdownScopes() {
     try {
       var m = doc.querySelector('meta[property="og:site_name"]');
       if (!m) return "";
-      return (m.getAttribute("content") || "").replace(/\s+/g, " ").trim();
+      var name = (m.getAttribute("content") || "").replace(/\s+/g, " ").trim();
+      // Project names longer than 25 characters are cut to 25 plus an ellipsis (DOPTOOLS-2772).
+      return name.length > 25 ? name.slice(0, 25).replace(/\s+$/, "") + "\u2026" : name;
     } catch (e) {
       return "";
     }
