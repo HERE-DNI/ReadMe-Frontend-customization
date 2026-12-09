@@ -2132,7 +2132,14 @@
         }, 100);
       }
       try {
-        new MutationObserver(function () { bind(); }).observe(document.documentElement, { childList: true, subtree: true });
+        new MutationObserver(function () {
+          bind();
+          // ReadMe can re-render the landing page; sort fresh lists with the current mode.
+          if (document.querySelector("[data-here-sort]:not([data-here-sort-mode])")) {
+            var done = document.querySelector("[data-here-sort-mode]");
+            applySort((done && done.getAttribute("data-here-sort-mode")) || "most");
+          }
+        }).observe(document.documentElement, { childList: true, subtree: true });
       } catch (e) {}
     })();
 
