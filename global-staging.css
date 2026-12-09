@@ -42,6 +42,7 @@ img[class*="Header-logo-img"] {
 
 .rm-ToC a {
   font-family: var(--here-font) !important;
+  font-weight: 400 !important;
 }
 
 .rm-Guides .rm-Article {
@@ -82,7 +83,8 @@ a.rm-Header-top-link_login {
   transition: none !important;
   -webkit-font-smoothing: antialiased !important;
   appearance: none !important;
-  font-weight: 600 !important;
+  font-family: "FiraGO-SemiBold", sans-serif !important;
+  font-weight: 400 !important;
   /* Our styles */
   background: rgba(0, 153, 204, 0.04) !important;
   border: 1px solid #3F7183 !important;
@@ -168,7 +170,8 @@ button.Button.Button_slate_text.Button_md.Header-link2tXYTgXq85zW.NavItem2xSfFaV
 }
 
 span.here-mm-label {
-    font-weight: bold;
+    font-family: 'FiraGO-Bold', sans-serif !important;
+    font-weight: 700;
 }
 
 /* Swap user menu (1st child) and theme toggle (3rd child) */
@@ -211,12 +214,12 @@ font-size: 14px !important;
   /* ----------------------------------------------------------
      Typography (legacy HERE variables used by sidebar/header)
      ---------------------------------------------------------- */
-  --here-font: 'FiraGO-Regular', 'FiraGO', 'Fira GO', 'Fira Sans',
+  --here-font: 'FiraGO-Regular',
                'NotoSansJP', 'NotoSansJP-Bold', 'Noto Sans JP',
                -apple-system, BlinkMacSystemFont, 'Segoe UI',
                Roboto, Helvetica, Arial, sans-serif;
 
-  --here-font-bold: 'FiraGO-Bold', 'FiraGO', 'Fira GO', 'Fira Sans',
+  --here-font-bold: 'FiraGO-Bold',
                     'NotoSansJP-Bold', 'NotoSansJP', 'Noto Sans JP',
                     -apple-system, BlinkMacSystemFont, 'Segoe UI',
                     Roboto, Helvetica, Arial, sans-serif;
@@ -469,7 +472,8 @@ font-size: 14px !important;
 .here-glp .here-hero__wrap h1 {
   width: 100% !important;
   text-align: left !important;
-  font-weight: 600 !important;
+  font-family: "FiraGO-SemiBold", sans-serif !important;
+  font-weight: 400 !important;
 }
 
 /* Hero subtitle */
@@ -521,7 +525,8 @@ font-size: 14px !important;
 }
 
 .here-glp .here-popular-searches__label {
-  font-family: "FiraGO", "Fira GO", "Fira Sans", system-ui, sans-serif;
+  font-family: "FiraGO-Regular", system-ui, sans-serif;
+  font-weight: 400;
   font-size: 16px;
   line-height: 24px;
   letter-spacing: -0.0125em;
@@ -686,13 +691,15 @@ font-size: 14px !important;
   font-size: 36px !important;
   line-height: 44px !important;
   letter-spacing: -0.0278em !important;
-  font-weight: 600 !important;
+  font-family: "FiraGO-SemiBold", sans-serif !important;
+  font-weight: 400 !important;
   color: #051920 !important;
   margin: 0 !important;
 }
 
 .here-glp .here-resources__sub {
-  font-family: "FiraGO", "Fira GO", "Fira Sans", system-ui, sans-serif;
+  font-family: "FiraGO-Regular", system-ui, sans-serif;
+  font-weight: 400;
   font-size: 16px;
   line-height: 24px;
   letter-spacing: -0.0125em;
@@ -702,7 +709,8 @@ font-size: 14px !important;
 
 /* What's new for developers — section subtitle, same treatment as the other 2026 section __sub classes. */
 .here-glp .here-wn-sub {
-  font-family: "FiraGO", "Fira GO", "Fira Sans", system-ui, sans-serif;
+  font-family: "FiraGO-Regular", system-ui, sans-serif;
+  font-weight: 400;
   font-size: 16px;
   line-height: 24px;
   letter-spacing: -0.0125em;
@@ -785,7 +793,8 @@ font-size: 14px !important;
   border: 0;
   background: transparent;
   border-radius: 4px;
-  font-family: "FiraGO", "Fira GO", "Fira Sans", system-ui, sans-serif;
+  font-family: "FiraGO-Regular", system-ui, sans-serif;
+  font-weight: 400;
   font-size: 14px;
   line-height: 20px;
   letter-spacing: -0.0286em;
@@ -799,7 +808,8 @@ font-size: 14px !important;
 }
 .here-glp .here-sort__opt--active {
   background: var(--hds-background-object, rgba(0, 148, 215, 0.07));
-  font-weight: 600;
+  font-family: "FiraGO-SemiBold", sans-serif;
+  font-weight: 400;
 }
 
 /* Show all products & services — solution filter dropdown (same pattern as sort). */
@@ -830,7 +840,8 @@ font-size: 14px !important;
   border: 0;
   background: transparent;
   border-radius: 4px;
-  font-family: "FiraGO", "Fira GO", "Fira Sans", system-ui, sans-serif;
+  font-family: "FiraGO-Regular", system-ui, sans-serif;
+  font-weight: 400;
   font-size: 14px;
   line-height: 20px;
   letter-spacing: -0.0286em;
@@ -844,11 +855,13 @@ font-size: 14px !important;
 }
 .here-glp .here-solfilter__opt--active {
   background: var(--hds-background-object, rgba(0, 148, 215, 0.07));
-  font-weight: 600;
+  font-family: "FiraGO-SemiBold", sans-serif;
+  font-weight: 400;
 }
 .here-glp .here-solfilter__label {
   padding: 10px 12px 4px;
-  font-family: "FiraGO", "Fira GO", "Fira Sans", system-ui, sans-serif;
+  font-family: "FiraGO-Regular", system-ui, sans-serif;
+  font-weight: 400;
   font-size: 12px;
   line-height: 16px;
   letter-spacing: -0.0167em;
@@ -926,13 +939,15 @@ font-size: 14px !important;
 .here-glp .here-res-card__title {
   font-size: 24px !important;
   line-height: 28px !important;
+  font-family: "FiraGO-Medium", sans-serif !important;
   font-weight: 500 !important;
   color: #051920 !important;
   margin: 0 !important;
 }
 
 .here-glp .here-res-card__intro {
-  font-family: "FiraGO", "Fira GO", "Fira Sans", system-ui, sans-serif;
+  font-family: "FiraGO-Regular", system-ui, sans-serif;
+  font-weight: 400;
   font-size: 16px;
   line-height: 24px;
   letter-spacing: -0.0125em;
@@ -1030,7 +1045,7 @@ font-size: 14px !important;
 }
 
 .here-glp .here-res-list__title-text {
-  font-family: "FiraGO", "Fira GO", "Fira Sans", system-ui, sans-serif;
+  font-family: "FiraGO-Regular", system-ui, sans-serif;
   font-size: 16px;
   line-height: 24px;
   letter-spacing: -0.0125em;
@@ -1042,7 +1057,8 @@ font-size: 14px !important;
    token (weight 500) per Figma — compact state stays at body/400.
    See .here-resources[data-show-desc="1"] above for the toggle wiring. */
 .here-glp .here-resources[data-show-desc="1"] .here-res-list__title-text {
-  font-weight: 600;
+  font-family: "FiraGO-SemiBold", sans-serif;
+  font-weight: 400;
 }
 
 /* Lock icon sits at the end of the title row. Rendered via the HDS icon
@@ -1068,7 +1084,8 @@ font-size: 14px !important;
 }
 
 .here-glp .here-res-list__desc {
-  font-family: "FiraGO", "Fira GO", "Fira Sans", system-ui, sans-serif;
+  font-family: "FiraGO-Regular", system-ui, sans-serif;
+  font-weight: 400;
   font-size: 14px;
   line-height: 20px;
   letter-spacing: -0.0286em;
@@ -1112,13 +1129,15 @@ font-size: 14px !important;
   font-size: 36px !important;
   line-height: 44px !important;
   letter-spacing: -0.0278em !important;
-  font-weight: 600 !important;
+  font-family: "FiraGO-SemiBold", sans-serif !important;
+  font-weight: 400 !important;
   color: #051920 !important;
   margin: 0 !important;
 }
 
 .here-glp .here-usecases__sub {
-  font-family: "FiraGO", "Fira GO", "Fira Sans", system-ui, sans-serif;
+  font-family: "FiraGO-Regular", system-ui, sans-serif;
+  font-weight: 400;
   font-size: 16px;
   line-height: 24px;
   letter-spacing: -0.0125em;
@@ -1187,7 +1206,7 @@ font-size: 14px !important;
   visibility: visible !important;
   position: relative;
   z-index: 1;
-  font-family: "FiraGO", "Fira GO", "Fira Sans", system-ui, sans-serif;
+  font-family: "FiraGO-Medium", system-ui, sans-serif;
   font-size: 16px !important;
   line-height: 24px !important;
   font-weight: 500 !important;
@@ -1197,7 +1216,8 @@ font-size: 14px !important;
 
 /* Description */
 .here-glp .here-usecase-card__desc {
-  font-family: "FiraGO", "Fira GO", "Fira Sans", system-ui, sans-serif;
+  font-family: "FiraGO-Regular", system-ui, sans-serif;
+  font-weight: 400;
   font-size: 16px;
   line-height: 24px;
   letter-spacing: -0.0125em;
@@ -1272,13 +1292,15 @@ font-size: 14px !important;
   font-size: 36px !important;
   line-height: 44px !important;
   letter-spacing: -0.0278em !important;
-  font-weight: 600 !important;
+  font-family: "FiraGO-SemiBold", sans-serif !important;
+  font-weight: 400 !important;
   color: #051920 !important;
   margin: 0 !important;
 }
 
 .here-glp .here-policies__sub {
-  font-family: "FiraGO", "Fira GO", "Fira Sans", system-ui, sans-serif;
+  font-family: "FiraGO-Regular", system-ui, sans-serif;
+  font-weight: 400;
   font-size: 16px;
   line-height: 24px;
   letter-spacing: -0.0125em;
@@ -1337,7 +1359,7 @@ font-size: 14px !important;
 }
 
 .here-glp .here-policy-item__title-text {
-  font-family: "Fira GO", "FiraGO", "Fira Sans", system-ui, sans-serif;
+  font-family: "FiraGO-Bold", system-ui, sans-serif;
   font-size: 16px;
   line-height: 24px;
   letter-spacing: -0.0125em;
@@ -1354,7 +1376,8 @@ font-size: 14px !important;
 }
 
 .here-glp .here-policy-item__desc {
-  font-family: "FiraGO", "Fira GO", "Fira Sans", system-ui, sans-serif;
+  font-family: "FiraGO-Regular", system-ui, sans-serif;
+  font-weight: 400;
   font-size: 14px;
   line-height: 20px;
   letter-spacing: -0.0286em;
@@ -1367,7 +1390,8 @@ font-size: 14px !important;
   font-size: 36px !important;
   line-height: 44px !important;
   letter-spacing: -0.0278em !important;
-  font-weight: 600 !important;
+  font-family: "FiraGO-SemiBold", sans-serif !important;
+  font-weight: 400 !important;
   color: #051920 !important;
   /* Figma header alignments: 4px heading→subtitle, subtitle→cards set on .here-wn-sub. */
   margin: 0 0 4px !important;
@@ -1390,10 +1414,10 @@ font-size: 14px !important;
   align-items: center;
   gap: 6px;
   flex-shrink: 0;
-  font-family: "FiraGO", "Fira GO", "Fira Sans", system-ui, sans-serif;
+  font-family: "FiraGO-Medium", system-ui, sans-serif !important;
   font-size: 16px;
   line-height: 24px;
-  font-weight: 500;
+  font-weight: 500 !important;
   letter-spacing: -0.0125em;
   color: var(--hds-action, #0071a4);
   text-decoration: none;
@@ -1809,6 +1833,7 @@ button.Button.Button_slate_text.Button_md.NavItem2xSfFaVqfRjy.Button.Button_slat
   height: auto !important;
   min-height: 2rem !important;
   font-size: 14px !important;
+  font-family: "FiraGO-Medium", sans-serif !important;
   font-weight: 500 !important;
   display: inline-flex !important;
   align-items: center !important;
@@ -2009,7 +2034,7 @@ button.Button.Button_slate_text.Button_md.NavItem2xSfFaVqfRjy.Button.Button_slat
 /* ── Category headings (section separators) ── */
 nav#hub-sidebar .rm-cat__heading,
 .Sidebar-headingTRQyOa2pk0gh.rm-Sidebar-category {
-  font-family: var(--here-font) !important;
+  font-family: var(--here-font-bold) !important;
   font-size: 14px !important;
   font-weight: 700 !important;
   line-height: 20px !important;
@@ -2086,6 +2111,7 @@ nav#hub-sidebar .rm-cat__toggle[aria-expanded="true"]::before {
 .rm-Sidebar-link,
 .Sidebar-link2Dsha-r-GKh2 {
   font-family: var(--here-font) !important;
+  font-weight: 400 !important;
   font-size: 14px !important;
   line-height: 20px !important;
   letter-spacing: -0.4px !important;
@@ -2386,6 +2412,7 @@ li.subnav-expanded,
 [data-color-mode="dark"] .subpages .rm-Sidebar-link.active,
 [data-color-mode="dark"] .subpages .Sidebar-link2Dsha-r-GKh2.active,
 [data-color-mode="dark"] .subpages a[aria-current="page"] {
+  font-family: "FiraGO-Medium", sans-serif !important;
   font-weight: 500 !important;
   color: var(--color-sidebar-dark-active-fg) !important;
   background: var(--color-sidebar-dark-active-bg) !important;
@@ -2476,6 +2503,7 @@ li.subnav-expanded,
   [data-color-mode="system"] .subpages .rm-Sidebar-link.active,
   [data-color-mode="system"] .subpages .Sidebar-link2Dsha-r-GKh2.active,
   [data-color-mode="system"] .subpages a[aria-current="page"] {
+    font-family: "FiraGO-Medium", sans-serif !important;
     font-weight: 500 !important;
     color: var(--color-sidebar-dark-active-fg) !important;
     background: var(--color-sidebar-dark-active-bg) !important;
@@ -2734,8 +2762,8 @@ li.subnav-expanded,
   --md-code-copy-text: #3f7183;
   --md-code-line-number: rgba(0, 104, 143, 0.46);
 
-  --md-code-ui-font-family: "Fira GO", "FiraGO", sans-serif;
-  --md-code-mono-font-family: "Fira Code", FiraCode-Medium, monospace;
+  --md-code-ui-font-family: "FiraGO-Regular", sans-serif;
+  --md-code-mono-font-family: FiraCode-Medium, monospace;
   --md-code-block-font-size: 14px;
   --md-code-block-line-height: 20px;
   --md-code-block-letter-spacing: -0.4px;
@@ -2836,6 +2864,7 @@ li.subnav-expanded,
   border-radius: 0.125rem;
   padding: 0.0625rem 0.125rem 0 !important;
   font-family: FiraCode-Medium, monospace !important;
+  font-weight: 400 !important;
   font-size: var(--hds-code-font-size, 1rem) !important;
   line-height: inherit;
   letter-spacing: var(--hds-code-letter-spacing, -0.0125rem);
@@ -2870,6 +2899,7 @@ li.subnav-expanded,
   padding: 8px;
   overflow: auto;
   font-family: var(--md-code-mono-font-family);
+  font-weight: 400;
   font-size: var(--md-code-block-font-size);
   line-height: var(--md-code-block-line-height);
   letter-spacing: var(--md-code-block-letter-spacing);
@@ -2886,6 +2916,7 @@ li.subnav-expanded,
   padding: 0 72px 24px 0 !important;
   margin: 0 !important;
   font-family: var(--md-code-mono-font-family) !important;
+  font-weight: 400 !important;
   font-size: var(--md-code-block-font-size) !important;
   line-height: var(--md-code-block-line-height) !important;
   letter-spacing: var(--md-code-block-letter-spacing) !important;
@@ -2937,10 +2968,10 @@ li.subnav-expanded,
 .rm-Markdown[data-styles="hds"] pre .cm-linenumber {
   color: var(--md-code-line-number) !important;
   font-family: var(--md-code-mono-font-family) !important;
+  font-weight: 400 !important;
   font-size: 14px !important;
   line-height: 20px !important;
   letter-spacing: -0.4px !important;
-  font-weight: 500 !important;
 }
 
 .rm-Markdown[data-styles="hds"] pre table,
@@ -3030,7 +3061,7 @@ li.subnav-expanded,
   color: #2c596a !important;
   cursor: pointer;
   box-shadow: none !important;
-  font-family: "Fira GO", "FiraGO", sans-serif !important;
+  font-family: "FiraGO-Bold", sans-serif !important;
   font-size: 14px !important;
   line-height: 16px !important;
   letter-spacing: -0.4px !important;
@@ -3053,7 +3084,7 @@ li.subnav-expanded,
   background: #ffffff !important;
   color: #092732 !important;
   pointer-events: none;
-  font-family: "Fira GO", "FiraGO", sans-serif !important;
+  font-family: "FiraGO-Bold", sans-serif !important;
   font-weight: 700 !important;
 }
 
@@ -3069,7 +3100,7 @@ li.subnav-expanded,
 .rm-Markdown[data-styles="hds"] .here-hds-codetabs .CodeTabs-toolbar > button.CodeTabs_active,
 .rm-Markdown[data-styles="hds"] .CodeTabs[data-hds-codetabs].CodeTabs_initial .CodeTabs-toolbar > button:first-child,
 .rm-Markdown[data-styles="hds"] .here-hds-codetabs.CodeTabs_initial .CodeTabs-toolbar > button:first-child {
-  font-family: "Fira GO", "FiraGO", sans-serif !important;
+  font-family: "FiraGO-Bold", sans-serif !important;
   font-weight: 700 !important;
   font-style: normal !important;
   font-size: 14px !important;
@@ -3107,6 +3138,7 @@ li.subnav-expanded,
   padding: 0 72px 24px 0 !important;
   margin: 0 !important;
   font-family: var(--md-code-mono-font-family) !important;
+  font-weight: 400 !important;
   font-size: var(--md-code-block-font-size) !important;
   line-height: var(--md-code-block-line-height) !important;
   letter-spacing: var(--md-code-block-letter-spacing) !important;
@@ -3139,6 +3171,7 @@ li.subnav-expanded,
   color: var(--md-code-copy-text) !important;
   cursor: pointer;
   font-family: var(--md-code-ui-font-family) !important;
+  font-weight: 400 !important;
   font-size: 14px !important;
   line-height: 16px !important;
   letter-spacing: -0.4px !important;
@@ -3150,6 +3183,7 @@ li.subnav-expanded,
   content: "Copy";
   display: inline-block;
   font-family: var(--md-code-ui-font-family) !important;
+  font-weight: 400 !important;
   font-size: 14px;
   line-height: 16px;
   letter-spacing: -0.4px;
@@ -3579,7 +3613,7 @@ header .LangPicker17mF-TSKPUmJ.undefined.Dropdown.Dropdown_closed {
     font-size: var(--font-size-sm);
     font-weight: 500;
     letter-spacing: -0.02em;
-    font-family: 'FiraGO-SemiBold';
+    font-family: 'FiraGO-Medium';
 }
 
 /* ======================================================================
@@ -3589,6 +3623,7 @@ header .LangPicker17mF-TSKPUmJ.undefined.Dropdown.Dropdown_closed {
 .rm-SearchModal[data-styles="hds"],
 #AppSearch[data-styles="hds"] {
   font-family: var(--here-font) !important;
+  font-weight: 400 !important;
   color: #092732 !important;
 }
 
@@ -3630,6 +3665,7 @@ header .LangPicker17mF-TSKPUmJ.undefined.Dropdown.Dropdown_closed {
   height: 48px !important;
   padding: 0 16px !important;
   font-family: var(--here-font-bold) !important;
+  font-weight: 700 !important;
   font-size: 14px !important;
   line-height: 20px !important;
   letter-spacing: -0.2px !important;
@@ -3652,6 +3688,7 @@ header .LangPicker17mF-TSKPUmJ.undefined.Dropdown.Dropdown_closed {
 #AppSearch[data-styles="hds"] .SearchBox-inputR4jffU8l10iF::placeholder {
   color: rgba(9, 39, 50, 0.45) !important;
   font-family: var(--here-font) !important;
+  font-weight: 400 !important;
 }
 
 /* Tabs wrapper */
@@ -3689,6 +3726,7 @@ header .LangPicker17mF-TSKPUmJ.undefined.Dropdown.Dropdown_closed {
   background: transparent !important;
   color: #2c596a !important;
   font-family: var(--here-font-bold) !important;
+  font-weight: 700 !important;
   font-size: 14px !important;
   line-height: 20px !important;
   letter-spacing: -0.2px !important;
@@ -3750,6 +3788,7 @@ header .LangPicker17mF-TSKPUmJ.undefined.Dropdown.Dropdown_closed {
 .rm-SearchModal[data-styles="hds"] .rm-SearchModal-empty-text,
 #AppSearch[data-styles="hds"] .rm-SearchModal-empty-text {
   font-family: var(--here-font-bold) !important;
+  font-weight: 700 !important;
   font-size: 14px !important;
   line-height: 20px !important;
   color: #092732 !important;
@@ -3792,6 +3831,7 @@ header .LangPicker17mF-TSKPUmJ.undefined.Dropdown.Dropdown_closed {
   height: 30px !important;
   padding: 0 10px !important;
   font-family: var(--here-font) !important;
+  font-weight: 400 !important;
   font-size: 13px !important;
   line-height: 16px !important;
   color: #2c596a !important;
@@ -3847,6 +3887,7 @@ header .LangPicker17mF-TSKPUmJ.undefined.Dropdown.Dropdown_closed {
 .rm-SearchModal[data-styles="hds"] .Toggle-label,
 #AppSearch[data-styles="hds"] .Toggle-label {
   font-family: var(--here-font) !important;
+  font-weight: 400 !important;
   font-size: 14px !important;
   line-height: 20px !important;
   color: #092732 !important;
@@ -3927,7 +3968,7 @@ header .LangPicker17mF-TSKPUmJ.undefined.Dropdown.Dropdown_closed {
 .rm-SearchModal[data-styles="hds"] .SearchResults-result-title1ARbYMLsAxmd,
 #AppSearch[data-styles="hds"] .SearchResults-result-title1ARbYMLsAxmd {
   display: inline !important;
-  font-family: "Fira GO", "FiraGO", sans-serif !important;
+  font-family: "FiraGO-Bold", sans-serif !important;
   font-size: 16px !important;
   letter-spacing: -0.2px !important;
   font-weight: 700 !important;
@@ -3943,7 +3984,7 @@ header .LangPicker17mF-TSKPUmJ.undefined.Dropdown.Dropdown_closed {
 #AppSearch[data-styles="hds"] .SearchResults-result-project1MVNLms0YfYH {
   display: inline !important;
   margin-left: 6px !important;
-  font-family: "Fira GO", "FiraGO", sans-serif !important;
+  font-family: "FiraGO-Regular", sans-serif !important;
   font-size: 16px !important;
   letter-spacing: -0.2px !important;
   font-weight: 400 !important;
@@ -3956,7 +3997,7 @@ header .LangPicker17mF-TSKPUmJ.undefined.Dropdown.Dropdown_closed {
   margin: 0 !important;
   padding: 0 !important;
   color: #2c596a !important;
-  font-family: "Fira GO", "FiraGO", sans-serif !important;
+  font-family: "FiraGO-Regular", sans-serif !important;
   font-size: 15px !important;
   letter-spacing: -0.15px !important;
   font-weight: 400 !important;
@@ -4403,7 +4444,7 @@ header .LangPicker17mF-TSKPUmJ.undefined.Dropdown.Dropdown_closed {
     font-size: var(--font-size-sm);
     font-weight: 500;
     letter-spacing: -0.02em;
-    font-family: 'FiraGO-SemiBold';
+    font-family: 'FiraGO-Medium';
 }
 #AppSearch[data-styles=hds] [class*="SearchBox"]:not([class*="SearchBox-"]),
 .rm-SearchModal[data-styles=hds] [class*="SearchBox"]:not([class*="SearchBox-"]) {
@@ -4447,3 +4488,8 @@ header .LangPicker17mF-TSKPUmJ.undefined.Dropdown.Dropdown_closed {
 }
 /* Header: 30px margin plus ReadMe's 1px gives the 31px logo-to-Explore gap of the reviewed staging header. */
 #here-mm-wrapper { margin-left: 30px; }
+
+/* Stop faux bold on our own components only (ReadMe UI fonts untouched). */
+.here-glp, #here-mm-wrapper, #here-mm-panel, .here-footer, #here-contact-us-btn {
+  font-synthesis-weight: none;
+}

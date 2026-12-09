@@ -1319,7 +1319,7 @@ function stampMarkdownScopes() {
     var s = doc.createElement("style");
     s.id = "here-megamenu-styles";
     s.textContent = [
-      "button.here-mm-trigger { display:inline-flex !important; align-items:center !important; gap:6px !important; padding:0 !important; background:none !important; border:none !important; box-shadow:none !important; cursor:pointer !important; font-family:'FiraGO-Regular','Fira Sans',sans-serif !important; font-size:14px !important; font-style:normal !important; line-height:20px !important; color:#2C596A !important; white-space:nowrap !important; }",
+      "button.here-mm-trigger { display:inline-flex !important; align-items:center !important; gap:6px !important; padding:0 !important; background:none !important; border:none !important; box-shadow:none !important; cursor:pointer !important; font-family:'FiraGO-Regular','Fira Sans',sans-serif !important; font-weight:400 !important; font-size:14px !important; font-style:normal !important; line-height:20px !important; color:#2C596A !important; white-space:nowrap !important; }",
       "[data-color-mode='dark'] button.here-mm-trigger { color:#e0edf0 !important; }",
       "@media (prefers-color-scheme:dark) { [data-color-mode='system'] button.here-mm-trigger { color:#e0edf0 !important; } }",
       "button.here-mm-trigger .here-mm-chevron { display:inline-block !important; width:5px !important; height:5px !important; border-right:1.5px solid #092732 !important; border-bottom:1.5px solid #092732 !important; transform:rotate(45deg) !important; transition:transform 0.2s ease !important; position:relative !important; top:-1px !important; flex-shrink:0 !important; }",
@@ -2030,7 +2030,7 @@ function stampMarkdownScopes() {
       ".here-footer-lang-btn {",
       "  display: inline-flex; align-items: center; gap: 6px;",
       "  padding: 0; background: none; border: none; box-shadow: none;",
-      "  cursor: pointer; font-family: 'FiraGO-Regular','Fira Sans',sans-serif;",
+      "  cursor: pointer; font-family: 'FiraGO-Regular','Fira Sans',sans-serif; font-weight: 400;",
       "  font-size: 14px; line-height: 20px; color: #092732;",
       "  white-space: nowrap; min-width: 222px; text-align: left;",
       "}",
@@ -2641,6 +2641,7 @@ function stampMarkdownScopes() {
         line-height: 24px !important;
         letter-spacing: -0.2px !important;
         font-family: ${T.font} !important;
+        font-weight: 400 !important;
         color: ${T.midTeal} !important;
         display: block !important;
         text-align: center !important;
@@ -2681,6 +2682,7 @@ function stampMarkdownScopes() {
 
       [${ROOT_ATTR}] .ChatInput-textarea1adL3GkCQoYR {
         font-family: ${T.font} !important;
+        font-weight: 400 !important;
         font-size: 14px !important;
         line-height: 20px !important;
         letter-spacing: -0.4px !important;
@@ -2717,6 +2719,7 @@ function stampMarkdownScopes() {
         content: 'Answers are AI generated and may not be complete. Be sure to check for accuracy.' !important;
         display: block !important;
         font-family: ${T.font} !important;
+        font-weight: 400 !important;
         font-size: 12px !important;
         line-height: 16px !important;
         letter-spacing: -0.2px !important;
@@ -3873,9 +3876,10 @@ function stampMarkdownScopes() {
         cursor: pointer !important;
 
         padding: 7px 13px !important;
+        font-family: 'FiraGO-SemiBold', sans-serif !important;
         font-size: 13px !important;
         line-height: 1.2 !important;
-        font-weight: 600 !important;
+        font-weight: 400 !important;
 
         border-radius: 999px !important;
         box-shadow: 0 2px 8px rgba(17, 24, 39, 0.14) !important;
@@ -4468,7 +4472,7 @@ function stampMarkdownScopes() {
       "  border-radius: 999px !important;" +
       "  box-shadow: none !important;" +
       "  color: #051920 !important;" +
-      "  font-family: 'FiraGO', 'Fira GO', 'Fira Sans', system-ui, sans-serif !important;" +
+      "  font-family: 'FiraGO-Medium', system-ui, sans-serif !important;" +
       "  font-size: 14px !important;" +
       "  font-weight: 500 !important;" +
       "  line-height: 16px !important;" +
