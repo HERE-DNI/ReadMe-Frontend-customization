@@ -818,7 +818,7 @@ function stampMarkdownScopes() {
 
   // Structure below mirrors Figma "Menu [Desktop]" (node 2329:85647):
   // 7 columns — Maps, Location data, Navigation, Development tools,
-  // Start here, What's new for developers, Policies. Hrefs reuse the
+  // Get started, What's new for developers, Policies. Hrefs reuse the
   // already-verified paths used elsewhere on the GLP page (Explore
   // technical resources cards, use-case CTAs, Policies section) rather
   // than the previous ad-hoc grouping/labels.
@@ -1138,7 +1138,7 @@ function stampMarkdownScopes() {
       ],
     },
     {
-      label: { en: "Start here", ja: "はじめに" },
+      label: { en: "Get started", ja: "はじめに" },
       items: [
         {
           text: { en: "Set up your HERE account", ja: "HEREアカウントを設定する" },
