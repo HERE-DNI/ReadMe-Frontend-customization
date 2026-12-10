@@ -1282,26 +1282,39 @@ function stampMarkdownScopes() {
     }
     return "";
   }
+  // Normalized path for exact page matching: no query/hash/trailing slash, lowercase.
+  function normPath(path) {
+    if (typeof path !== "string" || path.charAt(0) !== "/") return "";
+    var p = path.split(/[?#]/)[0].replace(/\/+$/, "");
+    return (p || "/").toLowerCase();
+  }
   var _labelMaps = {};
-  // Project slug -> mega menu label, built once per locale; slugs used by more than one label are ambiguous and skipped.
+  // Per locale: project slug -> label (ambiguous slugs skipped) and exact page path -> label, built once.
   function projectLabelMap(locale) {
     if (_labelMaps[locale]) return _labelMaps[locale];
     var map = {};
+    var pages = {};
     COLUMNS.forEach(function (col) {
       (col.items || []).forEach(function (item) {
-        var slug = projectOf(resolveLocalizedValue(item.href, locale));
+        var href = resolveLocalizedValue(item.href, locale);
+        var slug = projectOf(href);
         var label = resolveLocalizedValue(item.text, locale);
         if (!slug || !label) return;
+        var page = normPath(href);
+        if (page && !Object.prototype.hasOwnProperty.call(pages, page)) pages[page] = label;
         if (!Object.prototype.hasOwnProperty.call(map, slug)) map[slug] = label;
         else if (map[slug] !== label) map[slug] = null;
       });
     });
-    _labelMaps[locale] = map;
-    return map;
+    _labelMaps[locale] = { projects: map, pages: pages };
+    return _labelMaps[locale];
   }
   function menuLabelForCurrentProject() {
-    var label = projectLabelMap(getCurrentLocale())[projectOf(window.location.pathname)];
-    return label || "";
+    var maps = projectLabelMap(getCurrentLocale());
+    var path = window.location.pathname;
+    var key = normPath(path);
+    if (key && Object.prototype.hasOwnProperty.call(maps.pages, key)) return maps.pages[key];
+    return maps.projects[projectOf(path)] || "";
   }
   // Trigger label: matching mega menu label for the current project, else ReadMe project name, else "Explore" (DOPTOOLS-2772).
   function triggerText(doc) {
