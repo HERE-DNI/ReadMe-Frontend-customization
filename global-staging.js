@@ -1274,55 +1274,9 @@ function stampMarkdownScopes() {
   function truncateLabel(text) {
     return text.length > 25 ? text.slice(0, 25).replace(/\s+$/, "") + "\u2026" : text;
   }
-  function projectOf(path) {
-    if (typeof path !== "string" || path.charAt(0) !== "/") return "";
-    var parts = path.split(/[?#]/)[0].split("/");
-    for (var i = 0; i < parts.length; i++) {
-      if (parts[i]) return parts[i].toLowerCase();
-    }
-    return "";
-  }
-  // Normalized path for exact page matching: no query/hash/trailing slash, lowercase.
-  function normPath(path) {
-    if (typeof path !== "string" || path.charAt(0) !== "/") return "";
-    var p = path.split(/[?#]/)[0].replace(/\/+$/, "");
-    return (p || "/").toLowerCase();
-  }
-  var _labelMaps = {};
-  // Per locale: project slug -> label (ambiguous slugs skipped) and exact page path -> label, built once.
-  function projectLabelMap(locale) {
-    if (_labelMaps[locale]) return _labelMaps[locale];
-    var map = {};
-    var pages = {};
-    COLUMNS.forEach(function (col) {
-      (col.items || []).forEach(function (item) {
-        var href = resolveLocalizedValue(item.href, locale);
-        var slug = projectOf(href);
-        var label = resolveLocalizedValue(item.text, locale);
-        if (!slug || !label) return;
-        var page = normPath(href);
-        if (page && !Object.prototype.hasOwnProperty.call(pages, page)) pages[page] = label;
-        if (!Object.prototype.hasOwnProperty.call(map, slug)) map[slug] = label;
-        else if (map[slug] !== label) map[slug] = null;
-      });
-    });
-    _labelMaps[locale] = { projects: map, pages: pages };
-    return _labelMaps[locale];
-  }
-  function menuLabelForCurrentProject() {
-    var maps = projectLabelMap(getCurrentLocale());
-    var path = window.location.pathname;
-    var key = normPath(path);
-    if (key && Object.prototype.hasOwnProperty.call(maps.pages, key)) return maps.pages[key];
-    return maps.projects[projectOf(path)] || "";
-  }
-  // Trigger label: matching mega menu label for the current project, else ReadMe project name, else "Explore" (DOPTOOLS-2772).
+  // Trigger label: ReadMe project name (og:site_name), else "Explore" (DOPTOOLS-2772).
   function triggerText(doc) {
-    return truncateLabel(
-      menuLabelForCurrentProject() ||
-        getProjectNameFromMeta(doc) ||
-        resolveLocalizedValue(TRIGGER_LABEL, getCurrentLocale())
-    );
+    return truncateLabel(getProjectNameFromMeta(doc) || resolveLocalizedValue(TRIGGER_LABEL, getCurrentLocale()));
   }
   function escapeHtmlText(str) {
     return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
