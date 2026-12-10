@@ -1260,21 +1260,56 @@ function stampMarkdownScopes() {
   ];
 
   // ── Trigger label ──────────────────────────────────────────────────────
-  // Trigger label: current project name from og:site_name, or the localized "Explore" label when there is none (DOPTOOLS-2772).
   var TRIGGER_LABEL = { en: "Explore", ja: "コンテンツを探す" };
   function getProjectNameFromMeta(doc) {
     try {
       var m = doc.querySelector('meta[property="og:site_name"]');
       if (!m) return "";
-      var name = (m.getAttribute("content") || "").replace(/\s+/g, " ").trim();
-      // Project names longer than 25 characters are cut to 25 plus an ellipsis (DOPTOOLS-2772).
-      return name.length > 25 ? name.slice(0, 25).replace(/\s+$/, "") + "\u2026" : name;
+      return (m.getAttribute("content") || "").replace(/\s+/g, " ").trim();
     } catch (e) {
       return "";
     }
   }
+  // Labels longer than 25 characters are cut to 25 plus an ellipsis (DOPTOOLS-2772).
+  function truncateLabel(text) {
+    return text.length > 25 ? text.slice(0, 25).replace(/\s+$/, "") + "\u2026" : text;
+  }
+  function projectOf(path) {
+    if (typeof path !== "string" || path.charAt(0) !== "/") return "";
+    var parts = path.split(/[?#]/)[0].split("/");
+    for (var i = 0; i < parts.length; i++) {
+      if (parts[i]) return parts[i].toLowerCase();
+    }
+    return "";
+  }
+  var _labelMaps = {};
+  // Project slug -> mega menu label, built once per locale; slugs used by more than one label are ambiguous and skipped.
+  function projectLabelMap(locale) {
+    if (_labelMaps[locale]) return _labelMaps[locale];
+    var map = {};
+    COLUMNS.forEach(function (col) {
+      (col.items || []).forEach(function (item) {
+        var slug = projectOf(resolveLocalizedValue(item.href, locale));
+        var label = resolveLocalizedValue(item.text, locale);
+        if (!slug || !label) return;
+        if (!Object.prototype.hasOwnProperty.call(map, slug)) map[slug] = label;
+        else if (map[slug] !== label) map[slug] = null;
+      });
+    });
+    _labelMaps[locale] = map;
+    return map;
+  }
+  function menuLabelForCurrentProject() {
+    var label = projectLabelMap(getCurrentLocale())[projectOf(window.location.pathname)];
+    return label || "";
+  }
+  // Trigger label: matching mega menu label for the current project, else ReadMe project name, else "Explore" (DOPTOOLS-2772).
   function triggerText(doc) {
-    return getProjectNameFromMeta(doc) || resolveLocalizedValue(TRIGGER_LABEL, getCurrentLocale());
+    return truncateLabel(
+      menuLabelForCurrentProject() ||
+        getProjectNameFromMeta(doc) ||
+        resolveLocalizedValue(TRIGGER_LABEL, getCurrentLocale())
+    );
   }
   function escapeHtmlText(str) {
     return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
@@ -1385,9 +1420,7 @@ function stampMarkdownScopes() {
     btn.setAttribute("type", "button");
     btn.innerHTML =
       '<span class="here-mm-label">' +
-      (getProjectNameFromMeta(doc)
-        ? escapeHtmlText(getProjectNameFromMeta(doc))
-        : resolveLocalizedValue(TRIGGER_LABEL, locale)) +
+      escapeHtmlText(triggerText(doc)) +
       '</span><span class="here-mm-chevron" aria-hidden="true"></span>';
     wrap.appendChild(btn);
 
