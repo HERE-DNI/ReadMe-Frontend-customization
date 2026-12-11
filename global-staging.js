@@ -1146,7 +1146,7 @@ function stampMarkdownScopes() {
           showInJa: true,
         },
         {
-          text: { en: "Start with EV products", ja: "EV製品から始める" },
+          text: { en: "Find EV charging stations along a route", ja: "ルート沿いのEV充電ステーションを検索する" },
           href: { en: "/get-started/page/find-ev-charging-stations-along-a-route", ja: "/get-started/page/find-ev-charging-stations-along-a-route" },
           showInJa: true,
         },
